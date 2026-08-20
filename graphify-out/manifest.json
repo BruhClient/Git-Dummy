@@ -20,9 +20,9 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "auth/github_auth.py": {
-    "mtime": 1782487199.0680907,
-    "ast_hash": "71a98a74d4b0f0d2a6b9187c6034efc1",
-    "semantic_hash": "71a98a74d4b0f0d2a6b9187c6034efc1"
+    "mtime": 1787247378.0426505,
+    "ast_hash": "7537ec9fe26d8c686845ca6ca550de4a",
+    "semantic_hash": ""
   },
   "core/__init__.py": {
     "mtime": 1779820504.4408238,
@@ -35,18 +35,18 @@
     "semantic_hash": ""
   },
   "core/ops/__init__.py": {
-    "mtime": 1787230502.3022604,
-    "ast_hash": "f8b13b7f1d00150d25c7591809434a79",
+    "mtime": 1787246967.8549986,
+    "ast_hash": "0f8b88ac91e9b699a1cd47d12a1ae3d0",
     "semantic_hash": ""
   },
   "core/ops/base_ops.py": {
-    "mtime": 1787229785.8312333,
-    "ast_hash": "5d4a24446ccc68368c2cb2c5e7203a50",
+    "mtime": 1787233395.4349904,
+    "ast_hash": "d87a47dde576451b72c811bf454edf47",
     "semantic_hash": ""
   },
   "core/ops/branch_ops.py": {
-    "mtime": 1784101182.3032188,
-    "ast_hash": "0445bd015b3bb014f4c48edbf437ed93",
+    "mtime": 1787233177.112077,
+    "ast_hash": "603adf651347762387dac52a59cdd236",
     "semantic_hash": ""
   },
   "core/ops/diff_ops.py": {
@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "core/ops/github_ops.py": {
-    "mtime": 1784170350.396812,
-    "ast_hash": "dadb9f8f7ad7c93b141b69db021f4812",
+    "mtime": 1787246953.0120893,
+    "ast_hash": "21144489279edccf9f39a237769c5614",
     "semantic_hash": ""
   },
   "core/ops/merge_ops.py": {
@@ -100,8 +100,8 @@
     "semantic_hash": ""
   },
   "main.py": {
-    "mtime": 1784085749.569851,
-    "ast_hash": "7ffe6567aab1e10c1423ae5c7042fc4c",
+    "mtime": 1787247518.619496,
+    "ast_hash": "46d32393335f1fa428af4efc32f3fd24",
     "semantic_hash": ""
   },
   "skills-lock.json": {
@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "ui/commit_view.py": {
-    "mtime": 1787230890.6265168,
-    "ast_hash": "d8e017dd88aa3c7fd6ac9b43a0dea8fe",
+    "mtime": 1787247847.867922,
+    "ast_hash": "8c0ab20967fd876f76ba04c5eef4397d",
     "semantic_hash": ""
   },
   "ui/commit_view_pr.py": {
@@ -285,8 +285,8 @@
     "semantic_hash": ""
   },
   "ui/main_window.py": {
-    "mtime": 1784171377.5905025,
-    "ast_hash": "2a8ec7007fc03bb6d60d86727eabc3cd",
+    "mtime": 1787247670.071945,
+    "ast_hash": "3b3fbae7a10adf5e05c87b1c55651688",
     "semantic_hash": ""
   },
   "ui/panels/__init__.py": {
@@ -305,8 +305,8 @@
     "semantic_hash": "076736338a719dae0b04126949c545fb"
   },
   "ui/panels/detail_panel.py": {
-    "mtime": 1787230969.4841375,
-    "ast_hash": "6986a920d82c13fdeaabdb6e186e2a84",
+    "mtime": 1787233310.655765,
+    "ast_hash": "4daef4c2b77b1e75e41077d89c69f60c",
     "semantic_hash": ""
   },
   "ui/panels/diff_renderer.py": {
@@ -320,13 +320,13 @@
     "semantic_hash": "3c2581a5c31820e875f22616eaa52b9f"
   },
   "ui/panels/pr_panel.py": {
-    "mtime": 1782315668.2914498,
-    "ast_hash": "b33dbc3421bb1481b8836dad5114b4a8",
-    "semantic_hash": "b33dbc3421bb1481b8836dad5114b4a8"
+    "mtime": 1787233075.1504197,
+    "ast_hash": "d5945eec60112ca88a7e8adba389b72a",
+    "semantic_hash": ""
   },
   "ui/panels/settings_panel.py": {
-    "mtime": 1784167813.0038772,
-    "ast_hash": "446fa9646fd69008813c76e4d3fc3902",
+    "mtime": 1787247836.6043322,
+    "ast_hash": "20810f2080ba6006aebcea43d8957dc9",
     "semantic_hash": ""
   },
   "ui/repo_page.py": {
@@ -420,8 +420,13 @@
     "semantic_hash": ""
   },
   "ui/workers/update_worker.py": {
-    "mtime": 1784171319.4338112,
-    "ast_hash": "098ba35268e078a2818e2747c8d6d93a",
+    "mtime": 1787247701.8948088,
+    "ast_hash": "156763bd642aab2b2ffae40911e5adb5",
+    "semantic_hash": ""
+  },
+  "core/ops/github_api.py": {
+    "mtime": 1787232531.7152212,
+    "ast_hash": "657784054f4d524fa811deb2629b3b32",
     "semantic_hash": ""
   }
 }
