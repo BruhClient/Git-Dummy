@@ -371,6 +371,7 @@ class TopNav(QWidget):
         self._update_url = ""
         self._update_version = ""
         self._update_download_url = ""
+        self._update_checksum_url = ""
         self._install_thread = None
         self._install_worker = None
         self._update_btn.clicked.connect(self._on_update_badge_clicked)
@@ -459,11 +460,13 @@ class TopNav(QWidget):
             self._popup.hide()
         self.add_account_clicked.emit()
 
-    def show_update_badge(self, version: str, url: str, download_url: str = ""):
+    def show_update_badge(self, version: str, url: str, download_url: str = "",
+                          checksum_url: str = ""):
         self._update_btn.setToolTip(f"Git Dummy v{version} is available — click to install")
         self._update_url = url
         self._update_version = version
         self._update_download_url = download_url
+        self._update_checksum_url = checksum_url
         self._update_btn.setEnabled(True)
         self._update_btn.setText("Update available")
         self._update_btn.show()
@@ -484,7 +487,9 @@ class TopNav(QWidget):
         self._update_btn.setText("Downloading… 0%")
 
         thread = QThread()
-        worker = _DownloadInstallWorker(self._update_download_url, self._update_version)
+        worker = _DownloadInstallWorker(
+            self._update_download_url, self._update_version,
+            getattr(self, "_update_checksum_url", ""))
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
         worker.progress.connect(self._on_install_progress)
@@ -499,14 +504,50 @@ class TopNav(QWidget):
         self._update_btn.setText(f"Downloading… {pct}%")
 
     def _on_install_done(self, ok: bool, result: str):
-        if ok:
-            from PyQt5.QtCore import QTimer
-            from PyQt5.QtWidgets import QApplication
-            self._update_btn.setText("Installing…")
-            QTimer.singleShot(500, QApplication.instance().quit)
-        else:
-            self._update_btn.setEnabled(True)
-            self._update_btn.setText("Update available")
+        self._update_btn.setEnabled(True)
+        self._update_btn.setText("Update available")
+
+        if not ok:
+            # `result` used to be bound and never read, so a failed download just
+            # silently reverted the button text and left the user guessing.
+            self._show_update_error(result or "Couldn't download the update.")
+            return
+
+        # Downloading and installing are now separate steps. One badge click used
+        # to go straight from "check for updates" to an elevated silent install.
+        from ui.dialogs.confirm_dialog import ConfirmDialog
+        dlg = ConfirmDialog(
+            self,
+            "Install this update?",
+            f"Git Dummy v{self._update_version} has been downloaded and checked. "
+            f"Installing closes the app and asks Windows for permission.",
+            "Install now",
+            False,
+        )
+        if dlg.exec_() != ConfirmDialog.Accepted:
+            import os
+            import shutil
+            shutil.rmtree(os.path.dirname(result), ignore_errors=True)
+            return
+
+        from ui.workers.update_worker import install
+        ok_run, err = install(result)
+        if not ok_run:
+            self._show_update_error(err or "Couldn't start the installer.")
+            return
+
+        from PyQt5.QtCore import QTimer
+        from PyQt5.QtWidgets import QApplication
+        self._update_btn.setText("Installing…")
+        QTimer.singleShot(500, QApplication.instance().quit)
+
+    def _show_update_error(self, message: str):
+        from ui.components.toast import _Toast
+        toast = getattr(self, "_update_toast", None)
+        if toast is None:
+            toast = _Toast(self.window())
+            self._update_toast = toast
+        toast.show_message(message, kind="error", duration_ms=7000)
 
     def _on_install_thread_done(self):
         self._install_thread = None
@@ -604,7 +645,10 @@ class MainWindow(QMainWindow):
 
     def _on_update_check_done(self, available: bool, version: str, url: str, download_url: str):
         if available:
-            self.topnav.show_update_badge(version, url, download_url)
+            # The worker discovers the SHA256SUMS asset alongside the installer;
+            # carry it through so the download can be verified against it.
+            checksum_url = getattr(self._update_worker, "checksum_url", "")
+            self.topnav.show_update_badge(version, url, download_url, checksum_url)
 
     def _on_update_thread_done(self):
         self._update_thread = None

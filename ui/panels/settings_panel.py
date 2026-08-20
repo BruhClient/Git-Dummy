@@ -302,6 +302,8 @@ class SettingsPanel(QWidget):
     protected_branches_ready = pyqtSignal(set)       # emitted with set of protected branch names
     approval_count_ready     = pyqtSignal(int)       # min required approvals for PRs
     check_updates_requested  = pyqtSignal()          # "Check for Updates" button clicked
+    toast_requested          = pyqtSignal(str, str)  # (message, kind)
+    _invite_done             = pyqtSignal(bool, str) # thread → main: ok, message
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -319,6 +321,7 @@ class SettingsPanel(QWidget):
         self._repo_info_ready.connect(self._apply_repo_info)
         self._rulesets_ready_sig.connect(lambda rs, st, n: self._on_rulesets_ready(rs, st, n))
         self._branch_protection_sig.connect(self._on_branch_protection)
+        self._invite_done.connect(self._on_invite_done)
 
         # Root scroll
         scroll = QScrollArea(self)
@@ -461,6 +464,24 @@ class SettingsPanel(QWidget):
         roles_info_btn.setToolTip("Role descriptions")
         roles_info_btn.clicked.connect(self._show_roles_info)
         ch_layout.addWidget(roles_info_btn)
+
+        # Adding someone to a project used to mean leaving the app for github.com.
+        # Only shown to people whose role actually permits it (set in
+        # load_collaborators) — GitHub would reject it for everyone else.
+        self._invite_btn = QPushButton()
+        self._invite_btn.setIcon(qta.icon("mdi.account-plus-outline", color=COLORS["accent"]))
+        self._invite_btn.setIconSize(QSize(15, 15))
+        self._invite_btn.setFixedSize(22, 22)
+        self._invite_btn.setCursor(Qt.PointingHandCursor)
+        self._invite_btn.setStyleSheet(
+            "QPushButton { background: transparent; border: none; }"
+            f"QPushButton:hover {{ background: {COLORS['bg_hover']}; border-radius: 6px; }}"
+        )
+        self._invite_btn.setToolTip("Invite someone to work on this project")
+        self._invite_btn.clicked.connect(self._on_invite)
+        self._invite_btn.hide()
+        ch_layout.addWidget(self._invite_btn)
+
         ch_layout.addStretch()
         self._collab_toggle = QPushButton("▾")
         self._collab_toggle.setFixedSize(24, 24)
@@ -705,6 +726,16 @@ class SettingsPanel(QWidget):
         n = len(collabs)
         self._collab_count.setText(str(n) if n else "")
 
+        # Only owners/admins/maintainers can add people; showing the button to
+        # anyone else would just produce a 403 from GitHub.
+        my_role = ""
+        for c in collabs:
+            if c.get("login") == current_login:
+                my_role = "owner" if c.get("is_owner") else (c.get("role") or "")
+                break
+        self._invite_btn.setVisible(
+            bool(current_login) and my_role in ("owner", "admin", "maintain"))
+
         if not collabs:
             empty = QLabel("No contributors yet")
             empty.setAlignment(Qt.AlignCenter)
@@ -742,6 +773,39 @@ class SettingsPanel(QWidget):
             from PyQt5.QtCore import QTimer
             QTimer.singleShot(0, self._drain_collab_queue)
 
+    # ── Invite ────────────────────────────────────────────────────────────────
+
+    def _on_invite(self):
+        from ui.dialogs.message_dialog import CommitMessageDialog
+        dlg = CommitMessageDialog(
+            self,
+            title="Invite someone",
+            placeholder="their GitHub username",
+            subtitle="They'll get an email from GitHub and can accept or ignore it.",
+        )
+        if dlg.exec_() != CommitMessageDialog.Accepted:
+            return
+        username = (dlg.get_message() or "").strip()
+        if not username:
+            return
+        if not (self._tracker and self._token):
+            self.toast_requested.emit("Sign in to GitHub first.", "error")
+            return
+        self._invite_btn.setEnabled(False)
+        path = self._tracker._path
+        token = self._token
+
+        def _work():
+            from core.ops import invite_collaborator
+            ok, msg = invite_collaborator(path, username, token)
+            self._invite_done.emit(ok, msg)
+
+        threading.Thread(target=_work, daemon=True).start()
+
+    def _on_invite_done(self, ok: bool, msg: str):
+        self._invite_btn.setEnabled(True)
+        self.toast_requested.emit(msg, "success" if ok else "error")
+
     # ── Internal ──────────────────────────────────────────────────────────────
 
     def _toggle_collabs(self):
@@ -755,11 +819,12 @@ class SettingsPanel(QWidget):
 
     def _fetch_repo_info(self, gen: int):
         try:
+            from core.ops import parse_github_owner_repo
             url = self._tracker.remote_url()
-            m = re.search(r'github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$', url)
+            m = parse_github_owner_repo(url)
             if not m:
                 return
-            owner, repo = m.group(1), m.group(2)
+            owner, repo = m
             r = requests.get(
                 f"https://api.github.com/repos/{owner}/{repo}",
                 headers={"Authorization": f"Bearer {self._token}",

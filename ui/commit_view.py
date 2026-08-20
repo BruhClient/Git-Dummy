@@ -201,6 +201,8 @@ class CommitViewPage(_PRMixin, QWidget):
         self._pr_panel.graph_reload_requested.connect(self._on_pr_action_reload)
         self._pr_panel.help_requested.connect(self._open_pr_help)
         self._settings_panel.approval_count_ready.connect(self._pr_panel.set_approval_count)
+        self._settings_panel.toast_requested.connect(
+            lambda msg, kind: self._toast.show_message(msg, kind=kind, duration_ms=5000))
         self._content_stack.addWidget(self._pr_panel)   # index 2 — Collaboration
 
         # PR Open Wizard — full-screen modal overlay
@@ -1960,8 +1962,17 @@ class CommitViewPage(_PRMixin, QWidget):
             return
         else:
             err_lower = err.lower()
-            if "scope" in err_lower or "refusing to allow" in err_lower:
-                msg = "Your token is missing a required scope. Go to GitHub → Settings → Tokens and add the 'workflow' scope."
+            if "workflow" in err_lower:
+                # GitHub refuses pushes that touch .github/workflows unless the
+                # token carries the 'workflow' scope. We deliberately don't request
+                # it at sign-in — most projects never need it, and asking for it
+                # up front would hand the app more access than it uses.
+                msg = ("This push changes a GitHub Actions file, which needs extra "
+                       "permission. Create a new token with the 'workflow' box ticked, "
+                       "then update it in Settings.")
+            elif "scope" in err_lower or "refusing to allow" in err_lower:
+                msg = ("Your token doesn't have permission for this. Create a new token "
+                       "with the 'repo' box ticked and update it in Settings.")
             elif "permission" in err_lower or "denied" in err_lower or "403" in err_lower:
                 msg = "You don't have push access to this repo."
             elif err == "timed_out":

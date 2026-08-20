@@ -94,6 +94,7 @@ class App(QStackedWidget):
 
         self._auth.auth_success.connect(self._on_auth_success)
         self._auth.auth_failed.connect(self._on_auth_failed)
+        self._auth.token_expiring.connect(self._on_token_expiring)
         self._repo_page.repo_selected.connect(self._on_repo_selected)
         self._commit_page.access_denied.connect(self._on_access_denied)
         self._commit_page.repo_forked.connect(self._repo_page._refresh_cards)
@@ -124,6 +125,15 @@ class App(QStackedWidget):
         self._splash_active = False
         self.setCurrentWidget(self._pending_page or self._auth_page)
         self._pending_page = None
+
+    def _on_token_expiring(self, login: str, days: int, message: str):
+        """
+        Tell the user their token is about to expire while they can still do
+        something about it, rather than letting them find out through a failed push.
+        """
+        toast = getattr(self._commit_page, "_toast", None)
+        if toast is not None:
+            toast.show_message(message, kind="warning", duration_ms=9000)
 
     def _on_auth_success(self, user: dict):
         self._main_window.set_user(user)
