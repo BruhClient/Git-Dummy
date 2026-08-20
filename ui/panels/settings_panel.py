@@ -303,7 +303,10 @@ class SettingsPanel(QWidget):
     approval_count_ready     = pyqtSignal(int)       # min required approvals for PRs
     check_updates_requested  = pyqtSignal()          # "Check for Updates" button clicked
     toast_requested          = pyqtSignal(str, str)  # (message, kind)
+    upstream_pulled          = pyqtSignal()          # → commit_view: reload the graph
     _invite_done             = pyqtSignal(bool, str) # thread → main: ok, message
+    _upstream_state          = pyqtSignal(bool, int) # thread → main: has_upstream, generation
+    _upstream_done           = pyqtSignal(bool, str) # thread → main: ok, error
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -322,6 +325,8 @@ class SettingsPanel(QWidget):
         self._rulesets_ready_sig.connect(lambda rs, st, n: self._on_rulesets_ready(rs, st, n))
         self._branch_protection_sig.connect(self._on_branch_protection)
         self._invite_done.connect(self._on_invite_done)
+        self._upstream_state.connect(self._on_upstream_state)
+        self._upstream_done.connect(self._on_upstream_done)
 
         # Root scroll
         scroll = QScrollArea(self)
@@ -409,6 +414,26 @@ class SettingsPanel(QWidget):
         )
         self._repo_loading_lbl.hide()
         rc_layout.addWidget(self._repo_loading_lbl)
+
+        # Only meaningful on a fork. Before fork_repo kept an `upstream` remote
+        # there was no link back to the original project at all, so there was
+        # nothing to pull from once you'd forked.
+        self._upstream_btn = QPushButton("Get latest from the original project")
+        self._upstream_btn.setCursor(Qt.PointingHandCursor)
+        self._upstream_btn.setFixedHeight(32)
+        self._upstream_btn.setStyleSheet(
+            f"QPushButton {{ background: transparent; border: 1px solid {COLORS['border']};"
+            f" border-radius: 8px; color: {COLORS['text_secondary']};"
+            f" font-size: 12px; font-weight: 600; }}"
+            f"QPushButton:hover {{ border-color: {COLORS['accent']}; color: {COLORS['accent']}; }}"
+            f"QPushButton:disabled {{ color: {COLORS['text_muted']}; }}"
+        )
+        self._upstream_btn.setToolTip(
+            "Bring in changes made to the project you forked this from."
+        )
+        self._upstream_btn.clicked.connect(self._on_pull_upstream)
+        self._upstream_btn.hide()
+        rc_layout.addWidget(self._upstream_btn)
 
         self._content_layout.addWidget(self._repo_card)
         self._content_layout.addSpacing(20)
@@ -648,6 +673,8 @@ class SettingsPanel(QWidget):
         self._token     = token
         self._branch_protected_state = None
         self._all_branches = []
+        self._upstream_btn.hide()
+        self._refresh_upstream_btn()
 
         # Repo card — show loading, hide stale content
         self._repo_desc.hide()
@@ -805,6 +832,52 @@ class SettingsPanel(QWidget):
     def _on_invite_done(self, ok: bool, msg: str):
         self._invite_btn.setEnabled(True)
         self.toast_requested.emit(msg, "success" if ok else "error")
+
+    # ── Upstream ──────────────────────────────────────────────────────────────
+
+    def _refresh_upstream_btn(self):
+        """Show the upstream action only when this repo was actually forked."""
+        if not self._tracker:
+            self._upstream_btn.hide()
+            return
+
+        path = self._tracker._path
+        gen = self._gen
+
+        def _work():
+            from core.ops import upstream_url
+            self._upstream_state.emit(bool(upstream_url(path)), gen)
+
+        threading.Thread(target=_work, daemon=True).start()
+
+    def _on_upstream_state(self, has_upstream: bool, gen: int):
+        if gen != self._gen:
+            return                      # a different repo loaded while we looked
+        self._upstream_btn.setVisible(has_upstream)
+
+    def _on_pull_upstream(self):
+        if not self._tracker:
+            return
+        self._upstream_btn.setEnabled(False)
+        self._upstream_btn.setText("Getting latest…")
+        path = self._tracker._path
+
+        def _work():
+            from core.ops import pull_from_upstream
+            ok, err = pull_from_upstream(path)
+            self._upstream_done.emit(ok, err)
+
+        threading.Thread(target=_work, daemon=True).start()
+
+    def _on_upstream_done(self, ok: bool, err: str):
+        self._upstream_btn.setEnabled(True)
+        self._upstream_btn.setText("Get latest from the original project")
+        if ok:
+            self.toast_requested.emit(
+                "Updated with the latest from the original project.", "success")
+            self.upstream_pulled.emit()
+        else:
+            self.toast_requested.emit(err or "Couldn't get the latest changes.", "error")
 
     # ── Internal ──────────────────────────────────────────────────────────────
 

@@ -203,6 +203,7 @@ class CommitViewPage(_PRMixin, QWidget):
         self._settings_panel.approval_count_ready.connect(self._pr_panel.set_approval_count)
         self._settings_panel.toast_requested.connect(
             lambda msg, kind: self._toast.show_message(msg, kind=kind, duration_ms=5000))
+        self._settings_panel.upstream_pulled.connect(self._on_upstream_pulled)
         self._content_stack.addWidget(self._pr_panel)   # index 2 — Collaboration
 
         # PR Open Wizard — full-screen modal overlay
@@ -1569,6 +1570,12 @@ class CommitViewPage(_PRMixin, QWidget):
             self._merge_done_sig.emit(ok, err, files, source, target, content)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
+
+    def _on_upstream_pulled(self):
+        """New commits arrived from the forked-from project — redraw the graph."""
+        self._last_branch_tips = {}
+        self._last_head_sha    = ""
+        self._start_load()
 
     def _on_checkout_branch(self, branch: str):
         """Switch onto a teammate's branch so the user can actually work on it."""
