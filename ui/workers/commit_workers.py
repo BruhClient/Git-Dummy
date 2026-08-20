@@ -36,18 +36,26 @@ class _CollabLoader(QObject):
 
 
 class _Loader(QObject):
-    finished = pyqtSignal(list, dict, set, set, set, set)  # commits, branch_tip_map, local_only, unpushed, stash_shas, remote_tip_shas
+    # The trailing `object` carries a meta dict — {"error", "total", "shown", "limit"} —
+    # rather than three more positional args on an already wide signal. `object`
+    # sidesteps PyQt's dict type-marshalling across threads.
+    finished = pyqtSignal(list, dict, set, set, set, set, object)  # commits, branch_tip_map, local_only, unpushed, stash_shas, remote_tip_shas, meta
 
-    def __init__(self, path: str):
+    DEFAULT_LIMIT = 600
+
+    def __init__(self, path: str, limit: int = DEFAULT_LIMIT):
         super().__init__()
         self._path = path
+        self._limit = limit
 
     @pyqtSlot()
     def run(self):
         t = GitTracker(self._path)
+        meta = {"error": "", "total": 0, "shown": 0, "limit": self._limit}
         try:
             t.open()
-            commits, branch_tip_map, local_only, remote_tip_shas = t.graph_commits()
+            commits, branch_tip_map, local_only, remote_tip_shas, total = \
+                t.graph_commits(max_count=self._limit)
             unpushed = t.get_unpushed_shas()
             from core.ops import get_stash_commit_shas, has_uncommitted_changes
             stash_shas = get_stash_commit_shas(self._path)
@@ -57,12 +65,19 @@ class _Loader(QObject):
                 head = t.head_sha()
                 if head:
                     stash_shas = stash_shas | {head}
-        except Exception:
+            meta["total"] = total
+            meta["shown"] = len(commits)
+        except Exception as e:
+            # Still swallowed — a worker must never raise across the thread
+            # boundary — but no longer discarded. An empty graph on its own made a
+            # repo that failed to open look exactly like a repo with no commits.
             commits, branch_tip_map, local_only, unpushed, stash_shas, remote_tip_shas = [], {}, set(), set(), set(), set()
+            meta["error"] = str(e) or e.__class__.__name__
         finally:
             t.close()
         try:
-            self.finished.emit(commits, branch_tip_map, local_only, unpushed, stash_shas, remote_tip_shas)
+            self.finished.emit(commits, branch_tip_map, local_only, unpushed,
+                               stash_shas, remote_tip_shas, meta)
         except RuntimeError:
             pass
 
@@ -113,7 +128,7 @@ class _VisibilityWorker(QObject):
 
 
 class _FetchWorker(QObject):
-    finished = pyqtSignal(bool, str)   # changed, best_guess_pusher
+    finished = pyqtSignal(bool, str, str)   # changed, best_guess_pusher, error
 
     def __init__(self, path: str):
         super().__init__()
@@ -124,12 +139,13 @@ class _FetchWorker(QObject):
         t = GitTracker(self._path)
         try:
             t.open()
-            changed, author = t.fetch_with_author()
-        except Exception:
-            changed, author = False, ""
+            changed, author, error = t.fetch_with_author()
+        except Exception as e:
+            # A fetch that failed is not a fetch that found nothing.
+            changed, author, error = False, "", str(e) or e.__class__.__name__
         finally:
             t.close()
-        self.finished.emit(changed, author)
+        self.finished.emit(changed, author, error)
 
 
 class _BranchCountWorker(QObject):
@@ -172,9 +188,15 @@ class _UncommittedRefreshWorker(QObject):
                 cwd=self._path, capture_output=True, text=True,
                 creationflags=_POPEN_FLAGS,
             )
-            head_sha = r.stdout.strip() if r.returncode == 0 else ""
+            if r.returncode != 0:
+                return      # see below
+            head_sha = r.stdout.strip()
         except Exception:
-            head_sha = ""
+            # Emitting head_sha="" would be a claim about HEAD, and the handler
+            # compares it against the open panel's SHA — a mismatch silently stops
+            # the panel refreshing. Skipping this tick is honest; the poll runs
+            # again in 2s.
+            return
         try:
             self.finished.emit(dirty, files, stash_id, head_sha)
         except RuntimeError:

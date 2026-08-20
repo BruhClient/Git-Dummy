@@ -20,3 +20,4 @@ from ui.components.collaborator_panel import (  # noqa: F401
     CollaboratorPanel,
 )
 from ui.components.toast import _Toast  # noqa: F401
+from ui.components.truncation_banner import _TruncationBanner  # noqa: F401

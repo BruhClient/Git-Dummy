@@ -42,6 +42,7 @@ from ui.workers.commit_workers import (
 from ui.dialogs.github_connect import _GitHubConnectDialog
 from ui.components.loading_overlay import _LoadingOverlay
 from ui.components.no_remote_view import _NoRemoteView, _NoRemoteBanner
+from ui.components.truncation_banner import _TruncationBanner
 from ui.components.header_bar import _Header
 from ui.components.zoom_bar import ZoomBar
 from ui.components.legend import _Legend
@@ -133,6 +134,11 @@ class CommitViewPage(_PRMixin, QWidget):
         self._no_remote_banner = _NoRemoteBanner()
         self._no_remote_banner.hide()   # replaced by header status badge
         layout.addWidget(self._no_remote_banner)
+
+        self._truncation_banner = _TruncationBanner()
+        self._truncation_banner.hide()
+        self._truncation_banner.show_more_requested.connect(self._on_show_more)
+        layout.addWidget(self._truncation_banner)
 
         self._tab_bar = _TabBar()
         self._tab_bar.tab_changed.connect(self._switch_tab)
@@ -309,6 +315,11 @@ class CommitViewPage(_PRMixin, QWidget):
         self._reload_from_remote:  bool = False
         self._last_remote_pusher:  str  = ""
         self._panel_op_active:     bool = False
+        # How much history the graph asks for. Raised by the truncation banner's
+        # "Show more"; reset per repo in load_repo().
+        self._graph_limit:         int  = _Loader.DEFAULT_LIMIT
+        # Last load failure, so a repeating fault doesn't re-toast every poll.
+        self._last_load_error:     str  = ""
         # Set once the user knowingly saves an oversized file, so the warning does
         # not re-prompt on every subsequent save in the same session.
         self._oversize_ack:        bool = False
@@ -402,6 +413,9 @@ class CommitViewPage(_PRMixin, QWidget):
             self._create_remote_dlg.hide()
             self._create_remote_dlg = None
         self._pending_create_remote = False
+        self._graph_limit = _Loader.DEFAULT_LIMIT
+        self._last_load_error = ""
+        self._truncation_banner.hide()
         self._thread = self._collab_thread = None
         self._commits = []
         self._collaborators = []
@@ -475,6 +489,11 @@ class CommitViewPage(_PRMixin, QWidget):
         self._canvas.load_graph([], {})
         self._pending_create_remote = False
         self._access_denied_shown = False
+        # "Show more" is a per-repo decision — don't carry a raised limit (or a
+        # stale banner) into the next project.
+        self._graph_limit = _Loader.DEFAULT_LIMIT
+        self._last_load_error = ""
+        self._truncation_banner.hide()
         if self._create_remote_dlg:
             self._create_remote_dlg.hide()
             self._create_remote_dlg = None
@@ -598,12 +617,19 @@ class CommitViewPage(_PRMixin, QWidget):
             self._loading.raise_()
 
         self._thread = QThread()
-        self._worker = _Loader(self._tracker._path)
+        self._worker = _Loader(self._tracker._path, self._graph_limit)
         self._worker.moveToThread(self._thread)
         self._thread.started.connect(self._worker.run)
         self._worker.finished.connect(self._on_loaded)
         self._worker.finished.connect(self._thread.quit)
         self._thread.start()
+
+    def _on_show_more(self):
+        """Load the next tranche of history. Doubling keeps the clicks few on a big repo."""
+        self._truncation_banner.set_loading()
+        self._graph_limit *= 2
+        self._last_commit_shas = ()     # force a rebuild; the SHA list is a superset
+        self._start_load()
 
     def _on_visibility_ready(self, url: str, visibility: str, can_push: bool = True):
         self._header.set_url(url, visibility)
@@ -812,11 +838,24 @@ class CommitViewPage(_PRMixin, QWidget):
 
     # ── Fetch ──────────────────────────────────────────────────────────────────
 
-    def _on_fetch_done(self, changed: bool, last_pusher: str = ""):
+    def _on_fetch_done(self, changed: bool, last_pusher: str = "", error: str = ""):
         self._last_remote_pusher = last_pusher
+        if error:
+            # Nothing to reload from — a failed fetch tells us nothing about the
+            # remote, and reloading here would just redraw the same local state.
+            return
         if changed:
             self._reload_from_remote = True
-        if self._tracker and not self._panel_op_active:
+
+        # An operation in flight owns the graph. Reloading underneath a merge or a
+        # checkout was the one thing this handler must not do — it already skips
+        # auto-pull for that reason, then rebuilt the canvas anyway. The done-handler
+        # for the running operation reloads when it finishes, and _reload_from_remote
+        # survives until then.
+        if self._panel_op_active or self._navigating:
+            return
+
+        if self._tracker:
             self._try_auto_pull()
         else:
             self._start_load()
@@ -1077,7 +1116,31 @@ class CommitViewPage(_PRMixin, QWidget):
 
     def _on_loaded(self, commits: list[CommitInfo], branch_tip_map: dict,
                    local_only: set, unpushed: set, stash_shas: set = None,
-                   remote_tip_shas: set = None):
+                   remote_tip_shas: set = None, meta: object = None):
+        meta = meta if isinstance(meta, dict) else {}
+
+        if meta.get("error"):
+            # The load failed, so `commits` is empty for a reason that has nothing
+            # to do with the repo's contents. Blanking the canvas here would show
+            # the user a lie, and falling through would offer to create a first
+            # commit in a repo that already has plenty.
+            self._loading.hide()
+            # "warning" rather than "error" because the toast treats errors as
+            # sticky (see _Toast.show_message) and this condition retries itself —
+            # a permanent banner for a transient read failure is worse than useless.
+            if meta.get("error") != self._last_load_error:
+                self._last_load_error = meta.get("error", "")
+                self._toast.show_message(
+                    "Couldn't read this repository just now — still showing the "
+                    "last view. It'll retry on its own.",
+                    kind="warning", duration_ms=6000,
+                )
+            return
+        self._last_load_error = ""
+
+        self._truncation_banner.update_counts(
+            int(meta.get("shown", len(commits))), int(meta.get("total", 0)))
+
         if not commits and self._tracker:
             self._make_first_commit()
             return

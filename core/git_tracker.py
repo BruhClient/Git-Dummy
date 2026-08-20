@@ -147,9 +147,31 @@ class GitTracker:
 
         return results
 
-    def graph_commits(self, max_count: int = 600) -> tuple[list["CommitInfo"], dict[str, list[str]], set[str], set[str]]:
+    def total_commit_count(self) -> int:
         """
-        Returns (commits, branch_tip_map, local_only, remote_origin_shas) for the spatial canvas.
+        True number of commits across every ref.
+
+        graph_commits() caps what it loads, and without this the UI has no way to
+        say how much it isn't showing. `git rev-list --count --all` only walks the
+        object graph, so it stays cheap even on a large history.
+        """
+        try:
+            r = subprocess.run(
+                ["git", "rev-list", "--count", "--all"],
+                cwd=self._path, capture_output=True, text=True, timeout=15,
+                creationflags=_POPEN_FLAGS,
+            )
+            if r.returncode == 0:
+                return int((r.stdout or "").strip() or 0)
+        except Exception:
+            pass
+        return 0
+
+    def graph_commits(self, max_count: int = 600) -> tuple[list["CommitInfo"], dict[str, list[str]], set[str], set[str], int]:
+        """
+        Returns (commits, branch_tip_map, local_only, remote_origin_shas, total)
+        for the spatial canvas, where `total` is the full commit count in the repo
+        regardless of max_count.
 
         Remote (origin) is always the source of truth.  Falls back to local
         branches only if the repo has no remotes configured.
@@ -159,7 +181,7 @@ class GitTracker:
         lane algorithm in ui/canvas/lane_algorithm.py requires.
         """
         if not self._repo:
-            return [], {}, set(), set()
+            return [], {}, set(), set(), 0
 
         tag_map = self._build_tag_map()
 
@@ -239,7 +261,7 @@ class GitTracker:
                     local_only.add(_name)
 
         if not ref_list:
-            return [], {}, set(), set()
+            return [], {}, set(), set(), 0
 
         # ── branch_tip_map ────────────────────────────────────────────────
         branch_tip_map: dict[str, list[str]] = {}
@@ -265,7 +287,10 @@ class GitTracker:
 
         commits: list[CommitInfo] = [_commit_info_from_gitpython(c, tag_map) for c in raw]
 
-        return commits, branch_tip_map, local_only, remote_origin_shas
+        # Only pay for the count when the cap could actually have bitten.
+        total = self.total_commit_count() if len(commits) >= max_count else len(commits)
+
+        return commits, branch_tip_map, local_only, remote_origin_shas, total
 
     def fetch(self) -> bool:
         """Fetch from origin. Returns True if refs changed."""
@@ -274,24 +299,35 @@ class GitTracker:
         try:
             remote = next(iter(self._repo.remotes))
             old = {ref.name: ref.commit.hexsha for ref in remote.refs}
-            remote.fetch()
+            # Every fetch in core/ops carries a timeout; this one runs on the 30s
+            # background poll, so without one a hung network wedges that thread for
+            # the rest of the session and every later poll short-circuits on
+            # isRunning() — remote updates just stop, silently.
+            remote.fetch(kill_after_timeout=30)
             new = {ref.name: ref.commit.hexsha for ref in remote.refs}
             return old != new
         except Exception:
             return False
 
-    def fetch_with_author(self) -> tuple:
+    def fetch_with_author(self) -> tuple[bool, str, str]:
         """Fetch from origin.
-        Returns (changed, best_guess_author) where best_guess_author is the
+        Returns (changed, best_guess_author, error). best_guess_author is the
         commit-author of the new tip on the first changed ref — a heuristic
         for 'who pushed'. Empty string when unknown.
+
+        A failed fetch used to come back as (False, "") — indistinguishable from
+        "nothing changed", so a network problem silently looked like being up to date.
         """
         if not self._repo or not self.has_remote():
-            return False, ""
+            return False, "", ""
         try:
             remote = next(iter(self._repo.remotes))
             old = {ref.name: ref.commit.hexsha for ref in remote.refs}
-            remote.fetch()
+            # Every fetch in core/ops carries a timeout; this one runs on the 30s
+            # background poll, so without one a hung network wedges that thread for
+            # the rest of the session and every later poll short-circuits on
+            # isRunning() — remote updates just stop, silently.
+            remote.fetch(kill_after_timeout=30)
             new = {ref.name: ref.commit.hexsha for ref in remote.refs}
             changed = old != new
             author = ""
@@ -303,9 +339,9 @@ class GitTracker:
                         except Exception:
                             pass
                         break
-            return changed, author
-        except Exception:
-            return False, ""
+            return changed, author, ""
+        except Exception as e:
+            return False, "", str(e) or e.__class__.__name__
 
     def get_unpushed_shas(self) -> set[str]:
         """Return commit SHAs reachable from local branches but not from any remote ref."""

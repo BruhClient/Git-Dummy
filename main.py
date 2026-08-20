@@ -1,6 +1,9 @@
 import sys
 import os
 import subprocess
+import datetime
+import threading
+import traceback
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -32,7 +35,7 @@ _p = _qt_plugins_path()
 if _p:
     os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"] = _p
 
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import Qt, QTimer, QObject, pyqtSignal
 from PyQt5.QtWidgets import QApplication, QStackedWidget, QMessageBox
 
 from auth.github_auth import GitHubAuth
@@ -54,6 +57,137 @@ def _check_git_installed() -> bool:
         return True
     except FileNotFoundError:
         return False
+
+
+# ── Crash reporting ───────────────────────────────────────────────────────────
+# Without this, an exception escaping a Qt slot or a daemon thread goes to
+# stderr — which the bundled .exe doesn't have. The button just silently does
+# nothing and there is no trace afterwards to work from.
+
+_LOG_DIR = os.path.join(os.path.expanduser("~"), ".evogit_logs")
+_LOG_FILE = os.path.join(_LOG_DIR, "error.log")
+_LOG_MAX_BYTES = 512 * 1024
+
+_crash_lock = threading.Lock()
+_seen_crashes: set = set()
+_reporter = None            # _CrashReporter, created in main()
+_open_crash_dialogs: list = []
+
+
+def _write_crash_log(text: str) -> str:
+    """Append to the rotating error log. Returns the path, or "" if it couldn't be written."""
+    try:
+        os.makedirs(_LOG_DIR, exist_ok=True)
+        with _crash_lock:
+            try:
+                if os.path.getsize(_LOG_FILE) > _LOG_MAX_BYTES:
+                    os.replace(_LOG_FILE, _LOG_FILE + ".1")
+            except OSError:
+                pass        # missing (first write) or locked — just append
+            with open(_LOG_FILE, "a", encoding="utf-8") as f:
+                f.write(text + "\n")
+        return _LOG_FILE
+    except Exception:
+        # Reporting a crash must never itself crash.
+        return ""
+
+
+def _crash_signature(exc_type, exc_tb) -> str:
+    """
+    Identify a fault by where it was raised, not by its message.
+
+    Messages often carry a changing SHA or path, so hashing the whole traceback
+    would treat one broken poll tick as a brand-new crash every 30 seconds.
+    """
+    frame = "?"
+    tb = exc_tb
+    while tb is not None:
+        frame = f"{os.path.basename(tb.tb_frame.f_code.co_filename)}:{tb.tb_lineno}"
+        tb = tb.tb_next
+    return f"{getattr(exc_type, '__name__', 'Error')}@{frame}"
+
+
+class _CrashReporter(QObject):
+    """
+    Hands crash reports to the GUI thread.
+
+    threading.excepthook runs on the thread that died, and Qt widgets may only be
+    touched from the GUI thread, so the dialog can't be built where the traceback
+    is caught. This object lives on the main thread, which makes every cross-thread
+    emit a queued call automatically.
+    """
+    reported = pyqtSignal(str, str, str)   # summary, details, log_path
+
+    def __init__(self):
+        super().__init__()
+        self.reported.connect(self._show)
+
+    def _show(self, summary: str, details: str, log_path: str):
+        try:
+            from ui.dialogs.crash_dialog import CrashDialog
+            app = QApplication.instance()
+            parent = app.activeWindow() if app else None
+            dlg = CrashDialog(parent, summary, details, log_path)
+            dlg.setModal(False)
+            # Held in a module list: a local would be garbage-collected the
+            # moment this returns and the dialog would vanish.
+            _open_crash_dialogs.append(dlg)
+            dlg.finished.connect(
+                lambda _code, d=dlg: d in _open_crash_dialogs and _open_crash_dialogs.remove(d))
+            dlg.show()
+        except Exception:
+            pass
+
+
+def _handle_exception(exc_type, exc_value, exc_tb, where: str = ""):
+    if issubclass(exc_type, KeyboardInterrupt):
+        sys.__excepthook__(exc_type, exc_value, exc_tb)
+        return
+    try:
+        details = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
+    except Exception:
+        details = f"{getattr(exc_type, '__name__', 'Error')}: {exc_value}"
+
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    origin = f" [{where}]" if where else ""
+    log_path = _write_crash_log(f"--- {stamp}  v{__version__}{origin} ---\n{details}")
+
+    try:
+        sys.stderr.write(details)
+    except Exception:
+        pass                # no stderr in the frozen build
+
+    sig = _crash_signature(exc_type, exc_tb)
+    with _crash_lock:
+        if sig in _seen_crashes:
+            return          # already logged above; a dialog per timer tick would bury the app
+        _seen_crashes.add(sig)
+
+    if _reporter is not None:
+        summary = f"{getattr(exc_type, '__name__', 'Error')}: {exc_value}".strip()
+        _reporter.reported.emit(summary[:300], details, log_path)
+
+
+def _install_crash_handlers():
+    """
+    Deliberately does not exit. A failed background refresh shouldn't tear down a
+    session that may have uncommitted work in it — the user gets told and decides.
+    """
+    global _reporter
+    _reporter = _CrashReporter()
+
+    sys.excepthook = _handle_exception
+
+    def _thread_hook(args):
+        if args.exc_type is SystemExit:
+            return
+        name = getattr(args.thread, "name", "?")
+        _handle_exception(args.exc_type, args.exc_value, args.exc_traceback,
+                          where=f"thread {name}")
+
+    # Most git work here runs on daemon threads, whose exceptions never reach
+    # sys.excepthook at all.
+    threading.excepthook = _thread_hook
 
 
 class App(QStackedWidget):
@@ -197,6 +331,8 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName("Git Dummy")
     app.setOrganizationName("GitDummy")
+
+    _install_crash_handlers()
 
     from PyQt5.QtGui import QIcon
     ico_path = resource_path(os.path.join("logo", "logo.ico"))
