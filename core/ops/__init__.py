@@ -53,6 +53,7 @@ from .branch_ops import (   # noqa: F401
     branch_unique_count,
     delete_branch_full,
     create_branch_with_commit,
+    checkout_tracking_branch,
 )
 from .github_ops import (   # noqa: F401
     create_github_repo,
@@ -60,6 +61,10 @@ from .github_ops import (   # noqa: F401
     push_to_github,
     fork_repo,
     parse_github_owner_repo,
+    purge_stored_credentials,
+    invite_collaborator,
+    upstream_url,
+    pull_from_upstream,
 )
 from .repo_ops import (   # noqa: F401
     init_repo,

@@ -25,10 +25,18 @@ def clear_commit_author() -> None:
     _commit_author = {}
 
 
-def _run(path: str, cmd: list, timeout: int = 30) -> tuple[bool, str]:
-    """Run a git command with a timeout. Returns (ok, error_message)."""
+def _run(path: str, cmd: list, timeout: int = 30,
+         env_extra: dict | None = None) -> tuple[bool, str]:
+    """
+    Run a git command with a timeout. Returns (ok, error_message).
+
+    `env_extra` adds environment variables for this invocation only — used to pass
+    credentials to git without writing them into the repo's config (see
+    `github_ops._auth_env`).
+    """
     try:
-        env = ({**os.environ, **_commit_author} if _commit_author else None)
+        overlay = {**_commit_author, **(env_extra or {})}
+        env = ({**os.environ, **overlay} if overlay else None)
         r = subprocess.run(cmd, cwd=path, capture_output=True, text=True, timeout=timeout,
                            encoding="utf-8", errors="replace", env=env,
                            creationflags=_POPEN_FLAGS)

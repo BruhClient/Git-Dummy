@@ -173,6 +173,34 @@ def delete_branch_full(path: str, branch: str, fallback_sha: str = "") -> tuple[
     return True, ""
 
 
+def checkout_tracking_branch(path: str, branch: str) -> tuple[bool, str]:
+    """
+    Switch to `branch`, creating it from the remote if it only exists there.
+
+    A teammate's branch that has never been checked out locally has no local ref,
+    so a plain `git checkout <branch>` either fails or (on newer git) guesses at
+    the remote.  Being explicit also sets the upstream, so pushing back to the
+    teammate's branch works without extra arguments.
+
+    Returns (ok, error).  Never raises.
+    """
+    if not branch:
+        return False, "No branch name given."
+
+    exists, _ = _run(path, ["git", "show-ref", "--verify", "--quiet",
+                            f"refs/heads/{branch}"], timeout=15)
+    if exists:
+        return _run(path, ["git", "checkout", branch])
+
+    has_remote, _ = _run(path, ["git", "show-ref", "--verify", "--quiet",
+                                f"refs/remotes/origin/{branch}"], timeout=15)
+    if not has_remote:
+        return False, f"Couldn't find a branch called {branch}."
+
+    return _run(path, ["git", "checkout", "-b", branch, "--track",
+                       f"origin/{branch}"])
+
+
 def create_branch_with_commit(path: str, branch_name: str, from_sha: str) -> tuple[bool, str]:
     ok, err = _run(path, ["git", "checkout", "-b", branch_name, from_sha])
     if not ok:

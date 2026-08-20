@@ -102,6 +102,7 @@ class CommitViewPage(_PRMixin, QWidget):
     _pull_done_sig      = pyqtSignal(bool, str, str, list, bool)  # ok, err, success_msg, conflict_files, stash_conflict
     _auto_pull_done_sig = pyqtSignal(bool, str, str, str, str)    # ok, err, pulled, failed, stash_conflicts
     _create_done_sig= pyqtSignal(bool, str, str)             # ok, err, branch_name
+    _checkout_branch_done_sig = pyqtSignal(bool, str, str)   # ok, err, branch
     _stash_done_sig = pyqtSignal(bool, str, list, object)   # ok, msg, conflict_files, conflict_content
     # PR wizard signals (thread → main)
     _wizard_push_done_sig   = pyqtSignal(bool, str)          # ok, err
@@ -245,6 +246,7 @@ class CommitViewPage(_PRMixin, QWidget):
         self._pull_done_sig.connect(self._on_pull_done)
         self._auto_pull_done_sig.connect(self._on_auto_pull_done)
         self._create_done_sig.connect(self._on_branch_create_done)
+        self._checkout_branch_done_sig.connect(self._on_checkout_branch_done)
         self._stash_done_sig.connect(self._on_clear_stash_done)
         # PR wizard / inbox signals
         self._wizard_push_done_sig.connect(self._on_wizard_push_done)
@@ -358,6 +360,7 @@ class CommitViewPage(_PRMixin, QWidget):
         self._panel.hard_revert_requested.connect(self._on_hard_revert)
         self._panel.soft_revert_requested.connect(self._on_soft_revert)
         self._panel.delete_branch_requested.connect(self._on_delete_branch)
+        self._panel.checkout_branch_requested.connect(self._on_checkout_branch)
 
     # ── Public ────────────────────────────────────────────────────────────
 
@@ -1564,6 +1567,53 @@ class CommitViewPage(_PRMixin, QWidget):
             self._merge_done_sig.emit(ok, err, files, source, target, content)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
+
+    def _on_checkout_branch(self, branch: str):
+        """Switch onto a teammate's branch so the user can actually work on it."""
+        if not self._tracker or self._panel_op_active:
+            return
+        head_sha = self._tracker.head_sha()
+        if self._last_dirty or head_sha in self._last_stash_shas:
+            self._toast.show_message(
+                "Save or clear your unsaved changes before switching branches.",
+                kind="warning", duration_ms=5000,
+            )
+            self._panel.unlock_actions()
+            return
+        self._panel_op_active = True
+        self._navigating = True
+        self._reload_debounce.stop()
+        self._toast.show_message(f"Switching to '{branch}'…", kind="loading")
+        path = self._tracker._path
+
+        def _run():
+            try:
+                from core.ops import checkout_tracking_branch
+                ok, err = checkout_tracking_branch(path, branch)
+            except Exception as exc:
+                ok, err = False, str(exc)
+            self._checkout_branch_done_sig.emit(ok, err, branch)
+
+        import threading as _threading
+        _threading.Thread(target=_run, daemon=True).start()
+
+    def _on_checkout_branch_done(self, ok: bool, err: str, branch: str):
+        self._panel_op_active = False
+        self._navigating = False
+        if ok:
+            self._toast.show_message(
+                f"You're now working on '{branch}'.", kind="success", duration_ms=5000)
+            self._panel.hide_panel()
+            self._last_branch_tips = {}
+            self._last_head_sha    = ""
+            self._panel.unlock_actions()
+            self._start_load()
+            return
+        msg = ("Timed out." if err == "timed_out"
+               else f"Couldn't switch to '{branch}' — {err}" if err
+               else f"Couldn't switch to '{branch}'.")
+        self._toast.show_message(msg, kind="error", duration_ms=6000)
+        self._panel.unlock_actions()
 
     def _on_merge_done(self, ok: bool, err: str, files: list, source: str, target: str, content: object):
         if ok:

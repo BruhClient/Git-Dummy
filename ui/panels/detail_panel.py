@@ -255,6 +255,7 @@ class DetailPanel(QWidget):
     hard_revert_requested   = pyqtSignal(str, str)   # branch, target_sha
     soft_revert_requested   = pyqtSignal(str, str, str)   # branch, tip_sha, parent_sha
     delete_branch_requested = pyqtSignal(str, str)    # branch name, parent sha
+    checkout_branch_requested = pyqtSignal(str)       # branch name
 
     def __init__(self, parent: QWidget):
         super().__init__(parent)
@@ -546,6 +547,18 @@ class DetailPanel(QWidget):
         self._delete_branch_btn.hide()
         content_layout.addWidget(self._delete_branch_btn)
 
+        # A teammate's branch could be merged or viewed but never actually worked
+        # on — there was no way to switch onto one from inside the app.
+        self._work_branch_btn = QPushButton("Work on This Branch")
+        self._work_branch_btn.setCursor(Qt.PointingHandCursor)
+        self._work_branch_btn.setStyleSheet(_action_style(COLORS["accent"]))
+        self._work_branch_btn.setToolTip(
+            "Switch your files to this branch so you can make changes on it."
+        )
+        self._work_branch_btn.clicked.connect(self._on_work_branch)
+        self._work_branch_btn.hide()
+        content_layout.addWidget(self._work_branch_btn)
+
         self._stash_section = QWidget()
         self._stash_section.setStyleSheet("background: transparent;")
         self._stash_section.hide()
@@ -689,6 +702,7 @@ class DetailPanel(QWidget):
         for btn in (self._goto_btn, self._branch_btn, self._push_btn,
                     self._pull_btn, self._sync_btn, self._merge_btn, self._hard_revert_btn,
                     self._soft_revert_btn, self._delete_branch_btn,
+                    self._work_branch_btn,
                     self._save_stash_btn, self._clear_stash_btn):
             btn.setEnabled(False)
 
@@ -698,7 +712,7 @@ class DetailPanel(QWidget):
         self._merge_btn.setEnabled(True)
         for btn in (self._push_btn, self._pull_btn, self._sync_btn,
                     self._hard_revert_btn, self._soft_revert_btn,
-                    self._delete_branch_btn):
+                    self._delete_branch_btn, self._work_branch_btn):
             if btn.isVisible():
                 btn.setEnabled(True)
         self._apply_hard_revert_protection()
@@ -815,7 +829,17 @@ class DetailPanel(QWidget):
             self._soft_revert_btn.hide()
             self._delete_branch_btn.hide()
             self._merge_btn.hide()
+            self._work_branch_btn.hide()
             return
+
+        # A branch tip that exists on the remote but isn't checked out here — i.e.
+        # a teammate's branch. Decided before the is_remote_only early return below,
+        # which hides everything and bails out.
+        show_work = bool(branch) and is_remote_head and not is_head
+        self._work_branch_btn.setVisible(show_work)
+        self._work_branch_btn.setEnabled(show_work)
+        if show_work:
+            self._work_branch_btn.setText(f"Work on “{branch}”")
 
         if is_remote_only:
             self._goto_btn.hide()
@@ -958,6 +982,13 @@ class DetailPanel(QWidget):
             self.lock_actions()
             parent_sha = getattr(self, "_action_parent_sha", "")
             self.delete_branch_requested.emit(branch, parent_sha)
+
+    def _on_work_branch(self):
+        branch = getattr(self, "_action_branch", "")
+        if not branch:
+            return
+        self.lock_actions()
+        self.checkout_branch_requested.emit(branch)
 
     def _on_clear_stash(self):
         sha       = getattr(self, "_current_sha", "")
