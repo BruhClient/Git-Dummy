@@ -541,8 +541,12 @@ class _MergeConflictDialog(QWidget):
         self._source = ""
         self._target = ""
         self._files: list = []
-        self._content: dict = {}
-        self._decisions: dict = {}
+        self._content: dict = {}      # file -> (hunks, full_lines)
+        self._units: list = []        # flattened (file, hunk_index | None) navigation order
+        self._res: dict = {}          # unit -> resolved text, or "ours"/"theirs" whole-file
+        self._touched: set = set()    # units the user has actually decided
+        self._ours_label   = "yours"
+        self._theirs_label = "theirs"
         self._idx: int = 0
 
         from PyQt5.QtWidgets import QGraphicsOpacityEffect, QPlainTextEdit
@@ -635,12 +639,34 @@ class _MergeConflictDialog(QWidget):
         code_row = QHBoxLayout()
         code_row.setSpacing(8); code_row.setContentsMargins(0, 0, 0, 0)
         self._orig_te2 = QPlainTextEdit(); self._orig_te2.setReadOnly(True)
-        self._orig_te2.setFixedHeight(120); self._orig_te2.setStyleSheet(_te_style)
+        self._orig_te2.setFixedHeight(110); self._orig_te2.setStyleSheet(_te_style)
         self._inc_te2  = QPlainTextEdit(); self._inc_te2.setReadOnly(True)
-        self._inc_te2.setFixedHeight(120);  self._inc_te2.setStyleSheet(_te_style)
+        self._inc_te2.setFixedHeight(110);  self._inc_te2.setStyleSheet(_te_style)
         code_row.addWidget(self._orig_te2, 1)
         code_row.addWidget(self._inc_te2, 1)
         vl.addLayout(code_row)
+        vl.addSpacing(10)
+
+        # ── Result: what actually gets saved. Editable, so two people who changed
+        #    different things in the same place can both keep their work. ─────────
+        self._result_lbl = QLabel("Result — this is what gets saved (you can edit it)")
+        self._result_lbl.setStyleSheet(
+            f"background: transparent; font-size: 10px; font-weight: 600;"
+            f" color: {COLORS['accent']};"
+        )
+        vl.addWidget(self._result_lbl)
+        vl.addSpacing(4)
+        self._result_te = QPlainTextEdit()
+        self._result_te.setFixedHeight(110)
+        self._result_te.setStyleSheet(f"""
+            QPlainTextEdit {{
+                background: {COLORS['bg_primary']}; border: 1px solid {COLORS['accent']};
+                border-radius: 6px; color: {COLORS['text_primary']};
+                font-family: monospace; font-size: 11px; padding: 6px;
+            }}
+        """ + scrollbar_style())
+        self._result_te.textChanged.connect(self._on_result_edited)
+        vl.addWidget(self._result_te)
         vl.addSpacing(12)
 
         # ── Per-file Accept buttons ────────────────────────────────────────────
@@ -683,8 +709,13 @@ class _MergeConflictDialog(QWidget):
         self._next_btn = _nav_btn("→", self._go_next)
         self._acc_orig_btn = _abtn(COLORS["text_secondary"], self._accept_original)
         self._acc_inc_btn  = _abtn(COLORS["accent"],         self._accept_incoming)
+        # "Keep both" is the honest answer whenever two people edited different
+        # things in the same region — without it every conflict deletes someone's work.
+        self._acc_both_btn = _abtn(COLORS["warning"],        self._accept_both)
+        self._acc_both_btn.setText("Keep both")
         acc_row.addWidget(self._prev_btn)
         acc_row.addWidget(self._acc_orig_btn, 1)
+        acc_row.addWidget(self._acc_both_btn, 1)
         acc_row.addWidget(self._acc_inc_btn, 1)
         acc_row.addWidget(self._next_btn)
         vl.addLayout(acc_row)
@@ -723,18 +754,23 @@ class _MergeConflictDialog(QWidget):
     # ── Public ────────────────────────────────────────────────────────────────
 
     def show_for_conflict(self, source: str, target: str, conflict_files: list = None,
-                          repo_path: str = "", prefetched_content: dict = None):
+                          repo_path: str = "", prefetched_content: dict = None,
+                          ours_label: str = "", theirs_label: str = ""):
         self._source  = source
         self._target  = target
         self._content = prefetched_content or {}
-        self._decisions = {}
         self._idx = 0
         self._branch_lbl2.setText(f"{target}  ↔  {source}")
-        self._acc_orig_btn.setText("Accept Original")
-        self._acc_inc_btn.setText("Accept Incoming")
+        # Name whose work each side is. "Original"/"Incoming" gives a beginner no way
+        # to tell whose code they are about to discard.
+        self._ours_label   = ours_label   or f"yours ({target})"
+        self._theirs_label = theirs_label or f"theirs ({source})"
+        self._acc_orig_btn.setText(f"Use {self._ours_label}")
+        self._acc_inc_btn.setText(f"Use {self._theirs_label}")
         self._confirm_btn.setEnabled(False)
         self._files = conflict_files or []
-        self._show_file(0)
+        self._build_units()
+        self._show_unit(0)
         self._card.adjustSize()
         self.setGeometry(self.parent().rect())
         self._centre()
@@ -744,27 +780,105 @@ class _MergeConflictDialog(QWidget):
 
     # ── Internal ──────────────────────────────────────────────────────────────
 
-    def _show_file(self, idx: int):
-        if not self._files:
+    def _build_units(self):
+        """Flatten the conflict into one navigable unit per *region*, not per file.
+
+        A file with five conflicting regions is five units. Collapsing them into one
+        file-level choice is what silently discards hunks 2..N of a teammate's work.
+        Files with no parseable regions (modify/delete, binary) become a single
+        whole-file unit resolved with the legacy "ours"/"theirs" path."""
+        self._units = []
+        for f in self._files:
+            hunks, _full = self._content.get(f, ([], []))
+            if hunks:
+                for hi in range(len(hunks)):
+                    self._units.append((f, hi))
+            else:
+                self._units.append((f, None))
+        self._res = {}       # unit key -> resolved text, or "ours"/"theirs" for whole-file
+        self._touched = set()
+
+    def _cur_unit(self):
+        if not self._units or not (0 <= self._idx < len(self._units)):
+            return None, None
+        return self._units[self._idx]
+
+    def _show_unit(self, idx: int):
+        if not self._units:
             return
-        self._idx = idx
-        f = self._files[idx]
-        n = len(self._files)
-        resolved = len(self._decisions)
-        self._progress_lbl.setText(f"{resolved} of {n} resolved")
-        self._file_lbl2.setText(f)
-        self._orig_lbl2.setText("Original")
-        self._inc_lbl2.setText("Incoming")
-        orig, orig_start, inc, inc_start = self._content.get(f, ([], 1, [], 1))
-        self._orig_te2.setPlainText(_numbered(orig, orig_start))
-        self._inc_te2.setPlainText(_numbered(inc,  inc_start))
-        self._prev_btn.setEnabled(idx > 0)
-        self._next_btn.setEnabled(idx < n - 1)
+        self._idx = max(0, min(idx, len(self._units) - 1))
+        f, hi = self._units[self._idx]
+        n = len(self._units)
+        self._progress_lbl.setText(f"{len(self._touched)} of {n} resolved")
+        hunks, _full = self._content.get(f, ([], []))
+
+        if hi is None:
+            # Whole-file conflict — one side has no content to merge.
+            self._file_lbl2.setText(f)
+            self._orig_lbl2.setText(self._ours_label)
+            self._inc_lbl2.setText(self._theirs_label)
+            self._orig_te2.setPlainText("(this file — kept as it is on your side)")
+            self._inc_te2.setPlainText("(this file — kept as it is on their side)")
+            self._result_lbl.setText("Pick one side — this file can't be merged line by line")
+            self._result_te.setPlainText("")
+            self._result_te.setEnabled(False)
+            self._acc_both_btn.setEnabled(False)
+        else:
+            h = hunks[hi]
+            same_file = [u for u in self._units if u[0] == f]
+            pos = same_file.index((f, hi)) + 1
+            suffix = f"   ·   conflict {pos} of {len(same_file)} in this file" if len(same_file) > 1 else ""
+            self._file_lbl2.setText(f + suffix)
+            self._orig_lbl2.setText(self._ours_label)
+            self._inc_lbl2.setText(self._theirs_label)
+            self._orig_te2.setPlainText(_numbered(h["ours"], h["ours_start"]))
+            self._inc_te2.setPlainText(_numbered(h["theirs"], h["theirs_start"]))
+            self._result_lbl.setText("Result — this is what gets saved (you can edit it)")
+            self._result_te.setEnabled(True)
+            self._acc_both_btn.setEnabled(True)
+            existing = self._res.get((f, hi))
+            self._set_result_text(existing if existing is not None
+                                  else "\n".join(h["ours"]))
+
+        self._prev_btn.setEnabled(self._idx > 0)
+        self._next_btn.setEnabled(self._idx < n - 1)
+        self._update_acc_buttons()
+
+    def _set_result_text(self, text: str):
+        """Set the Result pane without the edit-tracking signal firing."""
+        self._result_te.blockSignals(True)
+        self._result_te.setPlainText(text)
+        self._result_te.blockSignals(False)
+
+    def _on_result_edited(self):
+        f, hi = self._cur_unit()
+        if f is None or hi is None:
+            return
+        self._res[(f, hi)] = self._result_te.toPlainText()
+        self._touched.add((f, hi))
+        self._refresh_progress()
+
+    def _refresh_progress(self):
+        n = len(self._units)
+        self._progress_lbl.setText(f"{len(self._touched)} of {n} resolved")
+        self._confirm_btn.setEnabled(len(self._touched) == n and n > 0)
         self._update_acc_buttons()
 
     def _update_acc_buttons(self):
-        f = self._files[self._idx] if self._files else ""
-        decision = self._decisions.get(f)
+        f, hi = self._cur_unit()
+        cur = self._res.get((f, hi)) if f is not None else None
+        if hi is None:
+            decision = cur          # whole-file units store "ours"/"theirs" directly
+        else:
+            hunks, _full = self._content.get(f, ([], []))
+            h = hunks[hi] if hunks and hi < len(hunks) else {"ours": [], "theirs": []}
+            # Highlight whichever side the Result currently matches, if either.
+            if cur is not None and cur == "\n".join(h["ours"]):
+                decision = "ours"
+            elif cur is not None and cur == "\n".join(h["theirs"]):
+                decision = "theirs"
+            else:
+                decision = None
         # Original button
         if decision == "ours":
             self._acc_orig_btn.setStyleSheet(f"""
@@ -792,24 +906,50 @@ class _MergeConflictDialog(QWidget):
                 QPushButton:hover {{ background: {COLORS['accent']}; color: {COLORS['text_on_accent']}; }}
             """)
 
-    def _toggle(self, choice: str):
-        f = self._files[self._idx]
-        if self._decisions.get(f) == choice:
-            del self._decisions[f]   # deselect
+    def _pick(self, which: str):
+        """Populate the Result pane from one (or both) sides of the current region."""
+        f, hi = self._cur_unit()
+        if f is None:
+            return
+        if hi is None:
+            self._res[(f, None)] = "ours" if which == "ours" else "theirs"
+            self._touched.add((f, None))
+            self._refresh_progress()
+            return
+        hunks, _full = self._content.get(f, ([], []))
+        h = hunks[hi]
+        if which == "ours":
+            lines = list(h["ours"])
+        elif which == "theirs":
+            lines = list(h["theirs"])
         else:
-            self._decisions[f] = choice
-        self._progress_lbl.setText(f"{len(self._decisions)} of {len(self._files)} resolved")
-        self._confirm_btn.setEnabled(len(self._decisions) == len(self._files))
-        self._update_acc_buttons()
+            lines = list(h["ours"]) + list(h["theirs"])
+        text = "\n".join(lines)
+        self._set_result_text(text)
+        self._res[(f, hi)] = text
+        self._touched.add((f, hi))
+        self._refresh_progress()
 
-    def _accept_original(self): self._toggle("ours")
-    def _accept_incoming(self): self._toggle("theirs")
-    def _go_prev(self): self._show_file(self._idx - 1)
-    def _go_next(self): self._show_file(self._idx + 1)
+    def _accept_original(self): self._pick("ours")
+    def _accept_incoming(self): self._pick("theirs")
+    def _accept_both(self):     self._pick("both")
+    def _go_prev(self): self._show_unit(self._idx - 1)
+    def _go_next(self): self._show_unit(self._idx + 1)
 
     def _confirm(self):
+        """Assemble each file's final text from its per-region resolutions."""
+        from core.ops import rebuild_resolved
+        decisions = {}
+        for f in self._files:
+            hunks, full = self._content.get(f, ([], []))
+            if not hunks:
+                decisions[f] = self._res.get((f, None), "ours")
+                continue
+            choices = {hi: self._res[(f, hi)]
+                       for hi in range(len(hunks)) if (f, hi) in self._res}
+            decisions[f] = {"content": rebuild_resolved(full, hunks, choices)}
         self.hide()
-        self._merge_conflict_choice.emit(self._decisions, self._source, self._target)
+        self._merge_conflict_choice.emit(decisions, self._source, self._target)
 
     def _cancel(self):
         self.hide()

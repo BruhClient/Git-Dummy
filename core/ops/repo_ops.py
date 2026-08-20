@@ -6,6 +6,72 @@ import subprocess
 from .base_ops import _run, get_conflict_files, _POPEN_FLAGS
 
 
+def scaffold_repo_hygiene(path: str) -> list:
+    """Create `.gitignore` and `.gitattributes` if the folder has none.
+
+    Runs *before* the first `git add .` so build output, virtualenvs and `.env`
+    never enter history in the first place. Returns the names of files created
+    (possibly empty) so the UI can tell the user what it did. Never raises — a
+    failure here must not block tracking the project."""
+    created: list = []
+    try:
+        from .ignore_templates import detect_stack, GITATTRIBUTES
+
+        ignore_path = os.path.join(path, ".gitignore")
+        if not os.path.exists(ignore_path):
+            _label, body = detect_stack(path)
+            with open(ignore_path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(body)
+            created.append(".gitignore")
+
+        attrs_path = os.path.join(path, ".gitattributes")
+        if not os.path.exists(attrs_path):
+            with open(attrs_path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(GITATTRIBUTES)
+            created.append(".gitattributes")
+    except Exception:
+        pass
+    return created
+
+
+def oversized_files(path: str, limit_mb: int = 50) -> list:
+    """Files staged-or-untracked that exceed `limit_mb`. Returns [(relpath, bytes)].
+
+    GitHub warns above 50 MB and hard-rejects above 100 MB, and a rejected push
+    surfaces in this app as a generic "couldn't push" — so it is worth catching
+    before the commit rather than after. Uses `git status --porcelain`, which
+    already honours .gitignore, so ignored build output is never reported."""
+    out: list = []
+    try:
+        r = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all"],
+            cwd=path, capture_output=True, text=True, timeout=30,
+            encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
+        )
+        limit = limit_mb * 1024 * 1024
+        seen = set()
+        for line in r.stdout.splitlines():
+            if len(line) < 4:
+                continue
+            status, rel = line[:2], line[3:].strip().strip('"')
+            if " -> " in rel:            # rename: only the destination exists
+                rel = rel.split(" -> ", 1)[1]
+            if not rel or rel in seen or status.startswith("D"):
+                continue
+            seen.add(rel)
+            abs_p = os.path.join(path, rel.replace("/", os.sep))
+            try:
+                if os.path.isfile(abs_p):
+                    size = os.path.getsize(abs_p)
+                    if size > limit:
+                        out.append((rel, size))
+            except OSError:
+                continue
+    except Exception:
+        return []
+    return sorted(out, key=lambda t: -t[1])
+
+
 def init_repo(path: str, user_name: str = "", user_email: str = "") -> tuple[bool, str]:
     try:
         ok, err = _run(path, ["git", "init", "-b", "main"])
@@ -20,6 +86,10 @@ def init_repo(path: str, user_name: str = "", user_email: str = "") -> tuple[boo
         _run(path, ["git", "config", "user.name",  user_name  or "User"])
         _run(path, ["git", "config", "user.email", user_email or "user@evogit.local"])
 
+        # Must precede `git add .` — otherwise venv/, __pycache__/ and .env are
+        # already in the first commit and the only way out is a force-push.
+        scaffold_repo_hygiene(path)
+
         _run(path, ["git", "add", "."])
         return _run(path, ["git", "commit", "--allow-empty", "-m", "Initial commit"])
     except Exception as e:
@@ -27,6 +97,7 @@ def init_repo(path: str, user_name: str = "", user_email: str = "") -> tuple[boo
 
 
 def make_first_commit(path: str) -> tuple[bool, str]:
+    scaffold_repo_hygiene(path)
     _run(path, ["git", "add", "."])
     return _run(path, ["git", "commit", "--allow-empty", "-m", "Initial commit"])
 

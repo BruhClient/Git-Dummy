@@ -9,7 +9,11 @@ from .base_ops import (   # noqa: F401
     reset_hard,
     get_conflict_files,
     get_conflict_content,
+    get_conflict_hunks,
     parse_conflict_markers,
+    parse_conflict_hunks,
+    rebuild_resolved,
+    write_resolved_file,
 )
 from .stash_ops import (   # noqa: F401
     get_stash_files,
@@ -60,6 +64,8 @@ from .github_ops import (   # noqa: F401
 from .repo_ops import (   # noqa: F401
     init_repo,
     make_first_commit,
+    scaffold_repo_hygiene,
+    oversized_files,
     clone_repo,
     pull_ff,
     pull_stash_apply,

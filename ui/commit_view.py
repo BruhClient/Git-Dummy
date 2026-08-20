@@ -304,6 +304,12 @@ class CommitViewPage(_PRMixin, QWidget):
         self._reload_from_remote:  bool = False
         self._last_remote_pusher:  str  = ""
         self._panel_op_active:     bool = False
+        # Set once the user knowingly saves an oversized file, so the warning does
+        # not re-prompt on every subsequent save in the same session.
+        self._oversize_ack:        bool = False
+        # File subset chosen for the in-flight save, replayed if it hits a conflict
+        # and has to be re-applied via save_stash_with_decisions.
+        self._save_conflict_files = None
         self._pending_init_path: str  = ""
         self._current_tab:         str  = "schema"
         self._inflight: list = []   # keeps (thread, worker) pairs alive until C++ threads finish
@@ -1474,7 +1480,8 @@ class CommitViewPage(_PRMixin, QWidget):
             self._save_conflict_stash_ref = getattr(self._panel, "_stash_ref", "")
             self._merge_conflict_dialog.show_for_conflict(
                 "stash", branch, conflict_files,
-                prefetched_content=conflict_content or {})
+                prefetched_content=conflict_content or {},
+                ours_label=f"on {branch} now", theirs_label="your saved changes")
             self._start_load()
         else:
             self._panel_op_active = False
@@ -1580,7 +1587,8 @@ class CommitViewPage(_PRMixin, QWidget):
             self._start_load()
         elif err == "merge_conflict":
             self._merge_conflict_dialog.show_for_conflict(
-                source, target, files, prefetched_content=content or {})
+                source, target, files, prefetched_content=content or {},
+                ours_label=f"yours ({target})", theirs_label=f"theirs ({source})")
         else:
             self._panel_op_active = False
             self._navigating = False
@@ -1589,6 +1597,14 @@ class CommitViewPage(_PRMixin, QWidget):
             self._panel.unlock_actions()
 
     def _on_merge_conflict_choice(self, decisions, source: str, target: str):
+        # The dialog outlives the page's tracker if the user switches repo or signs
+        # out while it is open — resolving into a torn-down page raises AttributeError
+        # and leaves _panel_op_active stuck True, deadlocking every panel action.
+        if self._tracker is None:
+            self._panel_op_active = False
+            self._navigating = False
+            self._pending_merge_pr = {}
+            return
         path = self._tracker._path
         if decisions is None:
             self._panel_op_active = False
@@ -1602,7 +1618,8 @@ class CommitViewPage(_PRMixin, QWidget):
             def _run():
                 try:
                     from core.ops import save_stash_with_decisions
-                    ok, err = save_stash_with_decisions(path, stash_ref, "saved changes", decisions)
+                    ok, err = save_stash_with_decisions(path, stash_ref, "saved changes",
+                                                       decisions, self._save_conflict_files)
                 except Exception as exc:
                     ok, err = False, str(exc)
                 self._merge_resolve_done_sig.emit(ok, err, "Changes saved as commit.")
@@ -1661,15 +1678,45 @@ class CommitViewPage(_PRMixin, QWidget):
         self._pr_panel_loaded = False
         self._poll_remote()
 
-    def _on_save_stash(self, sha: str, stash_ref: str, message: str, branch: str = ""):
+    def _on_save_stash(self, sha: str, stash_ref: str, message: str, branch: str = "",
+                       files=None):
         if not self._tracker or self._panel_op_active:
             return
-        self._panel_op_active = True   # block poll so stash section stays visible
         path = self._tracker._path
+
+        # Catch files GitHub will reject *before* they enter history. Once a 100 MB
+        # file is committed and pushed, the only removal tool in this app is Hard
+        # Revert, which force-pushes — so the warning has to come first.
+        try:
+            from core.ops import oversized_files
+            big = oversized_files(path)
+        except Exception:
+            big = []
+        if big and not self._oversize_ack:
+            names = ", ".join(f"{n} ({s / 1024 / 1024:.0f} MB)" for n, s in big[:3])
+            if len(big) > 3:
+                names += f" and {len(big) - 3} more"
+            from ui.dialogs.confirm_dialog import ConfirmDialog
+            dlg = ConfirmDialog(
+                self,
+                title="That's a very large file",
+                body=(f"{names} — GitHub refuses files over 100 MB, so saving this "
+                      f"could stop you uploading later. You can cancel and remove it, "
+                      f"or add it to .gitignore.\n\nSave it anyway?"),
+                confirm_text="Save anyway",
+                danger=True,
+            )
+            if dlg.exec_() != ConfirmDialog.Accepted:
+                self._panel.unlock_actions()
+                return
+            self._oversize_ack = True
+
+        self._save_conflict_files = files
+        self._panel_op_active = True   # block poll so stash section stays visible
         def _run():
             try:
                 from core.ops import save_stash_as_commit
-                ok, err, cf, cc = save_stash_as_commit(path, stash_ref, message, branch)
+                ok, err, cf, cc = save_stash_as_commit(path, stash_ref, message, branch, files)
             except Exception as exc:
                 ok, err, cf, cc = False, str(exc), [], {}
             self._stash_done_sig.emit(ok, "Changes saved as commit." if ok else err, cf, cc)

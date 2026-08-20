@@ -125,8 +125,13 @@ class _PRMixin:
             target = (pr.get("base") or {}).get("ref", "main")
             self._pending_merge_pr = pr
             self._panel_op_active = False
+            # Name the PR author on the incoming side — resolving a teammate's PR
+            # should never be a blind choice between "Original" and "Incoming".
+            author = (pr.get("user") or {}).get("login", "")
             self._merge_conflict_dialog.show_for_conflict(
-                source, target, files, prefetched_content=content or {}
+                source, target, files, prefetched_content=content or {},
+                ours_label=f"yours ({target})",
+                theirs_label=(f"@{author} ({source})" if author else f"theirs ({source})"),
             )
         else:
             self._panel_op_active = False

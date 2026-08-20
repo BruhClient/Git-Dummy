@@ -116,32 +116,96 @@ def get_conflict_files(path: str) -> list:
         return []
 
 
-def parse_conflict_markers(lines: list) -> tuple:
-    """Parse `<<<<<<<` / `=======` / `>>>>>>>` conflict markers out of `lines`.
-    Returns (original_lines, orig_start, incoming_lines, inc_start), where
-    *_start is the 1-based line number of the first line after the marker.
+def parse_conflict_hunks(lines: list) -> tuple:
+    """Parse *every* `<<<<<<<` / `=======` / `>>>>>>>` conflict region out of `lines`.
 
-    Shared by `get_conflict_content` (reads a working-tree file) and
-    `check_pr_conflicts` (reads the stdout of `git merge-file -p`)."""
-    original, incoming = [], []
-    orig_start = inc_start = 1
+    Returns (hunks, full_lines). `full_lines` is `lines` with trailing newlines
+    stripped — the caller needs it to rebuild the file around the hunks.
+    Each hunk is a dict:
+
+        ours / theirs   the two sides' content lines
+        ours_start      1-based line number of the first "ours" line in the file
+        theirs_start    1-based line number of the first "theirs" line in the file
+        marker_start    0-based index of the "<<<<<<<" line in full_lines
+        marker_end      0-based index of the ">>>>>>>" line in full_lines
+
+    marker_start/marker_end bracket the whole region *including* the markers, so
+    `full_lines[marker_start:marker_end + 1]` is exactly what a resolution replaces.
+
+    diff3-style `|||||||` base sections are recognised and dropped — we only ever
+    offer the two sides for resolution.
+
+    Strips `\\r` as well as `\\n`: on a CRLF checkout the separator line is
+    "=======\\r", which never equals "=======", and a `\\n`-only strip silently
+    swallows the entire file into the "ours" side. Callers re-apply the file's own
+    newline convention when writing the resolution back."""
+    full = [line.rstrip("\r\n") for line in lines]
+    hunks: list = []
+    cur = None
     state = "normal"
-    for lineno, line in enumerate(lines, 1):
-        s = line.rstrip("\n")
+    for idx, s in enumerate(full):
         if s.startswith("<<<<<<<"):
-            state = "original"
-            orig_start = lineno + 1
-        elif s == "=======" and state == "original":
-            state = "incoming"
-            inc_start = lineno + 1
-        elif s.startswith(">>>>>>>") and state == "incoming":
-            break
-        elif state == "original":
-            original.append(s)
-        elif state == "incoming":
-            incoming.append(s)
-    # Both sections represent the same file region — use orig_start for both
-    return original, orig_start, incoming, orig_start
+            state = "ours"
+            cur = {"ours": [], "theirs": [],
+                   "ours_start": idx + 2, "theirs_start": idx + 2,
+                   "marker_start": idx, "marker_end": idx}
+        elif state == "ours" and s.startswith("|||||||"):
+            state = "base"
+        elif s == "=======" and state in ("ours", "base"):
+            state = "theirs"
+            if cur is not None:
+                cur["theirs_start"] = idx + 2
+        elif s.startswith(">>>>>>>") and state == "theirs":
+            if cur is not None:
+                cur["marker_end"] = idx
+                hunks.append(cur)
+            cur, state = None, "normal"
+        elif state == "ours" and cur is not None:
+            cur["ours"].append(s)
+        elif state == "theirs" and cur is not None:
+            cur["theirs"].append(s)
+        # "base" lines are dropped; "normal" lines are untouched context
+
+    # Unterminated final region (truncated or hand-mangled file) — keep what we got
+    # rather than silently reporting "no conflicts".
+    if cur is not None and (cur["ours"] or cur["theirs"]):
+        cur["marker_end"] = len(full) - 1
+        hunks.append(cur)
+    return hunks, full
+
+
+def rebuild_resolved(full_lines: list, hunks: list, choices: dict,
+                     eof_newline: bool = True) -> str:
+    """Rebuild a conflicted file with each hunk replaced by its resolved text.
+
+    `choices` maps hunk index -> resolved text for that region. A hunk with no
+    entry keeps its "ours" side. An empty string deletes the region entirely.
+    Replacements are applied back-to-front so earlier marker offsets stay valid."""
+    out = list(full_lines)
+    for i in range(len(hunks) - 1, -1, -1):
+        h = hunks[i]
+        text = choices.get(i)
+        if text is None:
+            replacement = list(h["ours"])
+        elif text == "":
+            replacement = []
+        else:
+            replacement = text.replace("\r\n", "\n").split("\n")
+        out[h["marker_start"]:h["marker_end"] + 1] = replacement
+    return "\n".join(out) + ("\n" if eof_newline else "")
+
+
+def parse_conflict_markers(lines: list) -> tuple:
+    """First-hunk view of `parse_conflict_hunks`, kept for callers that only ever
+    preview one region — notably `check_pr_conflicts`, which reads the stdout of
+    `git merge-file -p`.
+
+    Returns (original_lines, orig_start, incoming_lines, inc_start)."""
+    hunks, _full = parse_conflict_hunks(lines)
+    if not hunks:
+        return [], 1, [], 1
+    h = hunks[0]
+    return h["ours"], h["ours_start"], h["theirs"], h["theirs_start"]
 
 
 def get_conflict_content(repo_path: str, file_path: str) -> tuple:
@@ -154,3 +218,40 @@ def get_conflict_content(repo_path: str, file_path: str) -> tuple:
     except Exception:
         return [], 1, [], 1
     return parse_conflict_markers(lines)
+
+
+def write_resolved_file(repo_path: str, file_path: str, text: str) -> bool:
+    """Write resolved conflict text back to a working-tree file.
+
+    Preserves the file's existing newline convention — a CRLF checkout stays CRLF —
+    so resolving a conflict never rewrites every line of the file as a side effect."""
+    abs_path = os.path.join(repo_path, file_path.replace("/", os.sep))
+    newline = "\n"
+    try:
+        with open(abs_path, "rb") as f:
+            if b"\r\n" in f.read():
+                newline = "\r\n"
+    except Exception:
+        pass
+    try:
+        parent = os.path.dirname(abs_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(abs_path, "w", encoding="utf-8", newline="") as f:
+            f.write(text.replace("\r\n", "\n").replace("\n", newline))
+        return True
+    except Exception:
+        return False
+
+
+def get_conflict_hunks(repo_path: str, file_path: str) -> tuple:
+    """Every conflict region in a working-tree file. Returns (hunks, full_lines).
+    Must be called while the merge is still in progress — i.e. before `merge --abort`,
+    while the markers are physically present in the file."""
+    abs_path = os.path.join(repo_path, file_path.replace("/", os.sep))
+    try:
+        with open(abs_path, "r", encoding="utf-8", errors="replace") as f:
+            lines = f.readlines()
+    except Exception:
+        return [], []
+    return parse_conflict_hunks(lines)

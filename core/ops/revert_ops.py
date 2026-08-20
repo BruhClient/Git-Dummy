@@ -13,6 +13,75 @@ def discard_all_changes(path: str) -> tuple[bool, str]:
     return True, ""
 
 
+def _would_discard_remote_commits(path: str, branch: str, local_tip_sha: str) -> tuple[bool, str]:
+    """Would force-pushing to origin/`branch` delete commits nobody here has seen?
+    Returns (blocked, plain_language_reason).
+
+    `local_tip_sha` is the branch tip *before* the reset, not the revert target. The
+    commits between the target and that tip are the user's own, and discarding them is
+    the entire point of Hard Revert — comparing against the target instead would block
+    every ordinary revert. What must never be silently destroyed is work that exists
+    only on the remote, i.e. `local_tip_sha..origin/branch`.
+
+    Fails closed: if we can't reach the remote we refuse rather than force-push blind,
+    because the whole point is protecting work we can't see yet."""
+    ok_fetch, err_fetch = _run(path, ["git", "fetch", "origin", branch], timeout=30)
+    if not ok_fetch:
+        if "timed_out" in err_fetch:
+            return True, ("Couldn't check GitHub for other people's changes — the "
+                          "connection timed out. Nothing was changed. Try again in a moment.")
+        return True, ("Couldn't check GitHub for other people's changes, so this was "
+                      "stopped to avoid deleting someone's work. Check your connection "
+                      "and try again.")
+
+    # exit 0 => origin/branch is already contained in our local tip => the only thing
+    # the force-push removes is our own history, which is what was asked for.
+    anc = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", f"origin/{branch}", local_tip_sha],
+        cwd=path, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=15,
+        creationflags=_POPEN_FLAGS,
+    )
+    if anc.returncode == 0:
+        return False, ""
+
+    count = 0
+    authors: list[str] = []
+    try:
+        rl = subprocess.run(
+            ["git", "log", "--format=%an", f"{local_tip_sha}..origin/{branch}"],
+            cwd=path, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=15,
+            creationflags=_POPEN_FLAGS,
+        )
+        names = [n.strip() for n in rl.stdout.splitlines() if n.strip()]
+        count = len(names)
+        seen: set[str] = set()
+        for n in names:
+            if n not in seen:
+                seen.add(n)
+                authors.append(n)
+    except Exception:
+        pass
+
+    who = ""
+    if authors:
+        shown = ", ".join(authors[:3])
+        if len(authors) > 3:
+            shown += f" and {len(authors) - 3} other(s)"
+        who = f" from {shown}"
+    if count == 1:
+        n_txt, verb = "1 change", "isn't"
+    elif count:
+        n_txt, verb = f"{count} changes", "aren't"
+    else:
+        n_txt, verb = "changes", "aren't"
+    return True, (
+        f"Can't revert — this would delete {n_txt}{who} that {verb} on your computer "
+        f"yet. Pull the latest changes first, then try again. Nothing was changed."
+    )
+
+
 def hard_revert_to(path: str, branch: str, target_sha: str, force_push: bool = True) -> tuple[bool, str]:
     try:
         cur = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"],
@@ -61,6 +130,14 @@ def hard_revert_to(path: str, branch: str, target_sha: str, force_push: bool = T
         )
         branch_on_remote = ls.returncode == 0 and bool(ls.stdout.strip())
     if branch_on_remote and force_push:
+        # A force-push only rewrites *our own* history if the remote tip is already
+        # contained in what we're about to push. If a teammate pushed commits we
+        # never fetched, --force deletes them from the remote for everyone — and the
+        # rollback below never fires, because the push itself succeeds.
+        blocked, block_msg = _would_discard_remote_commits(path, branch, pre_reset_sha)
+        if blocked:
+            _run(path, ["git", "reset", "--hard", pre_reset_sha])
+            return False, block_msg
         try:
             r = subprocess.run(
                 ["git", "push", "--force", "origin", "--", branch],

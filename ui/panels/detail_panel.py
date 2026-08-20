@@ -92,11 +92,13 @@ class _FileCard(QWidget):
     """Card showing one changed file. Click to open the changes panel."""
 
     file_clicked = pyqtSignal(dict)
+    include_changed = pyqtSignal(str, bool)   # path, included
 
-    def __init__(self, info: dict, parent=None):
+    def __init__(self, info: dict, parent=None, selectable: bool = False):
         super().__init__(parent)
         self._info     = info
         self._selected = False
+        self._check    = None
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setCursor(Qt.PointingHandCursor)
         self._apply_style()
@@ -115,6 +117,30 @@ class _FileCard(QWidget):
         hl = QHBoxLayout(hdr)
         hl.setContentsMargins(12, 0, 12, 0)
         hl.setSpacing(8)
+
+        if selectable:
+            # Untick to leave a file out of this save. Without this, the only way to
+            # undo an accidentally committed secret or huge asset is a force-push.
+            from PyQt5.QtWidgets import QCheckBox
+            self._check = QCheckBox()
+            self._check.setChecked(True)
+            self._check.setCursor(Qt.PointingHandCursor)
+            self._check.setToolTip("Include this file when you save changes")
+            self._check.setStyleSheet(f"""
+                QCheckBox {{ background: transparent; }}
+                QCheckBox::indicator {{
+                    width: 15px; height: 15px; border-radius: 4px;
+                    border: 1px solid {COLORS['border']};
+                    background: {COLORS['bg_secondary']};
+                }}
+                QCheckBox::indicator:checked {{
+                    background: {COLORS['accent']};
+                    border-color: {COLORS['accent']};
+                }}
+            """)
+            self._check.toggled.connect(
+                lambda on: self.include_changed.emit(info["path"], on))
+            hl.addWidget(self._check)
 
         color = _STATUS_COLOR.get(info["status"], COLORS["accent"])
         dot = QLabel("●")
@@ -224,7 +250,7 @@ class DetailPanel(QWidget):
     pull_requested          = pyqtSignal(str)          # branch name
     sync_requested          = pyqtSignal(str)          # branch name (merge remote into local)
     merge_requested         = pyqtSignal(str, str)    # source_branch, target_branch
-    save_stash_requested    = pyqtSignal(str, str, str, str)  # commit sha, stash_ref, message, branch
+    save_stash_requested    = pyqtSignal(str, str, str, str, object)  # sha, stash_ref, message, branch, files|None
     clear_stash_requested   = pyqtSignal(str, str)    # commit sha, stash_ref
     hard_revert_requested   = pyqtSignal(str, str)   # branch, target_sha
     soft_revert_requested   = pyqtSignal(str, str, str)   # branch, tip_sha, parent_sha
@@ -232,6 +258,10 @@ class DetailPanel(QWidget):
 
     def __init__(self, parent: QWidget):
         super().__init__(parent)
+        # Paths the user has unticked in the Unsaved section. Kept as an exclusion
+        # set rather than an inclusion set so newly-appearing files default to
+        # included — a file that shows up mid-edit should not be silently dropped.
+        self._excluded_files: set = set()
         self.setFixedWidth(PANEL_W)
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setStyleSheet(f"""
@@ -725,15 +755,25 @@ class DetailPanel(QWidget):
         stash_ref = getattr(self, "_stash_ref", "")
         if not sha:
             return
-        dlg = CommitMessageDialog(self)
+        total  = len(getattr(self, "_stash_data", []))
+        chosen = self._included_paths()
+        n      = total if chosen is None else len(chosen)
+        subtitle = (f"Saving all {total} changed file{'s' if total != 1 else ''}."
+                    if chosen is None else
+                    f"Saving {n} of {total} changed files — the rest stay unsaved.")
+        dlg = CommitMessageDialog(self, subtitle=subtitle, multiline=True)
         if dlg.exec_() != CommitMessageDialog.Accepted:
             return
         msg = dlg.get_message()
         if not msg:
             return
+        body = dlg.get_body()
+        if body:
+            msg = msg + "\n\n" + body
         branch = getattr(self, "_action_branch", "")
         self.lock_actions()
-        self.save_stash_requested.emit(sha, stash_ref, msg, branch)
+        # None => stage everything (unchanged behaviour). A list => only these files.
+        self.save_stash_requested.emit(sha, stash_ref, msg, branch, self._included_paths())
 
     def set_commit_actions(self, branch: str, parent_sha: str,
                             has_parent: bool, is_first_of_branch: bool,
@@ -1019,7 +1059,9 @@ class DetailPanel(QWidget):
             self._clear_stash_btn.setEnabled(n > 0)
             self._save_stash_btn.setVisible(n > 0)
             self._save_stash_btn.setEnabled(n > 0)
+            self._refresh_save_btn_label()
         self._stash_data = files
+        self._excluded_files &= {f["path"] for f in files}
 
         for info in files:
             card = _FileCard(info)
@@ -1027,6 +1069,31 @@ class DetailPanel(QWidget):
             self._stash_files_layout.addWidget(card)
             _fade_in(card)
             self._stash_cards_by_path[info["path"]] = card
+
+    def _on_include_changed(self, path: str, included: bool):
+        if included:
+            self._excluded_files.discard(path)
+        else:
+            self._excluded_files.add(path)
+        self._refresh_save_btn_label()
+
+    def _included_paths(self):
+        """Paths to stage, or None to stage everything (the historic behaviour)."""
+        all_paths = [f["path"] for f in getattr(self, "_stash_data", [])]
+        chosen = [p for p in all_paths if p not in self._excluded_files]
+        if not all_paths or len(chosen) == len(all_paths):
+            return None
+        return chosen
+
+    def _refresh_save_btn_label(self):
+        """Make the exclusion visible on the button itself, so a user cannot save a
+        partial commit while believing everything was included."""
+        total = len(getattr(self, "_stash_data", []))
+        chosen = self._included_paths()
+        if chosen is None or total == 0:
+            self._save_stash_btn.setText("Save Changes")
+        else:
+            self._save_stash_btn.setText(f"Save {len(chosen)} of {total} Files")
 
     def update_uncommitted_files(self, files: list):
         old_cards: dict[str, _FileCard] = getattr(self, "_stash_cards_by_path", {})
@@ -1047,7 +1114,10 @@ class DetailPanel(QWidget):
                              prev.get("deletions")  != info.get("deletions")  or
                              prev.get("status")     != info.get("status"))
             if path not in old_cards:
-                card = _FileCard(info)
+                card = _FileCard(info, selectable=True)
+                card.include_changed.connect(self._on_include_changed)
+                if info["path"] in self._excluded_files:
+                    card._check.setChecked(False)
                 card.file_clicked.connect(self._on_stash_card_clicked)
                 self._stash_files_layout.addWidget(card)
                 _fade_in(card)
@@ -1057,7 +1127,10 @@ class DetailPanel(QWidget):
                 old_card = old_cards[path]
                 idx = self._stash_files_layout.indexOf(old_card)
                 old_card.setParent(None)
-                card = _FileCard(info)
+                card = _FileCard(info, selectable=True)
+                card.include_changed.connect(self._on_include_changed)
+                if info["path"] in self._excluded_files:
+                    card._check.setChecked(False)
                 card.file_clicked.connect(self._on_stash_card_clicked)
                 if idx >= 0:
                     self._stash_files_layout.insertWidget(idx, card)
@@ -1069,6 +1142,7 @@ class DetailPanel(QWidget):
         self._stash_cards_by_path = old_cards
         self._stash_info_by_path  = old_info
         self._stash_data = files
+        self._excluded_files &= {f["path"] for f in files}
 
         n = len(files)
         self._stash_label.setText(f"Unsaved  —  {n} file{'s' if n != 1 else ''}")
@@ -1078,6 +1152,7 @@ class DetailPanel(QWidget):
             self._clear_stash_btn.setEnabled(n > 0)
             self._save_stash_btn.setVisible(n > 0)
             self._save_stash_btn.setEnabled(n > 0)
+            self._refresh_save_btn_label()
         if files:
             self._stash_section.show()
         else:
@@ -1110,7 +1185,10 @@ class DetailPanel(QWidget):
         for info in files:
             path = info["path"]
             if path not in old_cards:
-                card = _FileCard(info)
+                card = _FileCard(info, selectable=True)
+                card.include_changed.connect(self._on_include_changed)
+                if info["path"] in self._excluded_files:
+                    card._check.setChecked(False)
                 card.file_clicked.connect(self._on_stash_card_clicked)
                 self._stash_files_layout.addWidget(card)
                 _fade_in(card)
@@ -1118,6 +1196,7 @@ class DetailPanel(QWidget):
 
         self._stash_cards_by_path = old_cards
         self._stash_data = files
+        self._excluded_files &= {f["path"] for f in files}
 
         n = len(files)
         if files:

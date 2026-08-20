@@ -3,7 +3,8 @@ from __future__ import annotations
 import subprocess
 
 from .base_ops import (
-    _run, get_conflict_files, get_conflict_content, has_uncommitted_changes, _POPEN_FLAGS,
+    _run, get_conflict_files, get_conflict_hunks, has_uncommitted_changes,
+    write_resolved_file, _POPEN_FLAGS,
 )
 
 
@@ -199,8 +200,23 @@ def migrate_stash_after_pull(path: str, old_head_sha: str) -> tuple[bool, str]:
     return True, ""
 
 
+def _stage(path: str, files=None) -> None:
+    """Stage everything, or only `files` when the user picked a subset.
+
+    `files is None` keeps the historic `git add -A` behaviour byte-for-byte, so
+    every existing caller is unaffected. A subset uses `add --` with explicit
+    paths, which is what lets a beginner leave an accidental .env or a 400 MB
+    asset out of the commit instead of rewriting history afterwards."""
+    if files:
+        cmd = ["git", "add", "--"] + list(files)
+    else:
+        cmd = ["git", "add", "-A"]
+    subprocess.run(cmd, cwd=path, capture_output=True,
+                   timeout=30, creationflags=_POPEN_FLAGS)
+
+
 def save_stash_as_commit(path: str, stash_ref: str = "", message: str = "",
-                         branch: str = "") -> tuple[bool, str, list, dict]:
+                         branch: str = "", files=None) -> tuple[bool, str, list, dict]:
     """Commit saved changes at the tip of branch.
 
     Two paths depending on whether the target branch already exists locally:
@@ -230,7 +246,7 @@ def save_stash_as_commit(path: str, stash_ref: str = "", message: str = "",
         if r.returncode != 0:
             conflict_files = get_conflict_files(path)
             if conflict_files:
-                content = {f: get_conflict_content(path, f) for f in conflict_files}
+                content = {f: get_conflict_hunks(path, f) for f in conflict_files}
                 subprocess.run(["git", "reset", "HEAD"], cwd=path, capture_output=True,
                                timeout=10, creationflags=_POPEN_FLAGS)
                 subprocess.run(["git", "checkout", "--", "."], cwd=path, capture_output=True,
@@ -271,8 +287,7 @@ def save_stash_as_commit(path: str, stash_ref: str = "", message: str = "",
 
         else:
             # ── Path B: local branch exists at a (possibly different) tip ─
-            subprocess.run(["git", "add", "-A"], cwd=path, capture_output=True,
-                           timeout=10, creationflags=_POPEN_FLAGS)
+            _stage(path, files)
             status = subprocess.run(
                 ["git", "status", "--porcelain"],
                 cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -319,7 +334,7 @@ def save_stash_as_commit(path: str, stash_ref: str = "", message: str = "",
                                        "-m", message or "saved changes"])
             if not ok_m:
                 conflict_files   = get_conflict_files(path)
-                conflict_content = {f: get_conflict_content(path, f) for f in conflict_files}
+                conflict_content = {f: get_conflict_hunks(path, f) for f in conflict_files}
                 subprocess.run(["git", "merge", "--abort"],
                                cwd=path, capture_output=True, timeout=10, creationflags=_POPEN_FLAGS)
                 subprocess.run(["git", "checkout", original_sha],
@@ -349,8 +364,7 @@ def save_stash_as_commit(path: str, stash_ref: str = "", message: str = "",
             return True, "", [], {}
 
     # ── Shared: stage + commit directly on the current (or freshly-checked-out) branch ──
-    subprocess.run(["git", "add", "-A"], cwd=path, capture_output=True,
-                   timeout=10, creationflags=_POPEN_FLAGS)
+    _stage(path, files)
     status = subprocess.run(
         ["git", "status", "--porcelain"],
         cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -373,7 +387,7 @@ def save_stash_as_commit(path: str, stash_ref: str = "", message: str = "",
 
 
 def save_stash_with_decisions(path: str, stash_ref: str, message: str,
-                              decisions: dict) -> tuple[bool, str]:
+                              decisions: dict, files=None) -> tuple[bool, str]:
     """Re-apply a conflicting stash, resolve per-file, commit."""
     subprocess.run(
         ["git", "stash", "apply", stash_ref],
@@ -381,13 +395,16 @@ def save_stash_with_decisions(path: str, stash_ref: str, message: str,
         timeout=30, creationflags=_POPEN_FLAGS,
     )
     for filepath, choice in decisions.items():
-        if choice == "ours":
+        # Hunk-level resolution: the dialog already built the final file text.
+        # Whole-file "ours"/"theirs" remains for modify/delete conflicts.
+        if isinstance(choice, dict) and "content" in choice:
+            write_resolved_file(path, filepath, choice["content"])
+        elif choice == "ours":
             _run(path, ["git", "checkout", "--ours", filepath])
         else:
             _run(path, ["git", "checkout", "--theirs", filepath])
-        _run(path, ["git", "add", filepath])
-    subprocess.run(["git", "add", "-A"], cwd=path, capture_output=True,
-                   timeout=10, creationflags=_POPEN_FLAGS)
+        _run(path, ["git", "add", "--", filepath])
+    _stage(path, files)
     ok, err = _run(path, ["git", "commit", "-m", message or "saved changes"])
     if not ok:
         subprocess.run(["git", "merge", "--abort"], cwd=path, capture_output=True,

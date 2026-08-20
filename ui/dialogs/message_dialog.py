@@ -13,7 +13,8 @@ class CommitMessageDialog(QDialog):
     """Dark-themed single-line input dialog (commit message, branch name, etc.)."""
 
     def __init__(self, parent=None, title: str = "Save Changes",
-                 placeholder: str = "Commit message…"):
+                 placeholder: str = "Commit message…", subtitle: str = "",
+                 multiline: bool = False):
         super().__init__(parent)
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
@@ -43,6 +44,17 @@ class CommitMessageDialog(QDialog):
         )
         vl.addWidget(title_lbl)
 
+        # Restate what is about to be committed. The file checkboxes live in the
+        # panel *behind* this dialog, so without this a partial save looks identical
+        # to a full one at the moment of confirming it.
+        if subtitle:
+            sub_lbl = QLabel(subtitle)
+            sub_lbl.setWordWrap(True)
+            sub_lbl.setStyleSheet(
+                f"font-size: 12px; color: {COLORS['text_muted']}; background: transparent;"
+            )
+            vl.addWidget(sub_lbl)
+
         self._input = QLineEdit()
         self._input.setPlaceholderText(placeholder)
         self._input.setStyleSheet(f"""
@@ -58,6 +70,25 @@ class CommitMessageDialog(QDialog):
         """)
         self._input.returnPressed.connect(self._on_save)
         vl.addWidget(self._input)
+
+        self._body = None
+        if multiline:
+            from PyQt5.QtWidgets import QPlainTextEdit
+            self._body = QPlainTextEdit()
+            self._body.setPlaceholderText("More detail (optional)")
+            self._body.setFixedHeight(72)
+            self._body.setStyleSheet(f"""
+                QPlainTextEdit {{
+                    background: {COLORS['bg_primary']};
+                    border: 1px solid {COLORS['border']};
+                    border-radius: 8px;
+                    color: {COLORS['text_primary']};
+                    font-size: 12px;
+                    padding: 8px 10px;
+                }}
+                QPlainTextEdit:focus {{ border-color: {COLORS['accent']}; }}
+            """)
+            vl.addWidget(self._body)
 
         btn_row = QHBoxLayout()
         btn_row.setSpacing(8)
@@ -100,6 +131,9 @@ class CommitMessageDialog(QDialog):
     def _on_save(self):
         if self._input.text().strip():
             self.accept()
+
+    def get_body(self) -> str:
+        return self._body.toPlainText().strip() if self._body is not None else ""
 
     def get_message(self) -> str:
         return self._input.text().strip()
