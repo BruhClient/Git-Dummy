@@ -24,7 +24,7 @@ from core.ops import (current_branch, branch_for_commit,
                       pop_auto_stash, apply_stash, drop_stash,
                       checkout_commit, checkout_branch,
                       get_stash_files, get_stash_ref_for_commit,
-                      get_branch_unique_commits)
+                      get_branch_unique_commits, REPO_MISSING)
 from core import settings_store
 from core.storage import collab_cache
 from ui.canvas import SpatialCanvas, MiniMap, ORIENT_LR
@@ -42,6 +42,7 @@ from ui.workers.commit_workers import (
 from ui.dialogs.github_connect import _GitHubConnectDialog
 from ui.components.loading_overlay import _LoadingOverlay
 from ui.components.no_remote_view import _NoRemoteView, _NoRemoteBanner
+from ui.components.truncation_banner import _TruncationBanner
 from ui.components.header_bar import _Header
 from ui.components.zoom_bar import ZoomBar
 from ui.components.legend import _Legend
@@ -93,6 +94,30 @@ def _compute_branch_depths(commits: list, local_tip_branch: dict,
     return depths
 
 
+_REPO_MISSING_MSG = (
+    "This project's folder isn't where the app left it — it may have been moved, "
+    "renamed, or deleted, or a sync app like OneDrive may still be working on it. "
+    "Nothing was changed. Find the folder, then add the project again."
+)
+
+
+def _git_err_msg(err: str, fallback: str) -> str:
+    """
+    Turn a `core/ops` error sentinel into something a beginner can act on.
+
+    `REPO_MISSING` has to be intercepted everywhere `err` reaches a toast: it is a
+    sentinel, not prose, so without this the user is shown the literal string
+    "repo_missing". It also has to be checked *before* "timed_out", because the
+    generic "Timed out." would send someone looking at their internet connection for
+    a problem that is actually a folder that moved.
+    """
+    if err == REPO_MISSING:
+        return _REPO_MISSING_MSG
+    if err == "timed_out":
+        return "Timed out."
+    return fallback
+
+
 class CommitViewPage(_PRMixin, QWidget):
     _op_done        = pyqtSignal(bool, str, str, str, bool)  # ok, err, success_msg, fail_prefix, close_panel
     _push_done_sig      = pyqtSignal(bool, str, str, list, object)  # ok, err, branch, conflict_files, content
@@ -102,7 +127,9 @@ class CommitViewPage(_PRMixin, QWidget):
     _pull_done_sig      = pyqtSignal(bool, str, str, list, bool)  # ok, err, success_msg, conflict_files, stash_conflict
     _auto_pull_done_sig = pyqtSignal(bool, str, str, str, str)    # ok, err, pulled, failed, stash_conflicts
     _create_done_sig= pyqtSignal(bool, str, str)             # ok, err, branch_name
+    _checkout_branch_done_sig = pyqtSignal(bool, str, str)   # ok, err, branch
     _stash_done_sig = pyqtSignal(bool, str, list, object)   # ok, msg, conflict_files, conflict_content
+    _init_done_sig  = pyqtSignal(str)                        # repo_path, after a silent auto-init
     # PR wizard signals (thread → main)
     _wizard_push_done_sig   = pyqtSignal(bool, str)          # ok, err
     _wizard_pr_done_sig     = pyqtSignal(bool, str)          # ok, err
@@ -132,6 +159,11 @@ class CommitViewPage(_PRMixin, QWidget):
         self._no_remote_banner = _NoRemoteBanner()
         self._no_remote_banner.hide()   # replaced by header status badge
         layout.addWidget(self._no_remote_banner)
+
+        self._truncation_banner = _TruncationBanner()
+        self._truncation_banner.hide()
+        self._truncation_banner.show_more_requested.connect(self._on_show_more)
+        layout.addWidget(self._truncation_banner)
 
         self._tab_bar = _TabBar()
         self._tab_bar.tab_changed.connect(self._switch_tab)
@@ -200,6 +232,9 @@ class CommitViewPage(_PRMixin, QWidget):
         self._pr_panel.graph_reload_requested.connect(self._on_pr_action_reload)
         self._pr_panel.help_requested.connect(self._open_pr_help)
         self._settings_panel.approval_count_ready.connect(self._pr_panel.set_approval_count)
+        self._settings_panel.toast_requested.connect(
+            lambda msg, kind: self._toast.show_message(msg, kind=kind, duration_ms=5000))
+        self._settings_panel.upstream_pulled.connect(self._on_upstream_pulled)
         self._content_stack.addWidget(self._pr_panel)   # index 2 — Collaboration
 
         # PR Open Wizard — full-screen modal overlay
@@ -245,7 +280,9 @@ class CommitViewPage(_PRMixin, QWidget):
         self._pull_done_sig.connect(self._on_pull_done)
         self._auto_pull_done_sig.connect(self._on_auto_pull_done)
         self._create_done_sig.connect(self._on_branch_create_done)
+        self._checkout_branch_done_sig.connect(self._on_checkout_branch_done)
         self._stash_done_sig.connect(self._on_clear_stash_done)
+        self._init_done_sig.connect(self._reload_after_init)
         # PR wizard / inbox signals
         self._wizard_push_done_sig.connect(self._on_wizard_push_done)
         self._wizard_pr_done_sig.connect(self._on_wizard_pr_done)
@@ -304,9 +341,27 @@ class CommitViewPage(_PRMixin, QWidget):
         self._reload_from_remote:  bool = False
         self._last_remote_pusher:  str  = ""
         self._panel_op_active:     bool = False
+        # How much history the graph asks for. Raised by the truncation banner's
+        # "Show more"; reset per repo in load_repo().
+        self._graph_limit:         int  = _Loader.DEFAULT_LIMIT
+        # Last load failure, so a repeating fault doesn't re-toast every poll.
+        self._last_load_error:     str  = ""
+        # Set once the user knowingly saves an oversized file, so the warning does
+        # not re-prompt on every subsequent save in the same session.
+        self._oversize_ack:        bool = False
+        # Credential files the user was warned about and chose to keep anyway.
+        # Per path, not one flag for the session: clicking through on .env must not
+        # silence a later id_rsa.
+        self._risky_ack:           set  = set()
+        # File subset chosen for the in-flight save, replayed if it hits a conflict
+        # and has to be re-applied via save_stash_with_decisions.
+        self._save_conflict_files = None
         self._pending_init_path: str  = ""
         self._current_tab:         str  = "schema"
         self._inflight: list = []   # keeps (thread, worker) pairs alive until C++ threads finish
+        # Bumped by _stop_all_threads(). The raw daemon threads below aren't tracked
+        # there, so this is how their results learn they belong to a repo we've left.
+        self._op_epoch:            int  = 0
 
         self._poll_timer = QTimer()
         self._poll_timer.setInterval(30_000)
@@ -352,6 +407,7 @@ class CommitViewPage(_PRMixin, QWidget):
         self._panel.hard_revert_requested.connect(self._on_hard_revert)
         self._panel.soft_revert_requested.connect(self._on_soft_revert)
         self._panel.delete_branch_requested.connect(self._on_delete_branch)
+        self._panel.checkout_branch_requested.connect(self._on_checkout_branch)
 
     # ── Public ────────────────────────────────────────────────────────────
 
@@ -390,6 +446,9 @@ class CommitViewPage(_PRMixin, QWidget):
             self._create_remote_dlg.hide()
             self._create_remote_dlg = None
         self._pending_create_remote = False
+        self._graph_limit = _Loader.DEFAULT_LIMIT
+        self._last_load_error = ""
+        self._truncation_banner.hide()
         self._thread = self._collab_thread = None
         self._commits = []
         self._collaborators = []
@@ -415,6 +474,15 @@ class CommitViewPage(_PRMixin, QWidget):
         self._header.set_repo("—")
 
     def _stop_all_threads(self):
+        # 0. Retire this generation of work. The raw daemon threads started by the
+        #    action handlers aren't in the tables below and can't be stopped, so
+        #    instead they check this counter before emitting and drop their result
+        #    if the page has moved on. Without it a merge started in one project
+        #    lands in the next one: a success toast naming a branch that isn't on
+        #    screen, a reload of the wrong graph, and flags cleared under whatever
+        #    that project is currently doing.
+        self._op_epoch += 1
+
         # 1. Disconnect all worker signals FIRST so no callbacks fire after this point
         for attr in ("_worker", "_collab_worker", "_fetch_worker",
                      "_detail_worker", "_vis_worker",
@@ -448,6 +516,39 @@ class CommitViewPage(_PRMixin, QWidget):
                 self._inflight.append(pair)
                 t.finished.connect(lambda _=None, p=pair: self._drop_inflight(p))
 
+        # 3. Reset anything a done-handler would have cleared. Step 1 guarantees no
+        #    done-handler runs, so an operation caught in flight leaves its flags
+        #    raised forever. A stuck _panel_op_active makes every panel action in
+        #    the *next* project early-return: merge, push, checkout, revert, delete
+        #    branch, save changes, navigate — all silently, with no toast and no log
+        #    entry, until the app restarts. _navigating additionally freezes the
+        #    uncommitted poll, so the changes panel stops updating too.
+        self._panel_op_active  = False
+        self._navigating       = False
+        self._pending_merge_pr = {}
+        # Per-project acknowledgements, not per-session ones: saying "save anyway"
+        # to one project's big file or private key must not suppress the warning in
+        # every later project.
+        self._oversize_ack     = False
+        self._risky_ack        = set()
+
+    def _guarded(self, sig):
+        """Bind a done-signal to the current op epoch.
+
+        Returns a callable with the same arguments as `sig.emit`, which forwards to
+        it only while the page is still on the repo the caller started from. The
+        action handlers below run their git work on bare daemon threads that
+        `_stop_all_threads` has no handle on, so this is the only thing standing
+        between a slow merge and it reporting into whichever project is open when
+        it finishes."""
+        epoch = self._op_epoch
+
+        def emit(*args):
+            if epoch == self._op_epoch:
+                sig.emit(*args)
+
+        return emit
+
     def _drop_inflight(self, pair: list):
         try:
             self._inflight.remove(pair)
@@ -463,6 +564,11 @@ class CommitViewPage(_PRMixin, QWidget):
         self._canvas.load_graph([], {})
         self._pending_create_remote = False
         self._access_denied_shown = False
+        # "Show more" is a per-repo decision — don't carry a raised limit (or a
+        # stale banner) into the next project.
+        self._graph_limit = _Loader.DEFAULT_LIMIT
+        self._last_load_error = ""
+        self._truncation_banner.hide()
         if self._create_remote_dlg:
             self._create_remote_dlg.hide()
             self._create_remote_dlg = None
@@ -495,14 +601,18 @@ class CommitViewPage(_PRMixin, QWidget):
             self._pending_init_path = repo_path
             user_name  = self._user.get("name") or self._user.get("login", "")
             user_email = self._user.get("email", "")
+            # Signal, not QTimer.singleShot: the timer would be created on this
+            # worker thread, which has no event loop to run it. The epoch guard
+            # matters more here than anywhere — the callback re-enters load_repo(),
+            # so a slow init would drag the user back into a project they left.
+            done = self._guarded(self._init_done_sig)
             def _auto_init():
                 try:
                     from core.ops import init_repo
                     init_repo(repo_path, user_name, user_email)
                 except Exception:
                     pass
-                from PyQt5.QtCore import QTimer
-                QTimer.singleShot(0, lambda: self._reload_after_init(repo_path))
+                done(repo_path)
             import threading as _t
             _t.Thread(target=_auto_init, daemon=True).start()
             return
@@ -586,12 +696,19 @@ class CommitViewPage(_PRMixin, QWidget):
             self._loading.raise_()
 
         self._thread = QThread()
-        self._worker = _Loader(self._tracker._path)
+        self._worker = _Loader(self._tracker._path, self._graph_limit)
         self._worker.moveToThread(self._thread)
         self._thread.started.connect(self._worker.run)
         self._worker.finished.connect(self._on_loaded)
         self._worker.finished.connect(self._thread.quit)
         self._thread.start()
+
+    def _on_show_more(self):
+        """Load the next tranche of history. Doubling keeps the clicks few on a big repo."""
+        self._truncation_banner.set_loading()
+        self._graph_limit *= 2
+        self._last_commit_shas = ()     # force a rebuild; the SHA list is a superset
+        self._start_load()
 
     def _on_visibility_ready(self, url: str, visibility: str, can_push: bool = True):
         self._header.set_url(url, visibility)
@@ -800,24 +917,38 @@ class CommitViewPage(_PRMixin, QWidget):
 
     # ── Fetch ──────────────────────────────────────────────────────────────────
 
-    def _on_fetch_done(self, changed: bool, last_pusher: str = ""):
+    def _on_fetch_done(self, changed: bool, last_pusher: str = "", error: str = ""):
         self._last_remote_pusher = last_pusher
+        if error:
+            # Nothing to reload from — a failed fetch tells us nothing about the
+            # remote, and reloading here would just redraw the same local state.
+            return
         if changed:
             self._reload_from_remote = True
-        if self._tracker and not self._panel_op_active:
+
+        # An operation in flight owns the graph. Reloading underneath a merge or a
+        # checkout was the one thing this handler must not do — it already skips
+        # auto-pull for that reason, then rebuilt the canvas anyway. The done-handler
+        # for the running operation reloads when it finishes, and _reload_from_remote
+        # survives until then.
+        if self._panel_op_active or self._navigating:
+            return
+
+        if self._tracker:
             self._try_auto_pull()
         else:
             self._start_load()
 
     def _try_auto_pull(self):
         path = self._tracker._path
+        done = self._guarded(self._auto_pull_done_sig)
         def _run():
             try:
                 import subprocess as _sp
                 from core.ops import has_uncommitted_changes, pull_ff, current_branch
                 cur = current_branch(path)
                 if cur == "HEAD":
-                    self._auto_pull_done_sig.emit(True, "", "", "", "")
+                    done(True, "", "", "", "")
                     return
                 dirty = has_uncommitted_changes(path)
                 # Collect local branches that are behind their remote
@@ -856,7 +987,7 @@ class CommitViewPage(_PRMixin, QWidget):
                         if cnt2.returncode != 0 or cnt2.stdout.strip() in ("", "0"):
                             behind_branches.append(branch)
                 if not behind_branches:
-                    self._auto_pull_done_sig.emit(True, "", "", "", "")
+                    done(True, "", "", "", "")
                     return
                 pulled = []
                 failed = []
@@ -872,12 +1003,12 @@ class CommitViewPage(_PRMixin, QWidget):
                     else:
                         failed.append((branch, err))
                 first_err = failed[0][1] if failed else ""
-                self._auto_pull_done_sig.emit(not failed, first_err,
+                done(not failed, first_err,
                     ", ".join(pulled) if pulled else "",
                     ", ".join(b for b, _ in failed) if failed else "",
                     ", ".join(stash_conflicts) if stash_conflicts else "")
             except Exception:
-                self._auto_pull_done_sig.emit(False, "", "", "", "")
+                done(False, "", "", "", "")
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1065,7 +1196,31 @@ class CommitViewPage(_PRMixin, QWidget):
 
     def _on_loaded(self, commits: list[CommitInfo], branch_tip_map: dict,
                    local_only: set, unpushed: set, stash_shas: set = None,
-                   remote_tip_shas: set = None):
+                   remote_tip_shas: set = None, meta: object = None):
+        meta = meta if isinstance(meta, dict) else {}
+
+        if meta.get("error"):
+            # The load failed, so `commits` is empty for a reason that has nothing
+            # to do with the repo's contents. Blanking the canvas here would show
+            # the user a lie, and falling through would offer to create a first
+            # commit in a repo that already has plenty.
+            self._loading.hide()
+            # "warning" rather than "error" because the toast treats errors as
+            # sticky (see _Toast.show_message) and this condition retries itself —
+            # a permanent banner for a transient read failure is worse than useless.
+            if meta.get("error") != self._last_load_error:
+                self._last_load_error = meta.get("error", "")
+                self._toast.show_message(
+                    "Couldn't read this repository just now — still showing the "
+                    "last view. It'll retry on its own.",
+                    kind="warning", duration_ms=6000,
+                )
+            return
+        self._last_load_error = ""
+
+        self._truncation_banner.update_counts(
+            int(meta.get("shown", len(commits))), int(meta.get("total", 0)))
+
         if not commits and self._tracker:
             self._make_first_commit()
             return
@@ -1173,7 +1328,8 @@ class CommitViewPage(_PRMixin, QWidget):
                 and unpushed == self._last_unpushed
                 and stash_shas == self._last_stash_shas):
             self._loading.hide()
-            self._update_position_panel(commits)
+            self._update_position_panel(commits, meta.get("head_sha"),
+                                        meta.get("current_branch"))
             return
 
         is_initial = not bool(self._last_commit_shas)
@@ -1207,12 +1363,13 @@ class CommitViewPage(_PRMixin, QWidget):
                                 unpushed_shas=unpushed,
                                 stash_shas=stash_shas,
                                 orientation=self._orientation,
-                                head_sha=self._last_head_sha or (self._tracker.head_sha() if self._tracker else ""),
+                                head_sha=self._last_head_sha or meta.get("head_sha", ""),
                                 is_initial=is_initial,
                                 local_tip_shas=local_tip_visible)
         # commit.branch is now set for all commits by load_graph.
         self._sha_to_branch = {c.sha: c.branch for c in commits}
-        self._update_position_panel(commits)
+        self._update_position_panel(commits, meta.get("head_sha"),
+                                    meta.get("current_branch"))
         self._branch_depths = _compute_branch_depths(commits, self._local_tip_branch, _dflt)
         self._loading.hide()
 
@@ -1222,7 +1379,7 @@ class CommitViewPage(_PRMixin, QWidget):
             self._canvas.jump_to_commit(target)
         elif self._jump_to_head:
             self._jump_to_head = False
-            head = self._tracker.head_sha() if self._tracker else ""
+            head = meta.get("head_sha", "")
             if head:
                 self._canvas.jump_to_commit(head)
 
@@ -1255,15 +1412,25 @@ class CommitViewPage(_PRMixin, QWidget):
         if self._collaborators:
             self._place_contributor_badges()
 
-    def _update_position_panel(self, commits: list):
+    def _update_position_panel(self, commits: list, head_sha: str = None,
+                               branch: str = None):
+        """
+        `head_sha` and `branch` come from the load worker, which resolved them on a
+        background thread alongside `commits`. They default to None rather than "" so
+        a caller with nothing to pass still gets a fresh read: "" is a real answer
+        here (detached HEAD), and treating it as "not supplied" would send this
+        looking up a value it had already been given.
+        """
         if not self._tracker or self._current_tab != "schema":
             return
-        head_sha = self._tracker.head_sha()
+        if head_sha is None:
+            head_sha = self._tracker.head_sha()
         if not head_sha or head_sha == self._last_head_sha:
             return
         head_commit = next((c for c in commits if c.sha == head_sha), None)
         if head_commit:
-            branch = current_branch(self._tracker._path)
+            if branch is None:
+                branch = current_branch(self._tracker._path)
             if not branch:
                 # Detached HEAD — use persistent sha→branch map built from the
                 # last load_graph run (valid even in the early-return path where
@@ -1440,6 +1607,7 @@ class CommitViewPage(_PRMixin, QWidget):
             return
         self._panel_op_active = True
         path = self._tracker._path
+        done = self._guarded(self._stash_done_sig)
         if stash_ref:
             self._toast.show_message("Clearing stash…", kind="loading")
             def _run():
@@ -1449,7 +1617,7 @@ class CommitViewPage(_PRMixin, QWidget):
                     err = "" if ok else "drop failed"
                 except Exception as exc:
                     ok, err = False, str(exc)
-                self._stash_done_sig.emit(ok, "Stash cleared.", [], {})
+                done(ok, "Stash cleared.", [], {})
         else:
             self._toast.show_message("Discarding changes…", kind="loading")
             def _run():
@@ -1458,7 +1626,7 @@ class CommitViewPage(_PRMixin, QWidget):
                     ok, err = discard_all_changes(path)
                 except Exception as exc:
                     ok, err = False, str(exc)
-                self._stash_done_sig.emit(ok, "Changes discarded." if ok else err, [], {})
+                done(ok, "Changes discarded." if ok else err, [], {})
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1474,7 +1642,8 @@ class CommitViewPage(_PRMixin, QWidget):
             self._save_conflict_stash_ref = getattr(self._panel, "_stash_ref", "")
             self._merge_conflict_dialog.show_for_conflict(
                 "stash", branch, conflict_files,
-                prefetched_content=conflict_content or {})
+                prefetched_content=conflict_content or {},
+                ours_label=f"on {branch} now", theirs_label="your saved changes")
             self._start_load()
         else:
             self._panel_op_active = False
@@ -1506,18 +1675,19 @@ class CommitViewPage(_PRMixin, QWidget):
             self._toast.show_message("Not signed in to GitHub.", kind="error", duration_ms=6000)
             return
         self._toast.show_message("Connecting to GitHub…", kind="loading")
+        done = self._guarded(self._push_done_sig)
         def _run():
             try:
                 from core.ops import create_github_repo, push_to_github
                 ok, err, clone_url = create_github_repo(name, is_private, token)
                 if not ok:
-                    self._push_done_sig.emit(False, err, "", [], {})
+                    done(False, err, "", [], {})
                     return
                 ok2, err2 = push_to_github(path, clone_url, username, token, user_name, user_email)
                 # empty branch signals "_on_push_done" this is a connect, not a push
-                self._push_done_sig.emit(ok2, err2 if not ok2 else "", "", [], {})
+                done(ok2, err2 if not ok2 else "", "", [], {})
             except Exception as exc:
-                self._push_done_sig.emit(False, str(exc), "", [], {})
+                done(False, str(exc), "", [], {})
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1528,7 +1698,12 @@ class CommitViewPage(_PRMixin, QWidget):
     def _on_merge_branch(self, source: str, target: str):
         if not self._tracker or self._panel_op_active:
             return
-        head_sha = self._tracker.head_sha()
+        # `_last_head_sha` rather than a fresh call: the very next condition already
+        # trusts `_last_dirty`, which comes from the same 2-second poll, so a live
+        # read here bought no extra accuracy — it only bought a 40 ms freeze on the
+        # click. Both are cleared to "" by every operation that moves HEAD, and the
+        # fallback covers that gap.
+        head_sha = self._last_head_sha or self._tracker.head_sha()
         if self._last_dirty or head_sha in self._last_stash_shas:
             self._toast.show_message(
                 "Save or clear your unsaved changes before merging.",
@@ -1540,6 +1715,7 @@ class CommitViewPage(_PRMixin, QWidget):
         self._reload_debounce.stop()
         self._toast.show_message("Merging…", kind="loading")
         path = self._tracker._path
+        done = self._guarded(self._merge_done_sig)
         def _run():
             try:
                 from core.ops import merge_branch, checkout_branch
@@ -1548,15 +1724,70 @@ class CommitViewPage(_PRMixin, QWidget):
                 if _cur(path) != target:
                     ok_co, err_co = checkout_branch(path, target)
                     if not ok_co:
-                        self._merge_done_sig.emit(False, err_co, [], source, target, {})
+                        done(False, err_co, [], source, target, {})
                         return
                 git_source = source if source in self._real_local_branches else f"origin/{source}"
                 ok, err, files, content = merge_branch(path, git_source)
             except Exception as exc:
                 ok, err, files, content = False, str(exc), [], {}
-            self._merge_done_sig.emit(ok, err, files, source, target, content)
+            done(ok, err, files, source, target, content)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
+
+    def _on_upstream_pulled(self):
+        """New commits arrived from the forked-from project — redraw the graph."""
+        self._last_branch_tips = {}
+        self._last_head_sha    = ""
+        self._start_load()
+
+    def _on_checkout_branch(self, branch: str):
+        """Switch onto a teammate's branch so the user can actually work on it."""
+        if not self._tracker or self._panel_op_active:
+            return
+        # Same reasoning as _on_merge_branch: paired with `_last_dirty`, which is
+        # polled, so a fresh read here only added latency.
+        head_sha = self._last_head_sha or self._tracker.head_sha()
+        if self._last_dirty or head_sha in self._last_stash_shas:
+            self._toast.show_message(
+                "Save or clear your unsaved changes before switching branches.",
+                kind="warning", duration_ms=5000,
+            )
+            self._panel.unlock_actions()
+            return
+        self._panel_op_active = True
+        self._navigating = True
+        self._reload_debounce.stop()
+        self._toast.show_message(f"Switching to '{branch}'…", kind="loading")
+        path = self._tracker._path
+        done = self._guarded(self._checkout_branch_done_sig)
+
+        def _run():
+            try:
+                from core.ops import checkout_tracking_branch
+                ok, err = checkout_tracking_branch(path, branch)
+            except Exception as exc:
+                ok, err = False, str(exc)
+            done(ok, err, branch)
+
+        import threading as _threading
+        _threading.Thread(target=_run, daemon=True).start()
+
+    def _on_checkout_branch_done(self, ok: bool, err: str, branch: str):
+        self._panel_op_active = False
+        self._navigating = False
+        if ok:
+            self._toast.show_message(
+                f"You're now working on '{branch}'.", kind="success", duration_ms=5000)
+            self._panel.hide_panel()
+            self._last_branch_tips = {}
+            self._last_head_sha    = ""
+            self._panel.unlock_actions()
+            self._start_load()
+            return
+        msg = _git_err_msg(err, f"Couldn't switch to '{branch}' — {err}" if err
+                                else f"Couldn't switch to '{branch}'.")
+        self._toast.show_message(msg, kind="error", duration_ms=6000)
+        self._panel.unlock_actions()
 
     def _on_merge_done(self, ok: bool, err: str, files: list, source: str, target: str, content: object):
         if ok:
@@ -1580,15 +1811,24 @@ class CommitViewPage(_PRMixin, QWidget):
             self._start_load()
         elif err == "merge_conflict":
             self._merge_conflict_dialog.show_for_conflict(
-                source, target, files, prefetched_content=content or {})
+                source, target, files, prefetched_content=content or {},
+                ours_label=f"yours ({target})", theirs_label=f"theirs ({source})")
         else:
             self._panel_op_active = False
             self._navigating = False
-            msg = "Timed out." if err == "timed_out" else "Merge failed — try again or check for conflicting changes."
+            msg = _git_err_msg(err, "Merge failed — try again or check for conflicting changes.")
             self._toast.show_message(msg, kind="error", duration_ms=6000)
             self._panel.unlock_actions()
 
     def _on_merge_conflict_choice(self, decisions, source: str, target: str):
+        # The dialog outlives the page's tracker if the user switches repo or signs
+        # out while it is open — resolving into a torn-down page raises AttributeError
+        # and leaves _panel_op_active stuck True, deadlocking every panel action.
+        if self._tracker is None:
+            self._panel_op_active = False
+            self._navigating = False
+            self._pending_merge_pr = {}
+            return
         path = self._tracker._path
         if decisions is None:
             self._panel_op_active = False
@@ -1597,15 +1837,17 @@ class CommitViewPage(_PRMixin, QWidget):
             self._panel.unlock_actions()
             return
         # decisions is a dict {filepath: "ours"|"theirs"}
+        done = self._guarded(self._merge_resolve_done_sig)
         if source == "stash":
             stash_ref = getattr(self, "_save_conflict_stash_ref", "")
             def _run():
                 try:
                     from core.ops import save_stash_with_decisions
-                    ok, err = save_stash_with_decisions(path, stash_ref, "saved changes", decisions)
+                    ok, err = save_stash_with_decisions(path, stash_ref, "saved changes",
+                                                       decisions, self._save_conflict_files)
                 except Exception as exc:
                     ok, err = False, str(exc)
-                self._merge_resolve_done_sig.emit(ok, err, "Changes saved as commit.")
+                done(ok, err, "Changes saved as commit.")
             import threading as _threading
             _threading.Thread(target=_run, daemon=True).start()
             return
@@ -1618,7 +1860,7 @@ class CommitViewPage(_PRMixin, QWidget):
                 if cur != target:
                     ok_co, err_co = checkout_branch(path, target)
                     if not ok_co:
-                        self._merge_resolve_done_sig.emit(False, err_co, "")
+                        done(False, err_co, "")
                         return
                     switched = True
                 git_source = source if source.startswith("origin/") or source in self._real_local_branches else f"origin/{source}"
@@ -1639,7 +1881,7 @@ class CommitViewPage(_PRMixin, QWidget):
             except Exception as exc:
                 ok, err = False, str(exc)
             msg = f"Merged '{source}' into '{target}'."
-            self._merge_resolve_done_sig.emit(ok, err, msg)
+            done(ok, err, msg)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1653,7 +1895,7 @@ class CommitViewPage(_PRMixin, QWidget):
             if self._current_tab == "collaboration":
                 self._pr_panel._do_refresh()
         else:
-            msg = "Timed out." if err == "timed_out" else "Couldn't finish the merge — try again."
+            msg = _git_err_msg(err, "Couldn't finish the merge — try again.")
             self._toast.show_message(msg, kind="error", duration_ms=6000)
         self._panel.unlock_actions()
 
@@ -1661,18 +1903,173 @@ class CommitViewPage(_PRMixin, QWidget):
         self._pr_panel_loaded = False
         self._poll_remote()
 
-    def _on_save_stash(self, sha: str, stash_ref: str, message: str, branch: str = ""):
+    # ── Private-file guard ────────────────────────────────────────────────────
+
+    @staticmethod
+    def _name_list(items) -> str:
+        """"a, b and 2 more" — keeps a long list from filling the dialog."""
+        names = [n for n, _state in items]
+        head = ", ".join(names[:3])
+        return head + (f" and {len(names) - 3} more" if len(names) > 3 else "")
+
+    def _risky_body(self, risky: list, verb: str) -> str:
+        """Plain-language explanation, honest about what can and cannot be undone."""
+        many = len(risky) > 1
+        body = (f"{self._name_list(risky)}\n\n"
+                f"{'These look' if many else 'This looks'} like "
+                f"{'they hold' if many else 'it holds'} a password or key. Anyone who "
+                f"can see this project on GitHub could read "
+                f"{'them' if many else 'it'}.")
+
+        published = [n for n, s in risky if s == "published"]
+        tracked   = [n for n, s in risky if s == "tracked"]
+        if published:
+            # The one case nothing here can fix. Saying "protected" would be a lie.
+            p_many = len(published) > 1
+            body += (f"\n\n{self._name_list([(n, '') for n in published])} "
+                     f"{'are' if p_many else 'is'} already on GitHub — anyone who has "
+                     f"seen {'them' if p_many else 'it'} still has the contents. Change "
+                     f"the password or key {'they hold' if p_many else 'it holds'}. "
+                     f"Keeping {'them' if p_many else 'it'} private below stops future "
+                     f"uploads, but can't undo what's already there.")
+        if tracked:
+            t_many = len(tracked) > 1
+            body += (f"\n\n{self._name_list([(n, '') for n in tracked])} "
+                     f"{'are' if t_many else 'is'} already being tracked, so this also "
+                     f"stops that. Your own {'copies stay' if t_many else 'copy stays'} "
+                     f"on your computer.")
+        return body + f"\n\nOr {verb} anyway?"
+
+    def _confirm_risky(self, path: str, risky: list, verb: str, title: str):
+        """Ask before a credential file goes any further.
+
+        Returns the paths the user chose to protect, or None if they cancelled. An
+        empty list means "carry on unprotected" — they were told and said yes.
+        """
+        from ui.dialogs.confirm_dialog import ConfirmDialog
+        dlg = ConfirmDialog(
+            self,
+            title=title,
+            body=self._risky_body(risky, verb),
+            confirm_text=f"{verb.capitalize()} anyway",
+            danger=True,
+            alt_text="Keep it private",
+        )
+        result = dlg.exec_()
+        if result == ConfirmDialog.Alt:
+            names = [n for n, _s in risky]
+            try:
+                from core.ops import protect_files
+                ok, err = protect_files(path, names)
+            except Exception as exc:
+                ok, err = False, str(exc)
+            if not ok:
+                self._toast.show_message(
+                    f"Couldn't update .gitignore — {err}" if err
+                    else "Couldn't update .gitignore.",
+                    kind="error", duration_ms=6000)
+                return None
+            self._toast.show_message(
+                f"{self._name_list(risky)} will stay on your computer.",
+                kind="success", duration_ms=5000)
+            return names
+        if result != ConfirmDialog.Accepted:
+            return None
+        # Told and accepted — don't nag again for these paths this session.
+        self._risky_ack.update(n for n, _s in risky)
+        return []
+
+    def _confirm_risky_push(self, path: str, branch: str) -> bool:
+        """Last gate before a secret becomes public. True if the push should go on.
+
+        Catches what the save gate can't: a credential committed before this check
+        existed, by an older build or by git on the command line. Those appear in
+        neither `git status` nor the changes panel."""
+        try:
+            from core.ops import unpublished_risky_files
+            risky = [(n, s) for n, s in unpublished_risky_files(path, branch)
+                     if n not in self._risky_ack]
+        except Exception:
+            return True         # never block a push because the check itself broke
+        if not risky:
+            return True
+        protected = self._confirm_risky(
+            path, risky, verb="upload", title="Upload a private file?")
+        if protected is None:
+            self._panel.unlock_actions()
+            return False
+        if protected:
+            # Untracking staged a removal; it has to be committed or the next push
+            # would still carry the file.
+            from core.ops import _run as git_run
+            git_run(path, ["git", "commit", "-m",
+                           "stop tracking private files"], timeout=30)
+        return True
+
+    def _on_save_stash(self, sha: str, stash_ref: str, message: str, branch: str = "",
+                       files=None):
         if not self._tracker or self._panel_op_active:
             return
-        self._panel_op_active = True   # block poll so stash section stays visible
         path = self._tracker._path
+
+        # Credentials first — a leaked key outranks a large file. Unlike the size
+        # check below, this one is per-path: acknowledging .env must not silence a
+        # later id_rsa.
+        try:
+            from core.ops import risky_files
+            risky = [(n, s) for n, s in risky_files(path, only=files)
+                     if n not in self._risky_ack]
+        except Exception:
+            risky = []
+        if risky:
+            protected = self._confirm_risky(
+                path, risky, verb="save", title="This looks like a private file")
+            if protected is None:
+                self._panel.unlock_actions()
+                return
+            if protected and files:
+                # Those paths are ignored now; leaving them in the subset would ask
+                # git to commit a file it no longer tracks.
+                keep = {p.replace("\\", "/") for p in protected}
+                files = [f for f in files if f.replace("\\", "/") not in keep]
+
+        # Catch files GitHub will reject *before* they enter history. Once a 100 MB
+        # file is committed and pushed, the only removal tool in this app is Hard
+        # Revert, which force-pushes — so the warning has to come first.
+        try:
+            from core.ops import oversized_files
+            big = oversized_files(path)
+        except Exception:
+            big = []
+        if big and not self._oversize_ack:
+            names = ", ".join(f"{n} ({s / 1024 / 1024:.0f} MB)" for n, s in big[:3])
+            if len(big) > 3:
+                names += f" and {len(big) - 3} more"
+            from ui.dialogs.confirm_dialog import ConfirmDialog
+            dlg = ConfirmDialog(
+                self,
+                title="That's a very large file",
+                body=(f"{names} — GitHub refuses files over 100 MB, so saving this "
+                      f"could stop you uploading later. You can cancel and remove it, "
+                      f"or add it to .gitignore.\n\nSave it anyway?"),
+                confirm_text="Save anyway",
+                danger=True,
+            )
+            if dlg.exec_() != ConfirmDialog.Accepted:
+                self._panel.unlock_actions()
+                return
+            self._oversize_ack = True
+
+        self._save_conflict_files = files
+        self._panel_op_active = True   # block poll so stash section stays visible
+        done = self._guarded(self._stash_done_sig)
         def _run():
             try:
                 from core.ops import save_stash_as_commit
-                ok, err, cf, cc = save_stash_as_commit(path, stash_ref, message, branch)
+                ok, err, cf, cc = save_stash_as_commit(path, stash_ref, message, branch, files)
             except Exception as exc:
                 ok, err, cf, cc = False, str(exc), [], {}
-            self._stash_done_sig.emit(ok, "Changes saved as commit." if ok else err, cf, cc)
+            done(ok, "Changes saved as commit." if ok else err, cf, cc)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1684,6 +2081,7 @@ class CommitViewPage(_PRMixin, QWidget):
         self._reload_debounce.stop()
         self._toast.show_message("Syncing with remote…", kind="loading")
         path = self._tracker._path
+        done = self._guarded(self._merge_done_sig)
         def _run():
             try:
                 from core.ops import _run as git_run, merge_branch, checkout_branch
@@ -1692,7 +2090,7 @@ class CommitViewPage(_PRMixin, QWidget):
                 if cur != branch:
                     ok_co, err_co = checkout_branch(path, branch)
                     if not ok_co:
-                        self._merge_done_sig.emit(False, err_co, [], f"origin/{branch}", branch, {})
+                        done(False, err_co, [], f"origin/{branch}", branch, {})
                         return
                     switched = True
                 old_head = subprocess.run(
@@ -1714,7 +2112,7 @@ class CommitViewPage(_PRMixin, QWidget):
                     checkout_branch(path, cur)
             except Exception as exc:
                 ok, err, files, content = False, str(exc), [], {}
-            self._merge_done_sig.emit(ok, err, files, f"origin/{branch}", branch, content)
+            done(ok, err, files, f"origin/{branch}", branch, content)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1734,13 +2132,14 @@ class CommitViewPage(_PRMixin, QWidget):
         self._last_pull_branch = branch
         self._toast.show_message("Pulling…", kind="loading")
         path = self._tracker._path
+        done = self._guarded(self._pull_done_sig)
         def _run():
             try:
                 from core.ops import pull_ff
                 ok, err, stash_conflict = pull_ff(path, branch)
             except Exception as exc:
                 ok, err, stash_conflict = False, str(exc), False
-            self._pull_done_sig.emit(ok, err, f"Pulled latest '{branch}'.", [], stash_conflict)
+            done(ok, err, f"Pulled latest '{branch}'.", [], stash_conflict)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1754,6 +2153,7 @@ class CommitViewPage(_PRMixin, QWidget):
         self._reload_debounce.stop()
         self._toast.show_message("Pulling…", kind="loading")
         path = self._tracker._path
+        done = self._guarded(self._pull_done_sig)
         if choice == "stash_pull":
             success_msg = f"Stash re-applied on top of '{branch}'."
             def _run():
@@ -1762,7 +2162,7 @@ class CommitViewPage(_PRMixin, QWidget):
                     ok, err = pull_stash_apply(path, branch)
                 except Exception as exc:
                     ok, err = False, str(exc)
-                self._pull_done_sig.emit(ok, err, success_msg, [], False)
+                done(ok, err, success_msg, [], False)
         elif choice == "save_merge":
             success_msg = f"Saved changes merged with '{branch}'."
             def _run():
@@ -1771,7 +2171,7 @@ class CommitViewPage(_PRMixin, QWidget):
                     ok, err, cfiles = pull_save_merge(path, branch)
                 except Exception as exc:
                     ok, err, cfiles = False, str(exc), []
-                self._pull_done_sig.emit(ok, err, success_msg, cfiles, False)
+                done(ok, err, success_msg, cfiles, False)
         else:  # discard_pull
             success_msg = f"Pulled '{branch}' — local changes discarded."
             def _run():
@@ -1780,7 +2180,7 @@ class CommitViewPage(_PRMixin, QWidget):
                     ok, err = pull_discard(path, branch)
                 except Exception as exc:
                     ok, err = False, str(exc)
-                self._pull_done_sig.emit(ok, err, success_msg, [], False)
+                done(ok, err, success_msg, [], False)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1808,7 +2208,9 @@ class CommitViewPage(_PRMixin, QWidget):
             self._conflict_dialog.show_for_branch(
                 getattr(self, "_last_pull_branch", ""), "PULL CONFLICT", conflict_files, arrow="←", repo_path=self._tracker._path if self._tracker else "")
         else:
-            if err == "timed_out":
+            if err == REPO_MISSING:
+                msg = _REPO_MISSING_MSG
+            elif err == "timed_out":
                 msg = "Timed out."
             elif "non-fast-forward" in err or "rejected" in err or "diverge" in err.lower():
                 msg = "Can't pull — your branch has diverged from remote. Merge or force-push to resolve."
@@ -1820,6 +2222,9 @@ class CommitViewPage(_PRMixin, QWidget):
     def _on_push_branch(self, branch: str):
         if not self._tracker or self._panel_op_active:
             return
+        # Before the flag goes up: cancelling here must leave the panel usable.
+        if not self._confirm_risky_push(self._tracker._path, branch):
+            return
         self._panel_op_active = True
         self._reload_debounce.stop()
         self._toast.show_message("Pushing…", kind="loading")
@@ -1827,6 +2232,7 @@ class CommitViewPage(_PRMixin, QWidget):
         username   = self._user.get("login", "")
         token      = self._user.get("access_token", "")
         remote_url = self._tracker.remote_url() if self._tracker else ""
+        done = self._guarded(self._push_done_sig)
         def _run():
             try:
                 from core.ops import push_branch
@@ -1834,7 +2240,7 @@ class CommitViewPage(_PRMixin, QWidget):
                 conflict_files, conflict_content = [], {}
             except Exception as exc:
                 ok, err, conflict_files, conflict_content = False, str(exc), [], {}
-            self._push_done_sig.emit(ok, err, branch, conflict_files, conflict_content)
+            done(ok, err, branch, conflict_files, conflict_content)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1863,10 +2269,21 @@ class CommitViewPage(_PRMixin, QWidget):
             return
         else:
             err_lower = err.lower()
-            if "scope" in err_lower or "refusing to allow" in err_lower:
-                msg = "Your token is missing a required scope. Go to GitHub → Settings → Tokens and add the 'workflow' scope."
+            if "workflow" in err_lower:
+                # GitHub refuses pushes that touch .github/workflows unless the
+                # token carries the 'workflow' scope. We deliberately don't request
+                # it at sign-in — most projects never need it, and asking for it
+                # up front would hand the app more access than it uses.
+                msg = ("This push changes a GitHub Actions file, which needs extra "
+                       "permission. Create a new token with the 'workflow' box ticked, "
+                       "then update it in Settings.")
+            elif "scope" in err_lower or "refusing to allow" in err_lower:
+                msg = ("Your token doesn't have permission for this. Create a new token "
+                       "with the 'repo' box ticked and update it in Settings.")
             elif "permission" in err_lower or "denied" in err_lower or "403" in err_lower:
                 msg = "You don't have push access to this repo."
+            elif err == REPO_MISSING:
+                msg = _REPO_MISSING_MSG
             elif err == "timed_out":
                 msg = "Timed out."
             else:
@@ -1888,13 +2305,14 @@ class CommitViewPage(_PRMixin, QWidget):
         else:
             fn_name = "conflict_keep_local"
             success_msg = f"Local changes kept as new commit on '{branch}'."
+        done = self._guarded(self._conflict_done_sig)
         def _run():
             try:
                 fn = __import__("core.ops", fromlist=[fn_name])
                 ok, err = getattr(fn, fn_name)(path, branch)
             except Exception as exc:
                 ok, err = False, str(exc)
-            self._conflict_done_sig.emit(ok, err, success_msg)
+            done(ok, err, success_msg)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1904,7 +2322,7 @@ class CommitViewPage(_PRMixin, QWidget):
             self._toast.show_message(success_msg, kind="success", duration_ms=5000)
             self._start_load()
         else:
-            msg = "Timed out." if err == "timed_out" else "Couldn't resolve the conflict — try again."
+            msg = _git_err_msg(err, "Couldn't resolve the conflict — try again.")
             self._toast.show_message(msg, kind="error", duration_ms=6000)
             self._start_load()
         self._panel.unlock_actions()
@@ -1946,12 +2364,13 @@ class CommitViewPage(_PRMixin, QWidget):
         # checkout/add steps would otherwise trigger a mid-op canvas rebuild.
         self._reload_debounce.stop()
         path = self._tracker._path
+        done = self._guarded(self._op_done)
         def _run():
             try:
                 ok, err = op(path)
             except Exception as exc:
                 ok, err = False, str(exc)
-            self._op_done.emit(ok, err, success_msg, fail_prefix, close_panel)
+            done(ok, err, success_msg, fail_prefix, close_panel)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -1969,7 +2388,9 @@ class CommitViewPage(_PRMixin, QWidget):
             self._jump_to_head = True   # always scroll to new HEAD after any successful op
             self._start_load()
         else:
-            if err == "timed_out":
+            if err == REPO_MISSING:
+                msg = _REPO_MISSING_MSG
+            elif err == "timed_out":
                 msg = "Timed out."
             elif err:
                 msg = err
@@ -1992,13 +2413,14 @@ class CommitViewPage(_PRMixin, QWidget):
         self._branch_move_stash = move_stash
         self._branch_source_sha = sha
         path = self._tracker._path
+        done = self._guarded(self._create_done_sig)
         def _run():
             try:
                 from core.ops import create_branch_with_commit
                 ok, err = create_branch_with_commit(path, branch_name, sha)
             except Exception as exc:
                 ok, err = False, str(exc)
-            self._create_done_sig.emit(ok, err, branch_name)
+            done(ok, err, branch_name)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -2177,7 +2599,9 @@ class CommitViewPage(_PRMixin, QWidget):
         self._detail_worker = worker
         thread.start()
 
-    def _on_commit_detail_ready(self, commit: CommitInfo, detail: dict, files: list, gen: int):
+    def _on_commit_detail_ready(self, commit: CommitInfo, detail: dict, files: list,
+                                gen: int, stash_ref: str = "",
+                                stash_files: list = None):
         if gen != self._detail_gen:
             return
         is_you = commit.sha in self._you_shas
@@ -2195,7 +2619,9 @@ class CommitViewPage(_PRMixin, QWidget):
             display_author = collab.get("gh_name") or collab.get("login", "")
         else:
             display_author = ""   # not a known collaborator — show "—"
-        self._panel.show_commit(commit, detail, collab.get("avatar_url", ""), display_author, files)
+        self._panel.show_commit(commit, detail, collab.get("avatar_url", ""),
+                                display_author, files,
+                                stash_ref=stash_ref, stash_files=stash_files)
         has_remote = bool(self._tracker and self._tracker.has_remote())
         can_push = has_remote and self._can_push and (commit.sha in self._last_unpushed or
                                                       commit.branch in self._last_local_only)
@@ -2402,7 +2828,12 @@ class CommitViewPage(_PRMixin, QWidget):
         if self._uncommitted_thread is not None:
             return
         thread = QThread()
-        worker = _UncommittedRefreshWorker(self._tracker._path)
+        # Tell the worker which commit the panel is showing so it can resolve that
+        # commit's stash on this thread. The done-handler used to do it on the GUI
+        # thread instead, three git processes at a time, on every single tick.
+        panel_sha = (getattr(self._panel, "_current_sha", "")
+                     if self._panel._visible else "")
+        worker = _UncommittedRefreshWorker(self._tracker._path, panel_sha)
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
         worker.finished.connect(self._on_uncommitted_done)
@@ -2421,7 +2852,9 @@ class CommitViewPage(_PRMixin, QWidget):
         # Leave _uncommitted_worker — Python drops it naturally when the next
         # poll overwrites the reference (safe: the thread has already stopped).
 
-    def _on_uncommitted_done(self, dirty: bool, files: list, stash_id: str, head_sha: str):
+    def _on_uncommitted_done(self, dirty: bool, files: list, stash_id: str,
+                             head_sha: str, stash_ref: str = "",
+                             stash_files: list = None, worker_panel_sha: str = ""):
         if not self._tracker:
             return
 
@@ -2444,11 +2877,33 @@ class CommitViewPage(_PRMixin, QWidget):
                 if dirty:
                     self._panel.update_uncommitted_files(files)
                 elif panel_sha in self._last_stash_shas:
-                    self._panel.refresh_stash_section()
+                    self._refresh_stash_from(panel_sha, worker_panel_sha,
+                                             stash_ref, stash_files, dirty, files)
                 else:
                     self._panel.update_uncommitted_files(files)
             elif stash_changed:
-                self._panel.refresh_stash_section()
+                self._refresh_stash_from(panel_sha, worker_panel_sha,
+                                         stash_ref, stash_files, dirty, files)
+
+    def _refresh_stash_from(self, panel_sha, worker_panel_sha,
+                            stash_ref, stash_files, dirty, files):
+        """
+        Redraw the panel's stash section from the poll worker's result.
+
+        The worker looked the stash up for whichever commit was on screen when its
+        tick began. A tick takes long enough for the user to click a different commit
+        in the meantime, and reusing that answer would put one commit's changed files
+        under another's heading — a wrong answer displayed confidently, which is worse
+        than the slow-but-correct version this replaced. When the sha has moved, fall
+        back to reading fresh; that costs the old three subprocesses, but only on the
+        rare tick where it actually happened.
+        """
+        if panel_sha and panel_sha == worker_panel_sha:
+            self._panel.refresh_stash_section(
+                stash_ref=stash_ref, stash_files=stash_files or [],
+                dirty=dirty, working_files=files)
+        else:
+            self._panel.refresh_stash_section()
 
     def _branch_for_head(self) -> str:
         if not self._tracker:

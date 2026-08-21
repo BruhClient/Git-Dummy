@@ -43,18 +43,23 @@ class _PRMixin:
         """Wizard Step 1: push branch."""
         if not self._tracker:
             return
+        # Same gate as the Upload button — opening a pull request publishes the
+        # branch just as surely, so it can't be the way round the warning.
+        if not self._confirm_risky_push(self._tracker._path, branch):
+            return
         self._panel_op_active = True
         path       = self._tracker._path
         username   = self._user.get("login", "")
         token      = self._user.get("access_token", "")
         remote_url = self._tracker.remote_url() if self._tracker else ""
+        done = self._guarded(self._wizard_push_done_sig)
         def _run():
             try:
                 from core.ops import push_branch
                 ok, err = push_branch(path, branch, username, token, remote_url)
             except Exception as e:
                 ok, err = False, str(e)
-            self._wizard_push_done_sig.emit(ok, err)
+            done(ok, err)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -70,6 +75,7 @@ class _PRMixin:
             self._pr_wizard.notify_pr_created(False, "No GitHub remote or token.")
             return
         owner, repo = parsed
+        done = self._guarded(self._wizard_pr_done_sig)
 
         def _run():
             try:
@@ -85,7 +91,7 @@ class _PRMixin:
                 err = "" if ok else r.json().get("message", str(r.status_code))
             except Exception as e:
                 ok, err = False, str(e)
-            self._wizard_pr_done_sig.emit(ok, err)
+            done(ok, err)
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -101,6 +107,8 @@ class _PRMixin:
         path           = self._tracker._path
 
         self._toast.show_message("Checking for conflicts…", kind="loading")
+        done = self._guarded(self._pr_conflict_check_sig)
+        failed = self._guarded(self._pr_conflict_check_err_sig)
 
         def _run():
             try:
@@ -108,9 +116,9 @@ class _PRMixin:
                 has_conflicts, files, content = check_pr_conflicts(
                     path, feature_branch, target_branch
                 )
-                self._pr_conflict_check_sig.emit(has_conflicts, files, content, pr)
+                done(has_conflicts, files, content, pr)
             except Exception as e:
-                self._pr_conflict_check_err_sig.emit(str(e))
+                failed(str(e))
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
@@ -125,8 +133,13 @@ class _PRMixin:
             target = (pr.get("base") or {}).get("ref", "main")
             self._pending_merge_pr = pr
             self._panel_op_active = False
+            # Name the PR author on the incoming side — resolving a teammate's PR
+            # should never be a blind choice between "Original" and "Incoming".
+            author = (pr.get("user") or {}).get("login", "")
             self._merge_conflict_dialog.show_for_conflict(
-                source, target, files, prefetched_content=content or {}
+                source, target, files, prefetched_content=content or {},
+                ours_label=f"yours ({target})",
+                theirs_label=(f"@{author} ({source})" if author else f"theirs ({source})"),
             )
         else:
             self._panel_op_active = False

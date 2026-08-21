@@ -5,6 +5,7 @@ from ui.dialogs.confirm_dialog import (  # noqa: F401
     confirm,
     alert,
 )
+from ui.dialogs.crash_dialog import CrashDialog  # noqa: F401
 from ui.dialogs.message_dialog import CommitMessageDialog  # noqa: F401
 from ui.dialogs.conflict_dialog import (  # noqa: F401
     _numbered,

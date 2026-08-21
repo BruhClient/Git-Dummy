@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import subprocess
 
-from .base_ops import _run, _POPEN_FLAGS
+from .base_ops import _run, _capture, _POPEN_FLAGS
 
 
 def get_default_branch(path: str) -> str:
@@ -51,7 +51,7 @@ def branch_for_commit(path: str, sha: str) -> str:
             cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=15, creationflags=_POPEN_FLAGS,
         )
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return ""
     for line in r.stdout.splitlines():
         name = line.strip().lstrip("* ").strip()
@@ -63,11 +63,7 @@ def branch_for_commit(path: str, sha: str) -> str:
 def get_branch_unique_commits(path: str, tip_sha: str, base: str = "main") -> tuple[bool, list[str]]:
     """Return SHAs reachable from tip_sha but not from base.
     Returns empty list for FF-merged branches (their commits are already on base)."""
-    r = subprocess.run(
-        ["git", "log", f"{base}..{tip_sha}", "--format=%H"],
-        cwd=path, capture_output=True, text=True, timeout=30,
-        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
-    )
+    r = _capture(path, ["git", "log", f"{base}..{tip_sha}", "--format=%H"], timeout=30)
     if r.returncode != 0:
         return False, []
     shas = [s.strip() for s in r.stdout.splitlines() if s.strip()]
@@ -88,11 +84,7 @@ def branch_unique_count(path: str, branch: str, default_branch: str) -> int:
 
 
 def delete_branch_full(path: str, branch: str, fallback_sha: str = "") -> tuple[bool, str]:
-    cur = subprocess.run(
-        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
-        cwd=path, capture_output=True, text=True, timeout=10,
-        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
-    )
+    cur = _capture(path, ["git", "rev-parse", "--abbrev-ref", "HEAD"], timeout=10)
     on_branch = cur.stdout.strip() == branch
 
     if on_branch:
@@ -171,6 +163,34 @@ def delete_branch_full(path: str, branch: str, fallback_sha: str = "") -> tuple[
             return False, f"Local branch deleted, but remote delete failed: {stderr}"
 
     return True, ""
+
+
+def checkout_tracking_branch(path: str, branch: str) -> tuple[bool, str]:
+    """
+    Switch to `branch`, creating it from the remote if it only exists there.
+
+    A teammate's branch that has never been checked out locally has no local ref,
+    so a plain `git checkout <branch>` either fails or (on newer git) guesses at
+    the remote.  Being explicit also sets the upstream, so pushing back to the
+    teammate's branch works without extra arguments.
+
+    Returns (ok, error).  Never raises.
+    """
+    if not branch:
+        return False, "No branch name given."
+
+    exists, _ = _run(path, ["git", "show-ref", "--verify", "--quiet",
+                            f"refs/heads/{branch}"], timeout=15)
+    if exists:
+        return _run(path, ["git", "checkout", branch])
+
+    has_remote, _ = _run(path, ["git", "show-ref", "--verify", "--quiet",
+                                f"refs/remotes/origin/{branch}"], timeout=15)
+    if not has_remote:
+        return False, f"Couldn't find a branch called {branch}."
+
+    return _run(path, ["git", "checkout", "-b", branch, "--track",
+                       f"origin/{branch}"])
 
 
 def create_branch_with_commit(path: str, branch_name: str, from_sha: str) -> tuple[bool, str]:

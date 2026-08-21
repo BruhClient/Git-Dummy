@@ -6,17 +6,18 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-import requests
-
 import qtawesome as qta
 
 from PyQt5.QtCore import Qt, QSize, QTimer, pyqtSignal
 
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QScrollArea, QFrame, QSizePolicy,
+    QScrollArea, QFrame, QSizePolicy, QPlainTextEdit,
 )
 from styles.theme import COLORS, scrollbar_style
+from ui.panels.diff_renderer import _DiffLine, _MiniBar
+from core.ops import github_api as gh
+from core.ops import parse_github_owner_repo
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -46,6 +47,37 @@ def _pr_state(pr: dict) -> str:
     return pr.get("state", "open")
 
 
+def _latest_reviews(raw: list) -> list[dict]:
+    """
+    Collapse a PR's review history to the current verdict per reviewer.
+
+    GitHub keeps every review ever submitted, but only each person's *latest* one
+    counts — someone who requested changes and later approved is not still blocking.
+    Reviews with no verdict (plain COMMENTED, or a dismissed one) don't replace an
+    earlier verdict, which is also how github.com decides whether a PR is blocked.
+    """
+    verdicts = ("APPROVED", "CHANGES_REQUESTED")
+    latest: dict[str, dict] = {}
+    for rev in raw or []:
+        if not isinstance(rev, dict):
+            continue
+        # A review by a since-deleted account has user: null — reading ["login"]
+        # off that raised TypeError and wedged the whole row on "Loading…".
+        login = (rev.get("user") or {}).get("login", "")
+        state = rev.get("state", "")
+        if not login or state not in verdicts:
+            continue
+        prev = latest.get(login)
+        if prev is None or (rev.get("submitted_at") or "") >= (prev.get("submitted_at") or ""):
+            latest[login] = {
+                "login": login,
+                "state": state,
+                "body": rev.get("body") or "",
+                "submitted_at": rev.get("submitted_at") or "",
+            }
+    return sorted(latest.values(), key=lambda r: r["submitted_at"])
+
+
 def _pr_branch_shas(commits, head_ref: str, head_sha: str) -> set[str]:
     """Return SHAs that belong to this PR's branch (for canvas dimming)."""
     by_branch = {c.sha for c in commits if c.branch == head_ref}
@@ -68,6 +100,12 @@ def _pr_branch_shas(commits, head_ref: str, head_sha: str) -> set[str]:
 # ── PR Row ────────────────────────────────────────────────────────────────────
 
 def _pill_style(color: str, fill: bool = False) -> str:
+    _disabled = f"""
+        QPushButton:disabled {{
+            background: transparent; border: 1px solid {COLORS['border']};
+            color: {COLORS['text_muted']};
+        }}
+    """
     if fill:
         return f"""
             QPushButton {{
@@ -76,7 +114,7 @@ def _pill_style(color: str, fill: bool = False) -> str:
                 color: {COLORS['text_on_accent']}; padding: 0 14px;
             }}
             QPushButton:hover {{ opacity: 0.85; }}
-        """
+        """ + _disabled
     return f"""
         QPushButton {{
             background: transparent; border: 1px solid {color}; border-radius: 12px;
@@ -84,7 +122,166 @@ def _pill_style(color: str, fill: bool = False) -> str:
             color: {color}; padding: 0 14px;
         }}
         QPushButton:hover {{ background: {color}; color: {COLORS['text_on_accent']}; }}
+    """ + _disabled
+
+
+_HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+
+
+def _patch_lines(patch: str) -> list[tuple[str, str, int | None]]:
     """
+    Turn a unified diff into (kind, text, line_number) tuples.
+
+    GitHub hands back the raw patch per file; line numbers come from the @@ header
+    so the rendered diff matches what the reviewer sees on github.com.
+    """
+    if not (patch or "").strip():
+        return []                         # binary file, or GitHub omitted the patch
+    out: list[tuple[str, str, int | None]] = []
+    new_no = 0
+    for raw in patch.split("\n"):
+        # GitHub passes the file's own line endings through untouched, so a CRLF
+        # file arrives with a trailing \r on every line — the default case on
+        # Windows, which is most of this app's audience, not an edge case. Left in,
+        # it reaches a QLabel and Qt draws it as a stray glyph.
+        #
+        # Not `splitlines()`: that also breaks on form feeds and U+2028, which would
+        # split one diff line into two and throw the line numbering out.
+        line = raw[:-1] if raw.endswith("\r") else raw
+
+        m = _HUNK_RE.match(line)
+        if m:
+            new_no = int(m.group(1))
+            out.append(("context", line, None))
+            continue
+        if line.startswith("+"):
+            out.append(("added", line[1:], new_no))
+            new_no += 1
+        elif line.startswith("-"):
+            out.append(("removed", line[1:], None))
+        elif line.startswith("\\"):
+            continue                      # "\ No newline at end of file"
+        else:
+            out.append(("context", line[1:] if line.startswith(" ") else line, new_no))
+            new_no += 1
+    return out
+
+
+_STATUS_WORD = {
+    "added": "new file",
+    "removed": "deleted",
+    "renamed": "renamed",
+    "modified": "",
+}
+
+_MAX_DIFF_LINES = 80
+_MAX_DIFF_FILES = 20
+
+
+def _file_widget(f: dict) -> QWidget:
+    """One changed file: name, +/− counts, and its diff."""
+    w = QWidget()
+    w.setStyleSheet("background: transparent; border: none;")
+    lay = QVBoxLayout(w)
+    lay.setContentsMargins(0, 0, 0, 0)
+    lay.setSpacing(2)
+
+    head = QWidget()
+    head.setStyleSheet("background: transparent; border: none;")
+    hl = QHBoxLayout(head)
+    hl.setContentsMargins(0, 2, 0, 2)
+    hl.setSpacing(8)
+
+    name = f.get("filename", "?")
+    status = _STATUS_WORD.get(f.get("status", ""), "")
+    name_lbl = QLabel(name + (f"  ({status})" if status else ""))
+    name_lbl.setStyleSheet(
+        "background: transparent; border: none; font-family: Consolas, monospace;"
+        f" font-size: 11px; color: {COLORS['text_primary']};"
+    )
+    hl.addWidget(name_lbl)
+
+    adds, dels = f.get("additions", 0), f.get("deletions", 0)
+    hl.addWidget(_MiniBar(adds, dels))
+    counts = QLabel(f"+{adds} −{dels}")
+    counts.setStyleSheet(
+        f"background: transparent; border: none; font-size: 10px; color: {COLORS['text_muted']};"
+    )
+    hl.addWidget(counts)
+    hl.addStretch()
+    lay.addWidget(head)
+
+    lines = _patch_lines(f.get("patch", ""))
+    if not lines:
+        note = QLabel("   Binary file or too large to show.")
+        note.setStyleSheet(
+            f"background: transparent; border: none; font-size: 11px;"
+            f" color: {COLORS['text_muted']}; font-style: italic;"
+        )
+        lay.addWidget(note)
+        return w
+
+    for kind, text, num in lines[:_MAX_DIFF_LINES]:
+        lay.addWidget(_DiffLine(kind, text, num))
+    if len(lines) > _MAX_DIFF_LINES:
+        more = QLabel(f"  … {len(lines) - _MAX_DIFF_LINES} more lines")
+        more.setStyleSheet(
+            f"background: transparent; border: none; font-size: 11px;"
+            f" color: {COLORS['text_muted']}; padding: 4px 12px;"
+        )
+        lay.addWidget(more)
+    return w
+
+
+_KIND_LABEL = {
+    "review": "reviewed",
+    "inline": "commented on a file",
+    "comment": "",
+}
+
+
+def _comment_widget(entry: dict) -> QWidget:
+    """One entry in a PR conversation — a review verdict or a comment."""
+    w = QWidget()
+    w.setStyleSheet("background: transparent; border: none;")
+    lay = QVBoxLayout(w)
+    lay.setContentsMargins(0, 0, 0, 0)
+    lay.setSpacing(2)
+
+    state = entry.get("state", "")
+    if state == "CHANGES_REQUESTED":
+        accent, verdict = COLORS["danger"], " asked for changes"
+    elif state == "APPROVED":
+        accent, verdict = "#3ecf8e", " approved"
+    else:
+        accent, verdict = COLORS["text_muted"], ""
+        if entry.get("kind") == "inline" and entry.get("file"):
+            verdict = f" on {entry['file']}"
+        elif _KIND_LABEL.get(entry.get("kind", "")):
+            verdict = f" {_KIND_LABEL[entry['kind']]}"
+
+    when = _relative_date(entry.get("at", ""))
+    head = QLabel(f"@{entry.get('login', 'someone')}{verdict}" + (f"  ·  {when}" if when else ""))
+    head.setStyleSheet(
+        f"background: transparent; border: none; font-size: 11px;"
+        f" font-weight: 600; color: {accent};"
+    )
+    lay.addWidget(head)
+
+    body = (entry.get("body") or "").strip()
+    if body:
+        # Long review write-ups shouldn't push the whole inbox off-screen.
+        if len(body) > 1200:
+            body = body[:1200] + "\n\n… (open on GitHub to read the rest)"
+        b = QLabel(body)
+        b.setWordWrap(True)
+        b.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        b.setStyleSheet(
+            "background: transparent; border: none; font-size: 12px;"
+            f" color: {COLORS['text_secondary']};"
+        )
+        lay.addWidget(b)
+    return w
 
 
 class _PRRow(QWidget):
@@ -93,7 +290,11 @@ class _PRRow(QWidget):
     approve_clicked  = pyqtSignal(int)   # pr number
     merge_clicked    = pyqtSignal(dict)  # full PR dict
     close_clicked    = pyqtSignal(int)   # pr number
+    toast_requested  = pyqtSignal(str, str)    # (message, kind)
     _detail_ready    = pyqtSignal(dict)  # thread → main
+    _convo_ready     = pyqtSignal(list)  # thread → main: comment entries
+    _files_ready     = pyqtSignal(list)  # thread → main: changed files
+    _post_done       = pyqtSignal(bool, str)   # thread → main: ok, error
 
     def __init__(self, pr: dict, commits: list, token: str = "", owner: str = "", repo: str = "",
                  required_approvals: int = 0, parent=None):
@@ -107,6 +308,9 @@ class _PRRow(QWidget):
         self._required_approvals = required_approvals
         self._expanded = False
         self._detail_fetched = False
+        self._detail_data: dict = {}
+        self._convo_loaded = False
+        self._files_loaded = False
         state         = _pr_state(pr)
 
         self.setObjectName("prRow")
@@ -185,6 +389,7 @@ class _PRRow(QWidget):
         bottom.addStretch()
 
         self._approve_btn = None
+        self._changes_btn = None
         self._merge_btn = None
         self._close_btn = None
         if state == "open":
@@ -194,6 +399,16 @@ class _PRRow(QWidget):
             self._approve_btn.setStyleSheet(_pill_style(COLORS['accent']))
             self._approve_btn.clicked.connect(lambda: self.approve_clicked.emit(self._number))
             bottom.addWidget(self._approve_btn)
+
+            self._changes_btn = QPushButton("Request changes")
+            self._changes_btn.setFixedHeight(24)
+            self._changes_btn.setCursor(Qt.PointingHandCursor)
+            self._changes_btn.setStyleSheet(_pill_style(COLORS['danger']))
+            self._changes_btn.setToolTip(
+                "Ask for changes before this can be merged. Open the row to say what needs changing."
+            )
+            self._changes_btn.clicked.connect(self._request_changes)
+            bottom.addWidget(self._changes_btn)
 
             self._merge_btn = QPushButton("Merge")
             self._merge_btn.setFixedHeight(24)
@@ -250,57 +465,151 @@ class _PRRow(QWidget):
         self._status_row.addStretch()
         dl.addLayout(self._status_row)
 
+        # ── Files changed ────────────────────────────────────────────────────
+        self._files_hdr = QLabel("Files changed")
+        self._files_hdr.setStyleSheet(
+            f"{_lbl_base} font-size: 11px; font-weight: 600; color: {COLORS['text_muted']};"
+        )
+        self._files_hdr.hide()
+        dl.addWidget(self._files_hdr)
+
+        self._files_box = QWidget()
+        self._files_box.setStyleSheet(_lbl_base)
+        self._files_layout = QVBoxLayout(self._files_box)
+        self._files_layout.setContentsMargins(0, 0, 0, 0)
+        self._files_layout.setSpacing(4)
+        dl.addWidget(self._files_box)
+
+        # ── Conversation ─────────────────────────────────────────────────────
+        # Reviews and comments used to be readable only on github.com, which meant
+        # a beginner could see "changes requested" here with no way to find out what
+        # the reviewer actually wanted changed.
+        self._convo_lbl = QLabel("Conversation")
+        self._convo_lbl.setStyleSheet(
+            f"{_lbl_base} font-size: 11px; font-weight: 600; color: {COLORS['text_muted']};"
+        )
+        self._convo_lbl.hide()
+        dl.addWidget(self._convo_lbl)
+
+        self._convo_box = QWidget()
+        self._convo_box.setStyleSheet(_lbl_base)
+        self._convo_layout = QVBoxLayout(self._convo_box)
+        self._convo_layout.setContentsMargins(0, 0, 0, 0)
+        self._convo_layout.setSpacing(8)
+        dl.addWidget(self._convo_box)
+
+        self._comment_input = QPlainTextEdit()
+        self._comment_input.setPlaceholderText("Write a reply…")
+        self._comment_input.setFixedHeight(56)
+        self._comment_input.setStyleSheet(f"""
+            QPlainTextEdit {{
+                background: {COLORS['bg_primary']};
+                border: 1px solid {COLORS['border']};
+                border-radius: 6px; padding: 6px 8px;
+                font-size: 12px; color: {COLORS['text_primary']};
+            }}
+            QPlainTextEdit:focus {{ border: 1px solid {COLORS['accent']}; }}
+        """)
+        self._comment_input.hide()
+        dl.addWidget(self._comment_input)
+
+        self._comment_row = QHBoxLayout()
+        self._comment_row.setContentsMargins(0, 0, 0, 0)
+        self._comment_row.addStretch()
+        self._send_btn = QPushButton("Send")
+        self._send_btn.setFixedHeight(24)
+        self._send_btn.setCursor(Qt.PointingHandCursor)
+        self._send_btn.setStyleSheet(_pill_style(COLORS['accent'], fill=True))
+        self._send_btn.clicked.connect(self._send_comment)
+        self._send_btn.hide()
+        self._comment_row.addWidget(self._send_btn)
+        dl.addLayout(self._comment_row)
+
         root.addWidget(self._detail_widget)
 
         head_sha = (pr.get("head") or {}).get("sha", "")
         self._branch_shas = _pr_branch_shas(commits, head_ref, head_sha)
 
         self._detail_ready.connect(self._apply_detail)
+        self._convo_ready.connect(self._render_convo)
+        self._files_ready.connect(self._render_files)
+        self._post_done.connect(self._on_post_done)
 
     def mouseReleaseEvent(self, event):
-        if event.button() == Qt.LeftButton:
-            child = self.childAt(event.pos())
-            if not isinstance(child, QPushButton):
-                self._toggle_expand()
+        if event.button() == Qt.LeftButton and not self._is_interactive(event.pos()):
+            self._toggle_expand()
         super().mouseReleaseEvent(event)
+
+    def _is_interactive(self, pos) -> bool:
+        """
+        True when the click landed on something the user meant to operate.
+
+        A plain isinstance(child, QPushButton) check isn't enough once the row
+        contains a text box: childAt() returns the *viewport*, not the editor, so
+        clicking into the reply field would collapse the row out from under it.
+        """
+        w = self.childAt(pos)
+        while w is not None and w is not self:
+            if isinstance(w, (QPushButton, QPlainTextEdit, QScrollArea)):
+                return True
+            w = w.parentWidget()
+        return False
 
     def _toggle_expand(self):
         self._expanded = not self._expanded
         self._detail_widget.setVisible(self._expanded)
-        if self._expanded and not self._desc_lbl.text():
+        if not self._expanded:
+            return
+        if not self._desc_lbl.text():
             body = self._pr.get("body") or ""
             self._desc_lbl.setText(body if body else "No description.")
+        self._load_files()
+        self._load_convo()
 
     def _fetch_detail(self):
         try:
-            headers = {"Authorization": f"Bearer {self._token}",
-                       "Accept": "application/vnd.github+json"}
-            base = f"https://api.github.com/repos/{self._owner}/{self._repo}"
-            r = requests.get(f"{base}/pulls/{self._number}", headers=headers, timeout=10)
-            if r.status_code != 200:
+            base = f"/repos/{self._owner}/{self._repo}"
+            ok, _err, data = gh.get(f"{base}/pulls/{self._number}", self._token, timeout=10)
+            if not ok or not isinstance(data, dict):
                 self._detail_ready.emit({})
                 return
-            data = r.json()
             state = _pr_state(self._pr)
             if state in ("merged", "open"):
-                rv = requests.get(f"{base}/pulls/{self._number}/reviews", headers=headers, timeout=10)
-                if rv.status_code == 200:
-                    approvers = [rev["user"]["login"] for rev in rv.json()
-                                 if rev.get("state") == "APPROVED"]
-                    data["_approvers"] = list(dict.fromkeys(approvers))
+                ok_rv, _e, raw = gh.get(
+                    f"{base}/pulls/{self._number}/reviews", self._token, timeout=10)
+                if ok_rv:
+                    reviews = _latest_reviews(raw if isinstance(raw, list) else [])
+                    data["_reviews"] = reviews
+                    data["_approvers"] = [r["login"] for r in reviews if r["state"] == "APPROVED"]
+                    data["_blockers"] = [r for r in reviews if r["state"] == "CHANGES_REQUESTED"]
             if state == "closed":
-                ev = requests.get(f"{base}/issues/{self._number}/events", headers=headers, timeout=10)
-                if ev.status_code == 200:
-                    for e in reversed(ev.json()):
-                        if e.get("event") == "closed":
+                ok_ev, _e, events = gh.get(
+                    f"{base}/issues/{self._number}/events", self._token, timeout=10)
+                if ok_ev and isinstance(events, list):
+                    for e in reversed(events):
+                        if isinstance(e, dict) and e.get("event") == "closed":
                             data["_closed_by"] = (e.get("actor") or {}).get("login", "")
                             break
             self._detail_ready.emit(data)
         except Exception:
             self._detail_ready.emit({})
 
+    def set_required_approvals(self, count: int):
+        """The branch-ruleset fetch can land after the rows are built and painted."""
+        if count == self._required_approvals:
+            return
+        self._required_approvals = count
+        if self._detail_data:
+            self._apply_detail(self._detail_data)
+        elif self._merge_btn and self._approve_btn:
+            # Detail hasn't landed yet — mirror the initial visibility rule so the
+            # row doesn't sit there offering Merge on a PR that now needs approvals.
+            self._merge_btn.setVisible(count == 0)
+            self._approve_btn.setVisible(count > 0)
+
     def _apply_detail(self, data: dict):
         self._detail_fetched = True
+        self._detail_data = data
         _base = "background: transparent; border: none; font-size: 11px;"
         mergeable = data.get("mergeable")
         if mergeable is True:
@@ -327,27 +636,86 @@ class _PRRow(QWidget):
             self._reviewers_lbl.setText(f"Reviewers: {names}")
 
         approvers = data.get("_approvers", [])
+        blockers  = data.get("_blockers", [])
         merged_by = (data.get("merged_by") or {}).get("login", "")
         closed_by = data.get("_closed_by", "")
         state = _pr_state(self._pr)
 
-        if state == "open":
+        if state == "open" and not data:
+            # The detail fetch failed outright. Saying "Ready to merge" here would be
+            # asserting something we never actually checked.
+            self._approval_status_lbl.setText("Couldn't check status")
+            self._approval_status_lbl.setStyleSheet(f"{_base} color: {COLORS['text_muted']};")
+            self._approval_status_lbl.setToolTip("Refresh to try again.")
+            if self._merge_btn:
+                self._merge_btn.hide()
+        elif state == "open":
             got = len(approvers)
             need = self._required_approvals
-            if need > 0 and got < need:
+            if blockers:
+                # Someone asked for changes.  This blocks the PR on github.com, so
+                # it must not read as mergeable here — the old code dropped every
+                # non-APPROVED review and showed "Ready to merge".
+                who = ", @".join(b["login"] for b in blockers[:2])
+                more = f" +{len(blockers) - 2}" if len(blockers) > 2 else ""
+                self._approval_status_lbl.setText(f"Changes requested by @{who}{more}")
+                self._approval_status_lbl.setStyleSheet(
+                    f"{_base} color: {COLORS['danger']}; font-weight: 600;")
+                self._approval_status_lbl.setToolTip(
+                    "A reviewer asked for changes. Push an update to this branch, "
+                    "then ask them to review it again."
+                )
+                if self._merge_btn:
+                    self._merge_btn.hide()
+                if self._approve_btn:
+                    self._approve_btn.show()
+            elif need > 0 and got < need:
                 remaining = need - got
                 s = "s" if remaining != 1 else ""
                 self._approval_status_lbl.setText(f"{remaining} approval{s} required")
                 self._approval_status_lbl.setStyleSheet(f"{_base} color: #f59e0b; font-weight: 600;")
                 if self._merge_btn:
                     self._merge_btn.hide()
-            else:
-                self._approval_status_lbl.setText("Ready to merge")
-                self._approval_status_lbl.setStyleSheet(f"{_base} color: #22d3ee; font-weight: 600;")
+                if self._approve_btn:
+                    self._approve_btn.show()
+            elif mergeable is False:
+                self._approval_status_lbl.setText("Needs a conflict fixed")
+                self._approval_status_lbl.setStyleSheet(f"{_base} color: #f59e0b; font-weight: 600;")
+                self._approval_status_lbl.setToolTip(
+                    "This branch and the target branch changed the same lines, "
+                    "so it can't be combined automatically yet."
+                )
                 if self._approve_btn:
                     self._approve_btn.hide()
                 if self._merge_btn:
                     self._merge_btn.show()
+            else:
+                self._approval_status_lbl.setText("Ready to merge")
+                self._approval_status_lbl.setStyleSheet(f"{_base} color: #22d3ee; font-weight: 600;")
+                self._approval_status_lbl.setToolTip("")
+                if self._approve_btn:
+                    self._approve_btn.hide()
+                if self._merge_btn:
+                    self._merge_btn.show()
+
+            # A PR with conflicts can't be merged from here — leaving the button
+            # live just produced a failed API call and a confusing toast.
+            if self._merge_btn and mergeable is False:
+                self._merge_btn.setEnabled(False)
+                self._merge_btn.setCursor(Qt.ArrowCursor)
+                self._merge_btn.setToolTip(
+                    "This branch and the target branch changed the same lines. "
+                    "Open it below to sort out the conflict first."
+                )
+            elif self._merge_btn:
+                self._merge_btn.setEnabled(True)
+                self._merge_btn.setCursor(Qt.PointingHandCursor)
+                self._merge_btn.setToolTip("")
+
+        # The user can expand a row before its detail fetch lands, in which case the
+        # conversation was built without any review verdicts. Rebuild it now.
+        if self._expanded and self._convo_loaded and data.get("_reviews"):
+            self._load_convo(force=True)
 
         if approvers:
             self._meta_lbl.setText(f"Approved by @{', @'.join(approvers[:2])}")
@@ -360,6 +728,209 @@ class _PRRow(QWidget):
         elif closed_by:
             self._meta_lbl.setText(f"Closed by @{closed_by}")
             self._meta_lbl.setStyleSheet(f"{_base} color: {COLORS['text_muted']};")
+
+    # ── Files changed ─────────────────────────────────────────────────────────
+
+    def _load_files(self):
+        if self._files_loaded or not (self._token and self._owner and self._repo):
+            return
+        self._files_loaded = True
+        self._files_hdr.show()
+        self._set_files_placeholder("Loading changes…")
+        threading.Thread(target=self._fetch_files, daemon=True).start()
+
+    def _fetch_files(self):
+        ok, err, files = gh.get(
+            f"/repos/{self._owner}/{self._repo}/pulls/{self._number}/files",
+            self._token, params={"per_page": _MAX_DIFF_FILES}, timeout=15,
+        )
+        if not ok or not isinstance(files, list):
+            self._files_ready.emit([{"_error": err or "Couldn't load the changes."}])
+            return
+        self._files_ready.emit(files)
+
+    def _clear_files(self):
+        while self._files_layout.count():
+            item = self._files_layout.takeAt(0)
+            w = item.widget()
+            if w:
+                w.setParent(None)
+
+    def _set_files_placeholder(self, text: str):
+        self._clear_files()
+        lbl = QLabel(text)
+        lbl.setWordWrap(True)
+        lbl.setStyleSheet(
+            "background: transparent; border: none; font-size: 12px;"
+            f" color: {COLORS['text_muted']}; font-style: italic;"
+        )
+        self._files_layout.addWidget(lbl)
+
+    def _render_files(self, files: list):
+        if files and isinstance(files[0], dict) and files[0].get("_error"):
+            self._set_files_placeholder(files[0]["_error"])
+            return
+        if not files:
+            self._set_files_placeholder("No file changes in this request.")
+            return
+
+        self._clear_files()
+        for f in files[:_MAX_DIFF_FILES]:
+            if isinstance(f, dict):
+                self._files_layout.addWidget(_file_widget(f))
+        total = self._detail_data.get("changed_files", len(files))
+        if total > _MAX_DIFF_FILES:
+            more = QLabel(f"  … and {total - _MAX_DIFF_FILES} more files")
+            more.setStyleSheet(
+                f"background: transparent; border: none; font-size: 11px;"
+                f" color: {COLORS['text_muted']}; padding: 4px 0;"
+            )
+            self._files_layout.addWidget(more)
+
+    # ── Conversation ──────────────────────────────────────────────────────────
+
+    def _load_convo(self, force: bool = False):
+        if not (self._token and self._owner and self._repo):
+            return
+        if self._convo_loaded and not force:
+            return
+        self._convo_loaded = True
+        self._convo_lbl.setText("Conversation")
+        self._convo_lbl.show()
+        self._set_convo_placeholder("Loading conversation…")
+        threading.Thread(target=self._fetch_convo, daemon=True).start()
+
+    def _fetch_convo(self):
+        """Collect reviews, issue comments and inline code comments into one thread."""
+        base = f"/repos/{self._owner}/{self._repo}"
+        entries: list = []
+
+        for r in (self._detail_data.get("_reviews") or []):
+            if r.get("body") or r.get("state") == "CHANGES_REQUESTED":
+                entries.append({
+                    "login": r["login"],
+                    "body": r.get("body") or "",
+                    "at": r.get("submitted_at", ""),
+                    "kind": "review",
+                    "state": r.get("state", ""),
+                })
+
+        ok, _e, issue_comments = gh.get(
+            f"{base}/issues/{self._number}/comments", self._token, timeout=10)
+        if ok and isinstance(issue_comments, list):
+            for c in issue_comments:
+                if not isinstance(c, dict):
+                    continue
+                entries.append({
+                    "login": (c.get("user") or {}).get("login", "someone"),
+                    "body": c.get("body") or "",
+                    "at": c.get("created_at", ""),
+                    "kind": "comment",
+                    "state": "",
+                })
+
+        ok2, _e2, inline = gh.get(
+            f"{base}/pulls/{self._number}/comments", self._token, timeout=10)
+        if ok2 and isinstance(inline, list):
+            for c in inline:
+                if not isinstance(c, dict):
+                    continue
+                entries.append({
+                    "login": (c.get("user") or {}).get("login", "someone"),
+                    "body": c.get("body") or "",
+                    "at": c.get("created_at", ""),
+                    "kind": "inline",
+                    "state": "",
+                    "file": c.get("path") or "",
+                })
+
+        entries.sort(key=lambda e: e.get("at") or "")
+        self._convo_ready.emit(entries)
+
+    def _clear_convo(self):
+        while self._convo_layout.count():
+            item = self._convo_layout.takeAt(0)
+            w = item.widget()
+            if w:
+                w.setParent(None)
+
+    def _set_convo_placeholder(self, text: str):
+        self._clear_convo()
+        lbl = QLabel(text)
+        lbl.setWordWrap(True)
+        lbl.setStyleSheet(
+            "background: transparent; border: none; font-size: 12px;"
+            f" color: {COLORS['text_muted']}; font-style: italic;"
+        )
+        self._convo_layout.addWidget(lbl)
+
+    def _render_convo(self, entries: list):
+        self._clear_convo()
+        self._comment_input.show()
+        self._send_btn.show()
+
+        if not entries:
+            self._set_convo_placeholder("No comments yet — be the first to say something.")
+            return
+
+        for e in entries:
+            self._convo_layout.addWidget(_comment_widget(e))
+
+    def _send_comment(self):
+        text = self._comment_input.toPlainText().strip()
+        if not text:
+            self.toast_requested.emit("Write something first.", "error")
+            return
+        self._send_btn.setEnabled(False)
+        self._send_btn.setText("Sending…")
+        threading.Thread(
+            target=self._post_comment, args=(text,), daemon=True).start()
+
+    def _post_comment(self, text: str):
+        ok, err, _ = gh.post(
+            f"/repos/{self._owner}/{self._repo}/issues/{self._number}/comments",
+            self._token, json={"body": text},
+        )
+        self._post_done.emit(ok, err)
+
+    def _request_changes(self):
+        if not self._expanded:
+            self._toggle_expand()
+        text = self._comment_input.toPlainText().strip()
+        if not text:
+            self._comment_input.setFocus()
+            self.toast_requested.emit(
+                "Say what needs changing in the box below, then press Request changes.",
+                "error",
+            )
+            return
+        self._changes_btn.setEnabled(False)
+        self._changes_btn.setText("Sending…")
+        threading.Thread(
+            target=self._post_review, args=(text,), daemon=True).start()
+
+    def _post_review(self, text: str):
+        ok, err, _ = gh.post(
+            f"/repos/{self._owner}/{self._repo}/pulls/{self._number}/reviews",
+            self._token, json={"event": "REQUEST_CHANGES", "body": text},
+        )
+        self._post_done.emit(ok, err)
+
+    def _on_post_done(self, ok: bool, err: str):
+        self._send_btn.setEnabled(True)
+        self._send_btn.setText("Send")
+        if self._changes_btn:
+            self._changes_btn.setEnabled(True)
+            self._changes_btn.setText("Request changes")
+        if not ok:
+            self.toast_requested.emit(err or "Couldn't send that — try again.", "error")
+            return
+        self._comment_input.clear()
+        self.toast_requested.emit("Sent.", "success")
+        # Re-read both the review verdicts and the thread so the row reflects it.
+        self._detail_fetched = False
+        threading.Thread(target=self._fetch_detail, daemon=True).start()
+        self._load_convo(force=True)
 
     def fetch_detail(self):
         if self._token and self._owner and self._repo and not self._detail_fetched:
@@ -564,6 +1135,19 @@ class PullRequestsPanel(QWidget):
                 f"background: transparent; font-size: 11px; color: {color};")
         self._approval_row.show()
 
+        # Rows may already be on screen holding the old count — push it into them
+        # rather than leaving them showing a stale "N approvals required".
+        for row in self._rows():
+            row.set_required_approvals(count)
+
+    def _rows(self) -> list:
+        out = []
+        for i in range(self._list_layout.count()):
+            w = self._list_layout.itemAt(i).widget()
+            if isinstance(w, _PRRow):
+                out.append(w)
+        return out
+
     def load(self, tracker, user: dict, token: str, commits: list):
         """Load the PR inbox for a repo."""
         self._commits = commits
@@ -571,10 +1155,9 @@ class PullRequestsPanel(QWidget):
         self._all_prs   = []
 
         url = tracker.remote_url() if tracker else ""
-        m = re.search(r'github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$', url)
-        if m:
-            self._owner = m.group(1)
-            self._repo  = m.group(2)
+        parsed = parse_github_owner_repo(url)
+        if parsed:
+            self._owner, self._repo = parsed
 
         self._clear_rows()
         self._scroll.hide()
@@ -628,19 +1211,13 @@ class PullRequestsPanel(QWidget):
         self._render_prs()
 
     def _fetch_prs(self):
-        try:
-            r = requests.get(
-                f"https://api.github.com/repos/{self._owner}/{self._repo}/pulls",
-                params={"state": "all", "per_page": 50},
-                headers={"Authorization": f"Bearer {self._token}",
-                         "Accept": "application/vnd.github+json"},
-                timeout=15,
-            )
-            if r.status_code == 200:
-                self._prs_ready.emit(r.json())
-            else:
-                self._fetch_error.emit()
-        except Exception:
+        ok, _err, prs = gh.get(
+            f"/repos/{self._owner}/{self._repo}/pulls", self._token,
+            params={"state": "all", "per_page": 50},
+        )
+        if ok and isinstance(prs, list):
+            self._prs_ready.emit(prs)
+        else:
             self._fetch_error.emit()
 
     def _on_prs_loaded(self, prs: list):
@@ -677,6 +1254,7 @@ class PullRequestsPanel(QWidget):
             row.approve_clicked.connect(self._on_approve)
             row.merge_clicked.connect(self.merge_requested)   # commit_view handles this
             row.close_clicked.connect(self._on_close)
+            row.toast_requested.connect(self.toast_requested)
             self._list_layout.insertWidget(self._list_layout.count() - 1, row)
             rows.append(row)
         for row in rows:
@@ -695,39 +1273,21 @@ class PullRequestsPanel(QWidget):
         threading.Thread(target=self._submit_approve, args=(pr_number,), daemon=True).start()
 
     def _submit_approve(self, pr_number: int):
-        try:
-            r = requests.post(
-                f"https://api.github.com/repos/{self._owner}/{self._repo}"
-                f"/pulls/{pr_number}/reviews",
-                json={"event": "APPROVE"},
-                headers={"Authorization": f"Bearer {self._token}",
-                         "Accept": "application/vnd.github+json"},
-                timeout=15,
-            )
-            ok = r.status_code in (200, 201)
-            msg = "PR approved." if ok else "Couldn't approve this PR — try again."
-            self._action_done.emit(ok, msg)
-        except Exception:
-            self._action_done.emit(False, "Network error.")
+        ok, err, _ = gh.post(
+            f"/repos/{self._owner}/{self._repo}/pulls/{pr_number}/reviews",
+            self._token, json={"event": "APPROVE"},
+        )
+        self._action_done.emit(ok, "Approved." if ok else (err or "Couldn't approve this request."))
 
     def _on_close(self, pr_number: int):
         threading.Thread(target=self._submit_close, args=(pr_number,), daemon=True).start()
 
     def _submit_close(self, pr_number: int):
-        try:
-            r = requests.patch(
-                f"https://api.github.com/repos/{self._owner}/{self._repo}"
-                f"/pulls/{pr_number}",
-                json={"state": "closed"},
-                headers={"Authorization": f"Bearer {self._token}",
-                         "Accept": "application/vnd.github+json"},
-                timeout=15,
-            )
-            ok = r.status_code == 200
-            msg = "PR closed." if ok else "Couldn't close this PR — try again."
-            self._action_done.emit(ok, msg)
-        except Exception:
-            self._action_done.emit(False, "Network error.")
+        ok, err, _ = gh.patch(
+            f"/repos/{self._owner}/{self._repo}/pulls/{pr_number}",
+            self._token, json={"state": "closed"},
+        )
+        self._action_done.emit(ok, "Request closed." if ok else (err or "Couldn't close this request."))
 
     def merge_via_api(self, pr: dict):
         """Called by commit_view after conflict check passes (no conflicts)."""
@@ -735,20 +1295,11 @@ class PullRequestsPanel(QWidget):
         threading.Thread(target=self._submit_merge, args=(pr_number,), daemon=True).start()
 
     def _submit_merge(self, pr_number: int):
-        try:
-            r = requests.put(
-                f"https://api.github.com/repos/{self._owner}/{self._repo}"
-                f"/pulls/{pr_number}/merge",
-                json={"merge_method": "merge"},
-                headers={"Authorization": f"Bearer {self._token}",
-                         "Accept": "application/vnd.github+json"},
-                timeout=15,
-            )
-            ok = r.status_code in (200, 201)
-            msg = "PR merged successfully." if ok else "Couldn't merge this PR — try again."
-            self._action_done.emit(ok, msg)
-        except Exception:
-            self._action_done.emit(False, "Network error.")
+        ok, err, _ = gh.put(
+            f"/repos/{self._owner}/{self._repo}/pulls/{pr_number}/merge",
+            self._token, json={"merge_method": "merge"}, ok_codes=(200, 201),
+        )
+        self._action_done.emit(ok, "Merged." if ok else (err or "Couldn't merge this request."))
 
     def _on_action_done(self, ok: bool, msg: str):
         self.toast_requested.emit(msg, "success" if ok else "error")

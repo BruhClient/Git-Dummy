@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 
-from .base_ops import _POPEN_FLAGS
+from .base_ops import _POPEN_FLAGS, _capture
 
 
 def _parse_patch_to_diff_by_path(patch_stdout: str) -> dict[str, list]:
@@ -37,16 +37,8 @@ def _parse_patch_to_diff_by_path(patch_stdout: str) -> dict[str, list]:
 
 def get_stash_diff_files(path: str, stash_ref: str) -> list[dict]:
     """Return per-file diff info for a stash, in the same format as commit_files."""
-    r = subprocess.run(
-        ["git", "show", "--format=", "--numstat", stash_ref],
-        cwd=path, capture_output=True, text=True,
-        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
-    )
-    patch = subprocess.run(
-        ["git", "stash", "show", "-p", stash_ref],
-        cwd=path, capture_output=True, text=True,
-        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
-    )
+    r     = _capture(path, ["git", "show", "--format=", "--numstat", stash_ref])
+    patch = _capture(path, ["git", "stash", "show", "-p", stash_ref])
 
     # Build a map of file path → diff lines from the patch
     diff_by_path = _parse_patch_to_diff_by_path(patch.stdout)
@@ -80,16 +72,8 @@ def get_stash_diff_files(path: str, stash_ref: str) -> list[dict]:
 
 def get_working_dir_diff_files(path: str) -> list[dict]:
     """Return per-file diff info for the current dirty working directory (staged + unstaged)."""
-    r = subprocess.run(
-        ["git", "diff", "HEAD", "--numstat"],
-        cwd=path, capture_output=True, text=True,
-        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
-    )
-    patch = subprocess.run(
-        ["git", "diff", "HEAD"],
-        cwd=path, capture_output=True, text=True,
-        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
-    )
+    r     = _capture(path, ["git", "diff", "HEAD", "--numstat"])
+    patch = _capture(path, ["git", "diff", "HEAD"])
 
     diff_by_path = _parse_patch_to_diff_by_path(patch.stdout)
 
@@ -125,11 +109,7 @@ def get_working_dir_diff_files(path: str) -> list[dict]:
         seen_paths.add(fpath)
 
     # Include untracked (new) files that git diff HEAD misses entirely
-    untracked = subprocess.run(
-        ["git", "ls-files", "--others", "--exclude-standard"],
-        cwd=path, capture_output=True, text=True,
-        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
-    )
+    untracked = _capture(path, ["git", "ls-files", "--others", "--exclude-standard"])
     for fpath in untracked.stdout.strip().splitlines():
         fpath = fpath.strip()
         if not fpath or fpath in seen_paths:

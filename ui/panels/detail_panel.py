@@ -92,11 +92,13 @@ class _FileCard(QWidget):
     """Card showing one changed file. Click to open the changes panel."""
 
     file_clicked = pyqtSignal(dict)
+    include_changed = pyqtSignal(str, bool)   # path, included
 
-    def __init__(self, info: dict, parent=None):
+    def __init__(self, info: dict, parent=None, selectable: bool = False):
         super().__init__(parent)
         self._info     = info
         self._selected = False
+        self._check    = None
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setCursor(Qt.PointingHandCursor)
         self._apply_style()
@@ -115,6 +117,30 @@ class _FileCard(QWidget):
         hl = QHBoxLayout(hdr)
         hl.setContentsMargins(12, 0, 12, 0)
         hl.setSpacing(8)
+
+        if selectable:
+            # Untick to leave a file out of this save. Without this, the only way to
+            # undo an accidentally committed secret or huge asset is a force-push.
+            from PyQt5.QtWidgets import QCheckBox
+            self._check = QCheckBox()
+            self._check.setChecked(True)
+            self._check.setCursor(Qt.PointingHandCursor)
+            self._check.setToolTip("Include this file when you save changes")
+            self._check.setStyleSheet(f"""
+                QCheckBox {{ background: transparent; }}
+                QCheckBox::indicator {{
+                    width: 15px; height: 15px; border-radius: 4px;
+                    border: 1px solid {COLORS['border']};
+                    background: {COLORS['bg_secondary']};
+                }}
+                QCheckBox::indicator:checked {{
+                    background: {COLORS['accent']};
+                    border-color: {COLORS['accent']};
+                }}
+            """)
+            self._check.toggled.connect(
+                lambda on: self.include_changed.emit(info["path"], on))
+            hl.addWidget(self._check)
 
         color = _STATUS_COLOR.get(info["status"], COLORS["accent"])
         dot = QLabel("●")
@@ -224,14 +250,19 @@ class DetailPanel(QWidget):
     pull_requested          = pyqtSignal(str)          # branch name
     sync_requested          = pyqtSignal(str)          # branch name (merge remote into local)
     merge_requested         = pyqtSignal(str, str)    # source_branch, target_branch
-    save_stash_requested    = pyqtSignal(str, str, str, str)  # commit sha, stash_ref, message, branch
+    save_stash_requested    = pyqtSignal(str, str, str, str, object)  # sha, stash_ref, message, branch, files|None
     clear_stash_requested   = pyqtSignal(str, str)    # commit sha, stash_ref
     hard_revert_requested   = pyqtSignal(str, str)   # branch, target_sha
     soft_revert_requested   = pyqtSignal(str, str, str)   # branch, tip_sha, parent_sha
     delete_branch_requested = pyqtSignal(str, str)    # branch name, parent sha
+    checkout_branch_requested = pyqtSignal(str)       # branch name
 
     def __init__(self, parent: QWidget):
         super().__init__(parent)
+        # Paths the user has unticked in the Unsaved section. Kept as an exclusion
+        # set rather than an inclusion set so newly-appearing files default to
+        # included — a file that shows up mid-edit should not be silently dropped.
+        self._excluded_files: set = set()
         self.setFixedWidth(PANEL_W)
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setStyleSheet(f"""
@@ -516,6 +547,18 @@ class DetailPanel(QWidget):
         self._delete_branch_btn.hide()
         content_layout.addWidget(self._delete_branch_btn)
 
+        # A teammate's branch could be merged or viewed but never actually worked
+        # on — there was no way to switch onto one from inside the app.
+        self._work_branch_btn = QPushButton("Work on This Branch")
+        self._work_branch_btn.setCursor(Qt.PointingHandCursor)
+        self._work_branch_btn.setStyleSheet(_action_style(COLORS["accent"]))
+        self._work_branch_btn.setToolTip(
+            "Switch your files to this branch so you can make changes on it."
+        )
+        self._work_branch_btn.clicked.connect(self._on_work_branch)
+        self._work_branch_btn.hide()
+        content_layout.addWidget(self._work_branch_btn)
+
         self._stash_section = QWidget()
         self._stash_section.setStyleSheet("background: transparent;")
         self._stash_section.hide()
@@ -659,6 +702,7 @@ class DetailPanel(QWidget):
         for btn in (self._goto_btn, self._branch_btn, self._push_btn,
                     self._pull_btn, self._sync_btn, self._merge_btn, self._hard_revert_btn,
                     self._soft_revert_btn, self._delete_branch_btn,
+                    self._work_branch_btn,
                     self._save_stash_btn, self._clear_stash_btn):
             btn.setEnabled(False)
 
@@ -668,7 +712,7 @@ class DetailPanel(QWidget):
         self._merge_btn.setEnabled(True)
         for btn in (self._push_btn, self._pull_btn, self._sync_btn,
                     self._hard_revert_btn, self._soft_revert_btn,
-                    self._delete_branch_btn):
+                    self._delete_branch_btn, self._work_branch_btn):
             if btn.isVisible():
                 btn.setEnabled(True)
         self._apply_hard_revert_protection()
@@ -725,15 +769,25 @@ class DetailPanel(QWidget):
         stash_ref = getattr(self, "_stash_ref", "")
         if not sha:
             return
-        dlg = CommitMessageDialog(self)
+        total  = len(getattr(self, "_stash_data", []))
+        chosen = self._included_paths()
+        n      = total if chosen is None else len(chosen)
+        subtitle = (f"Saving all {total} changed file{'s' if total != 1 else ''}."
+                    if chosen is None else
+                    f"Saving {n} of {total} changed files — the rest stay unsaved.")
+        dlg = CommitMessageDialog(self, subtitle=subtitle, multiline=True)
         if dlg.exec_() != CommitMessageDialog.Accepted:
             return
         msg = dlg.get_message()
         if not msg:
             return
+        body = dlg.get_body()
+        if body:
+            msg = msg + "\n\n" + body
         branch = getattr(self, "_action_branch", "")
         self.lock_actions()
-        self.save_stash_requested.emit(sha, stash_ref, msg, branch)
+        # None => stage everything (unchanged behaviour). A list => only these files.
+        self.save_stash_requested.emit(sha, stash_ref, msg, branch, self._included_paths())
 
     def set_commit_actions(self, branch: str, parent_sha: str,
                             has_parent: bool, is_first_of_branch: bool,
@@ -775,7 +829,17 @@ class DetailPanel(QWidget):
             self._soft_revert_btn.hide()
             self._delete_branch_btn.hide()
             self._merge_btn.hide()
+            self._work_branch_btn.hide()
             return
+
+        # A branch tip that exists on the remote but isn't checked out here — i.e.
+        # a teammate's branch. Decided before the is_remote_only early return below,
+        # which hides everything and bails out.
+        show_work = bool(branch) and is_remote_head and not is_head
+        self._work_branch_btn.setVisible(show_work)
+        self._work_branch_btn.setEnabled(show_work)
+        if show_work:
+            self._work_branch_btn.setText(f"Work on “{branch}”")
 
         if is_remote_only:
             self._goto_btn.hide()
@@ -919,6 +983,13 @@ class DetailPanel(QWidget):
             parent_sha = getattr(self, "_action_parent_sha", "")
             self.delete_branch_requested.emit(branch, parent_sha)
 
+    def _on_work_branch(self):
+        branch = getattr(self, "_action_branch", "")
+        if not branch:
+            return
+        self.lock_actions()
+        self.checkout_branch_requested.emit(branch)
+
     def _on_clear_stash(self):
         sha       = getattr(self, "_current_sha", "")
         stash_ref = getattr(self, "_stash_ref", "")
@@ -959,7 +1030,8 @@ class DetailPanel(QWidget):
         self._stash_shas = shas
 
     def show_commit(self, commit, detail: dict, avatar_url: str = "",
-                    display_author: str = None, files: list = None):
+                    display_author: str = None, files: list = None,
+                    stash_ref=None, stash_files=None):
         self._current_sha = commit.sha
         self._refresh_goto_btn()
         self._save_stash_btn.hide()
@@ -967,7 +1039,7 @@ class DetailPanel(QWidget):
         has_stash = commit.sha in getattr(self, "_stash_shas", set())
         self._stash_section.setVisible(has_stash)
         if has_stash:
-            self._populate_stash_files()
+            self._populate_stash_files(stash_ref, stash_files)
         shown_name = display_author or commit.author
         self._header_avatar.set_author(commit.author, avatar_url)
         self._header_name.setText(shown_name)
@@ -985,7 +1057,7 @@ class DetailPanel(QWidget):
         if not self._visible:
             self._place(visible=True, animate=True)
 
-    def _populate_stash_files(self):
+    def _populate_stash_files(self, stash_ref=None, stash_files=None):
         from core.ops import (get_stash_ref_for_commit, get_stash_diff_files,
                               has_uncommitted_changes, get_working_dir_diff_files)
         repo_path = getattr(self, "_repo_path", "")
@@ -999,11 +1071,22 @@ class DetailPanel(QWidget):
                 w.setParent(None)
         self._stash_cards_by_path: dict[str, _FileCard] = {}
 
-        stash_ref = get_stash_ref_for_commit(repo_path, self._current_sha)
-        is_head   = self._current_sha == getattr(self, "_head_sha", "")
+        # `stash_ref`/`stash_files` arrive from the detail worker, which resolved them
+        # on a background thread. Doing it here cost four git processes — about
+        # 150 ms of frozen UI — on every click, and clicking a commit is the most
+        # common thing anyone does in this app.
+        if stash_ref is None:
+            stash_ref = get_stash_ref_for_commit(repo_path, self._current_sha)
+            stash_files = None
+        is_head = self._current_sha == getattr(self, "_head_sha", "")
         self._stash_ref = stash_ref
 
-        if stash_ref:
+        if stash_files is not None:
+            files = stash_files
+            if not files and not stash_ref:
+                self._stash_section.hide()
+                return
+        elif stash_ref:
             files = get_stash_diff_files(repo_path, stash_ref)
         elif is_head and has_uncommitted_changes(repo_path):
             files = get_working_dir_diff_files(repo_path)
@@ -1019,7 +1102,9 @@ class DetailPanel(QWidget):
             self._clear_stash_btn.setEnabled(n > 0)
             self._save_stash_btn.setVisible(n > 0)
             self._save_stash_btn.setEnabled(n > 0)
+            self._refresh_save_btn_label()
         self._stash_data = files
+        self._excluded_files &= {f["path"] for f in files}
 
         for info in files:
             card = _FileCard(info)
@@ -1027,6 +1112,31 @@ class DetailPanel(QWidget):
             self._stash_files_layout.addWidget(card)
             _fade_in(card)
             self._stash_cards_by_path[info["path"]] = card
+
+    def _on_include_changed(self, path: str, included: bool):
+        if included:
+            self._excluded_files.discard(path)
+        else:
+            self._excluded_files.add(path)
+        self._refresh_save_btn_label()
+
+    def _included_paths(self):
+        """Paths to stage, or None to stage everything (the historic behaviour)."""
+        all_paths = [f["path"] for f in getattr(self, "_stash_data", [])]
+        chosen = [p for p in all_paths if p not in self._excluded_files]
+        if not all_paths or len(chosen) == len(all_paths):
+            return None
+        return chosen
+
+    def _refresh_save_btn_label(self):
+        """Make the exclusion visible on the button itself, so a user cannot save a
+        partial commit while believing everything was included."""
+        total = len(getattr(self, "_stash_data", []))
+        chosen = self._included_paths()
+        if chosen is None or total == 0:
+            self._save_stash_btn.setText("Save Changes")
+        else:
+            self._save_stash_btn.setText(f"Save {len(chosen)} of {total} Files")
 
     def update_uncommitted_files(self, files: list):
         old_cards: dict[str, _FileCard] = getattr(self, "_stash_cards_by_path", {})
@@ -1047,7 +1157,10 @@ class DetailPanel(QWidget):
                              prev.get("deletions")  != info.get("deletions")  or
                              prev.get("status")     != info.get("status"))
             if path not in old_cards:
-                card = _FileCard(info)
+                card = _FileCard(info, selectable=True)
+                card.include_changed.connect(self._on_include_changed)
+                if info["path"] in self._excluded_files:
+                    card._check.setChecked(False)
                 card.file_clicked.connect(self._on_stash_card_clicked)
                 self._stash_files_layout.addWidget(card)
                 _fade_in(card)
@@ -1057,7 +1170,10 @@ class DetailPanel(QWidget):
                 old_card = old_cards[path]
                 idx = self._stash_files_layout.indexOf(old_card)
                 old_card.setParent(None)
-                card = _FileCard(info)
+                card = _FileCard(info, selectable=True)
+                card.include_changed.connect(self._on_include_changed)
+                if info["path"] in self._excluded_files:
+                    card._check.setChecked(False)
                 card.file_clicked.connect(self._on_stash_card_clicked)
                 if idx >= 0:
                     self._stash_files_layout.insertWidget(idx, card)
@@ -1069,6 +1185,7 @@ class DetailPanel(QWidget):
         self._stash_cards_by_path = old_cards
         self._stash_info_by_path  = old_info
         self._stash_data = files
+        self._excluded_files &= {f["path"] for f in files}
 
         n = len(files)
         self._stash_label.setText(f"Unsaved  —  {n} file{'s' if n != 1 else ''}")
@@ -1078,24 +1195,44 @@ class DetailPanel(QWidget):
             self._clear_stash_btn.setEnabled(n > 0)
             self._save_stash_btn.setVisible(n > 0)
             self._save_stash_btn.setEnabled(n > 0)
+            self._refresh_save_btn_label()
         if files:
             self._stash_section.show()
         else:
             QTimer.singleShot(260, lambda: self._stash_section.hide() if not self._stash_data else None)
 
-    def refresh_stash_section(self):
+    def refresh_stash_section(self, stash_ref=None, stash_files=None, dirty=None,
+                              working_files=None):
+        """
+        Redraw the unsaved-changes section.
+
+        The keyword arguments let a caller hand over data it already has. The
+        2-second poll is why they exist: this ran three git subprocesses on the GUI
+        thread every tick while the panel was open — about 111 ms of frozen UI, twice
+        a second, indefinitely — and the poll worker had already fetched every one of
+        them a moment earlier on a background thread.
+
+        They stay optional because the other caller runs right after a save completes,
+        has no worker result to hand over, and legitimately needs a fresh read.
+        `None` means "not supplied", which is why `dirty` is not simply defaulted to
+        `False`: False is a real answer, and defaulting to it would skip a read the
+        caller actually wanted.
+        """
         from core.ops import (get_stash_ref_for_commit, get_stash_diff_files,
                               has_uncommitted_changes, get_working_dir_diff_files)
         repo_path = getattr(self, "_repo_path", "")
         if not repo_path or not self._current_sha:
             return
 
-        stash_ref = get_stash_ref_for_commit(repo_path, self._current_sha)
+        if stash_ref is None:
+            stash_ref = get_stash_ref_for_commit(repo_path, self._current_sha)
 
         if stash_ref:
-            files = get_stash_diff_files(repo_path, stash_ref)
-        elif has_uncommitted_changes(repo_path):
-            files = get_working_dir_diff_files(repo_path)
+            files = (stash_files if stash_files is not None
+                     else get_stash_diff_files(repo_path, stash_ref))
+        elif (dirty if dirty is not None else has_uncommitted_changes(repo_path)):
+            files = (working_files if working_files is not None
+                     else get_working_dir_diff_files(repo_path))
         else:
             files = []
 
@@ -1110,7 +1247,10 @@ class DetailPanel(QWidget):
         for info in files:
             path = info["path"]
             if path not in old_cards:
-                card = _FileCard(info)
+                card = _FileCard(info, selectable=True)
+                card.include_changed.connect(self._on_include_changed)
+                if info["path"] in self._excluded_files:
+                    card._check.setChecked(False)
                 card.file_clicked.connect(self._on_stash_card_clicked)
                 self._stash_files_layout.addWidget(card)
                 _fade_in(card)
@@ -1118,6 +1258,7 @@ class DetailPanel(QWidget):
 
         self._stash_cards_by_path = old_cards
         self._stash_data = files
+        self._excluded_files &= {f["path"] for f in files}
 
         n = len(files)
         if files:

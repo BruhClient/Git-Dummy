@@ -36,39 +36,67 @@ class _CollabLoader(QObject):
 
 
 class _Loader(QObject):
-    finished = pyqtSignal(list, dict, set, set, set, set)  # commits, branch_tip_map, local_only, unpushed, stash_shas, remote_tip_shas
+    # The trailing `object` carries a meta dict — {"error", "total", "shown", "limit"} —
+    # rather than three more positional args on an already wide signal. `object`
+    # sidesteps PyQt's dict type-marshalling across threads.
+    finished = pyqtSignal(list, dict, set, set, set, set, object)  # commits, branch_tip_map, local_only, unpushed, stash_shas, remote_tip_shas, meta
 
-    def __init__(self, path: str):
+    DEFAULT_LIMIT = 600
+
+    def __init__(self, path: str, limit: int = DEFAULT_LIMIT):
         super().__init__()
         self._path = path
+        self._limit = limit
 
     @pyqtSlot()
     def run(self):
         t = GitTracker(self._path)
+        meta = {"error": "", "total": 0, "shown": 0, "limit": self._limit,
+                "head_sha": "", "current_branch": ""}
         try:
             t.open()
-            commits, branch_tip_map, local_only, remote_tip_shas = t.graph_commits()
+            commits, branch_tip_map, local_only, remote_tip_shas, total = \
+                t.graph_commits(max_count=self._limit)
             unpushed = t.get_unpushed_shas()
-            from core.ops import get_stash_commit_shas, has_uncommitted_changes
+            from core.ops import (get_stash_commit_shas, has_uncommitted_changes,
+                                  current_branch)
             stash_shas = get_stash_commit_shas(self._path)
             dirty = has_uncommitted_changes(self._path)
             is_mid_merge = os.path.exists(os.path.join(self._path, ".git", "MERGE_HEAD"))
-            if dirty and not is_mid_merge:
-                head = t.head_sha()
-                if head:
-                    stash_shas = stash_shas | {head}
-        except Exception:
+
+            # Resolved here, unconditionally, and carried in `meta`. The handlers on
+            # the other side used to call head_sha() and current_branch() themselves
+            # while painting — three more git processes on the GUI thread per load.
+            #
+            # This is also the more correct value, not just the cheaper one: it is
+            # HEAD as of the same moment as `commits`, so the marker can never point
+            # at a commit that isn't in the list being drawn.
+            head = t.head_sha()
+            meta["head_sha"] = head
+            meta["current_branch"] = current_branch(self._path)
+
+            if dirty and not is_mid_merge and head:
+                stash_shas = stash_shas | {head}
+            meta["total"] = total
+            meta["shown"] = len(commits)
+        except Exception as e:
+            # Still swallowed — a worker must never raise across the thread
+            # boundary — but no longer discarded. An empty graph on its own made a
+            # repo that failed to open look exactly like a repo with no commits.
             commits, branch_tip_map, local_only, unpushed, stash_shas, remote_tip_shas = [], {}, set(), set(), set(), set()
+            meta["error"] = str(e) or e.__class__.__name__
         finally:
             t.close()
         try:
-            self.finished.emit(commits, branch_tip_map, local_only, unpushed, stash_shas, remote_tip_shas)
+            self.finished.emit(commits, branch_tip_map, local_only, unpushed,
+                               stash_shas, remote_tip_shas, meta)
         except RuntimeError:
             pass
 
 
 class _CommitDetailWorker(QObject):
-    finished = pyqtSignal(object, dict, list, int)   # commit, detail, files, gen
+    # commit, detail, files, gen, stash_ref, stash_files
+    finished = pyqtSignal(object, dict, list, int, str, list)
 
     def __init__(self, path: str, commit, gen: int):
         super().__init__()
@@ -79,15 +107,38 @@ class _CommitDetailWorker(QObject):
     @pyqtSlot()
     def run(self):
         t = GitTracker(self._path)
+        stash_ref, stash_files = "", []
         try:
             t.open()
             detail = t.commit_detail(self._commit.sha)
             files  = t.commit_files(self._commit.sha)
+            stash_ref, stash_files = self._stash_for(t)
         except Exception:
             detail, files = {}, []
         finally:
             t.close()
-        self.finished.emit(self._commit, detail, files, self._gen)
+        self.finished.emit(self._commit, detail, files, self._gen,
+                           stash_ref, stash_files)
+
+    def _stash_for(self, t):
+        """
+        The unsaved-changes section's data, resolved here rather than while painting.
+
+        The panel used to work this out itself inside `show_commit` — four git
+        processes on the GUI thread, roughly 150 ms, every time someone clicked a
+        commit. Clicking commits is the single most common thing anyone does in this
+        app, so it was the worst-placed of all of them.
+        """
+        from core.ops import (get_stash_ref_for_commit, get_stash_diff_files,
+                              has_uncommitted_changes, get_working_dir_diff_files)
+        sha = self._commit.sha
+        ref = get_stash_ref_for_commit(self._path, sha)
+        if ref:
+            return ref, get_stash_diff_files(self._path, ref)
+        # Only HEAD can have live working-directory changes attributed to it.
+        if sha == t.head_sha() and has_uncommitted_changes(self._path):
+            return "", get_working_dir_diff_files(self._path)
+        return "", []
 
 
 class _VisibilityWorker(QObject):
@@ -113,7 +164,7 @@ class _VisibilityWorker(QObject):
 
 
 class _FetchWorker(QObject):
-    finished = pyqtSignal(bool, str)   # changed, best_guess_pusher
+    finished = pyqtSignal(bool, str, str)   # changed, best_guess_pusher, error
 
     def __init__(self, path: str):
         super().__init__()
@@ -124,12 +175,13 @@ class _FetchWorker(QObject):
         t = GitTracker(self._path)
         try:
             t.open()
-            changed, author = t.fetch_with_author()
-        except Exception:
-            changed, author = False, ""
+            changed, author, error = t.fetch_with_author()
+        except Exception as e:
+            # A fetch that failed is not a fetch that found nothing.
+            changed, author, error = False, "", str(e) or e.__class__.__name__
         finally:
             t.close()
-        self.finished.emit(changed, author)
+        self.finished.emit(changed, author, error)
 
 
 class _BranchCountWorker(QObject):
@@ -151,19 +203,48 @@ class _BranchCountWorker(QObject):
 
 
 class _UncommittedRefreshWorker(QObject):
-    """Lightweight background poll: dirty-state check + live diff + stash fingerprint."""
-    finished = pyqtSignal(bool, list, str, str)   # dirty, files, stash_id, head_sha
+    """
+    Lightweight background poll: dirty-state check + live diff + stash fingerprint.
 
-    def __init__(self, path: str):
+    `panel_sha` is the commit the detail panel is currently showing, or "" when it is
+    closed. When set, this also resolves that commit's stash and file list, because
+    the handler on the other end needs them to refresh the panel — and it used to get
+    them by calling git itself, on the GUI thread, on every single tick: three
+    processes, ~111 ms, every two seconds, for as long as the panel stayed open.
+
+    Which is the exact thing this worker already existed to prevent. The comment
+    below has said "so the main thread never shells out on every 2s poll" the whole
+    time — about HEAD, while three other calls went straight out the front door.
+    """
+    # dirty, files, stash_id, head_sha, stash_ref, stash_files, panel_sha
+    #
+    # `panel_sha` comes back out again so the handler can tell whether the answer is
+    # still about the commit on screen. A tick takes long enough for the user to
+    # click a different commit while it runs, and without this the panel would draw
+    # one commit's changes under another one's heading.
+    finished = pyqtSignal(bool, list, str, str, str, list, str)
+
+    def __init__(self, path: str, panel_sha: str = ""):
         super().__init__()
         self._path = path
+        self._panel_sha = panel_sha
 
     @pyqtSlot()
     def run(self):
-        from core.ops import has_uncommitted_changes, get_working_dir_diff_files, get_stash_list_id
+        from core.ops import (has_uncommitted_changes, get_working_dir_diff_files,
+                              get_stash_list_id, get_stash_ref_for_commit,
+                              get_stash_diff_files)
         dirty = has_uncommitted_changes(self._path)
         files = get_working_dir_diff_files(self._path) if dirty else []
         stash_id = get_stash_list_id(self._path)
+
+        # Only when a panel is actually open. Fetching data nobody will display
+        # would move the waste onto this thread rather than remove it.
+        stash_ref, stash_files = "", []
+        if self._panel_sha:
+            stash_ref = get_stash_ref_for_commit(self._path, self._panel_sha)
+            if stash_ref:
+                stash_files = get_stash_diff_files(self._path, stash_ref)
         # Resolve HEAD here (background thread) so the main thread never shells
         # out to `git rev-parse HEAD` on every 2s poll. Mirrors GitTracker.head_sha().
         try:
@@ -172,11 +253,18 @@ class _UncommittedRefreshWorker(QObject):
                 cwd=self._path, capture_output=True, text=True,
                 creationflags=_POPEN_FLAGS,
             )
-            head_sha = r.stdout.strip() if r.returncode == 0 else ""
+            if r.returncode != 0:
+                return      # see below
+            head_sha = r.stdout.strip()
         except Exception:
-            head_sha = ""
+            # Emitting head_sha="" would be a claim about HEAD, and the handler
+            # compares it against the open panel's SHA — a mismatch silently stops
+            # the panel refreshing. Skipping this tick is honest; the poll runs
+            # again in 2s.
+            return
         try:
-            self.finished.emit(dirty, files, stash_id, head_sha)
+            self.finished.emit(dirty, files, stash_id, head_sha,
+                               stash_ref, stash_files, self._panel_sha)
         except RuntimeError:
             pass
 

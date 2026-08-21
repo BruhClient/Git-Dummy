@@ -103,6 +103,15 @@ class _StepGitHub(QWidget):
         layout.addWidget(_label("Tracking started!", 18, COLORS["accent"], bold=True))
         layout.addWidget(_divider())
 
+        # Say what was created. A beginner who never sees this has no idea why
+        # their venv/ and .env aren't showing up as changes — and no idea that a
+        # file they *do* want tracked might need removing from .gitignore.
+        layout.addWidget(_label(
+            "Added a .gitignore so temporary files and passwords stay off GitHub, "
+            "and a .gitattributes so line endings match for everyone on the project.",
+            12, COLORS["text_muted"], wrap=True,
+        ))
+
         if not has_token:
             layout.addWidget(_label(
                 "Sign in with GitHub to back up this folder online.",

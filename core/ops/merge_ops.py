@@ -4,7 +4,10 @@ import os
 import subprocess
 import tempfile
 
-from .base_ops import _run, get_conflict_files, get_conflict_content, parse_conflict_markers, _POPEN_FLAGS
+from .base_ops import (
+    _run, get_conflict_files, get_conflict_hunks, parse_conflict_hunks,
+    write_resolved_file, _POPEN_FLAGS, REPO_MISSING,
+)
 
 
 def merge_branch(path: str, source_branch: str) -> tuple[bool, str, list, dict]:
@@ -22,6 +25,11 @@ def merge_branch(path: str, source_branch: str) -> tuple[bool, str, list, dict]:
                        cwd=path, capture_output=True, text=True, timeout=10,
                        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS)
         return False, "timed_out", [], {}
+    except OSError:
+        # No `--abort` here: it runs against the same missing `cwd` and would raise
+        # out of a function documented never to. Nothing was started, so there is
+        # no half-finished merge to clean up.
+        return False, REPO_MISSING, [], {}
     if r.returncode == 0:
         combined = (r.stdout + r.stderr).lower()
         if "already up to date" in combined:
@@ -30,8 +38,9 @@ def merge_branch(path: str, source_branch: str) -> tuple[bool, str, list, dict]:
     err = r.stderr.strip() or r.stdout.strip()
     if "conflict" in err.lower() or "CONFLICT" in err:
         files = get_conflict_files(path)
-        # Capture content NOW — markers still present in files
-        content = {f: get_conflict_content(path, f) for f in files}
+        # Capture every conflict region NOW — markers are still present in the files
+        # and the `merge --abort` below wipes them. Value is (hunks, full_lines).
+        content = {f: get_conflict_hunks(path, f) for f in files}
         # Abort so VSCode files go back to clean state
         subprocess.run(["git", "merge", "--abort"],
                        cwd=path, capture_output=True, text=True, timeout=10,
@@ -52,6 +61,18 @@ def merge_with_decisions(path: str, source_branch: str, decisions: dict) -> tupl
     # Apply per-file decisions regardless of whether merge itself had conflicts.
     all_ok = True
     for filepath, choice in decisions.items():
+        # Hunk-level resolution: the dialog already built the final file text
+        # (per-hunk picks, "keep both", or hand edits). Write it and stage it.
+        # Whole-file "ours"/"theirs" is still used for modify/delete conflicts,
+        # where one side has no content to merge — handled below.
+        if isinstance(choice, dict) and "content" in choice:
+            if not write_resolved_file(path, filepath, choice["content"]):
+                all_ok = False
+                continue
+            ok_f, _ = _run(path, ["git", "add", "--", filepath])
+            if not ok_f:
+                all_ok = False
+            continue
         ls = subprocess.run(
             ["git", "ls-files", "--unmerged", filepath],
             cwd=path, capture_output=True, text=True, timeout=5,
@@ -283,11 +304,9 @@ def check_pr_conflicts(path: str, feature_branch: str,
                     capture_output=True, text=True, timeout=10,
                     encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
                 )
-                orig, orig_start, inc, inc_start = parse_conflict_markers(
-                    mf.stdout.splitlines(keepends=True)
-                )
-                if orig or inc:
-                    conflict_content[fname] = (orig, orig_start, inc, inc_start)
+                hunks, full = parse_conflict_hunks(mf.stdout.splitlines(keepends=True))
+                if hunks:
+                    conflict_content[fname] = (hunks, full)
             except Exception:
                 pass  # conflict_files stays authoritative; content is best-effort
             finally:

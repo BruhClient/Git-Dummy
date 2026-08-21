@@ -1,0 +1,16 @@
+[
+  {
+    "additions": 1,
+    "deletions": 0,
+    "filename": "one.txt",
+    "patch": "@@ -0,0 +1 @@\n+alpha",
+    "status": "added"
+  },
+  {
+    "additions": 1,
+    "deletions": 0,
+    "filename": "two.txt",
+    "patch": "@@ -0,0 +1 @@\n+beta",
+    "status": "added"
+  }
+]

@@ -2,6 +2,7 @@
 
 from .base_ops import (   # noqa: F401
     _run,
+    REPO_MISSING,
     has_uncommitted_changes,
     checkout_commit,
     checkout_branch,
@@ -9,7 +10,11 @@ from .base_ops import (   # noqa: F401
     reset_hard,
     get_conflict_files,
     get_conflict_content,
+    get_conflict_hunks,
     parse_conflict_markers,
+    parse_conflict_hunks,
+    rebuild_resolved,
+    write_resolved_file,
 )
 from .stash_ops import (   # noqa: F401
     get_stash_files,
@@ -49,6 +54,7 @@ from .branch_ops import (   # noqa: F401
     branch_unique_count,
     delete_branch_full,
     create_branch_with_commit,
+    checkout_tracking_branch,
 )
 from .github_ops import (   # noqa: F401
     create_github_repo,
@@ -56,10 +62,20 @@ from .github_ops import (   # noqa: F401
     push_to_github,
     fork_repo,
     parse_github_owner_repo,
+    purge_stored_credentials,
+    invite_collaborator,
+    upstream_url,
+    pull_from_upstream,
 )
 from .repo_ops import (   # noqa: F401
     init_repo,
     make_first_commit,
+    scaffold_repo_hygiene,
+    oversized_files,
+    risky_files,
+    unpublished_risky_files,
+    protect_files,
+    RISKY_PATTERNS,
     clone_repo,
     pull_ff,
     pull_stash_apply,
