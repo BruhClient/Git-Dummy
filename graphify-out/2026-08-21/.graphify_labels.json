@@ -110,5 +110,19 @@
   "108": "._show_fork_offer",
   "109": "current_branch",
   "110": "_RoleBadge",
-  "111": "._on_checkout_branch"
+  "111": "._on_checkout_branch",
+  "112": "VisualizerHelpDialog",
+  "113": "RepoCard",
+  "114": "__init__.py",
+  "115": "repo_workers.py",
+  "116": "_CrashReporter",
+  "117": "CollaboratorPanel",
+  "118": "CommitMessageDialog",
+  "119": "WelcomeSplash",
+  "120": "AllChangesPopup",
+  "121": "_HeaderAvatar",
+  "122": "_RoleBadge",
+  "123": "._cancel",
+  "124": ".apply_commit_filter",
+  "125": "explore_banner.py"
 }

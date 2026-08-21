@@ -124,5 +124,6 @@
   "122": "_RoleBadge",
   "123": "._cancel",
   "124": ".apply_commit_filter",
-  "125": "explore_banner.py"
+  "125": "explore_banner.py",
+  "126": "branch_unique_count"
 }
