@@ -98,7 +98,19 @@ def put(path: str, token: str, **kw) -> tuple[bool, str, object]:
 
 def get_all(path: str, token: str, *, per_page: int = 100, max_pages: int = 10,
             params: dict | None = None, timeout: int = 15) -> tuple[bool, str, list]:
-    """GET a paginated collection, following pages until exhausted or `max_pages`."""
+    """
+    GET a paginated collection, following pages until exhausted or `max_pages`.
+
+    Running out of pages is reported as a failure *with* the partial list — the same
+    shape already used when a page errors mid-way. It used to return `ok=True` and
+    the short list, which made a truncated answer indistinguishable from a complete
+    one: a caller would render 1000 of 1200 pull requests and say nothing. The commit
+    graph already treats exactly this situation as something to surface rather than
+    swallow (see `_TruncationBanner`); this brings the API helper into line.
+
+    The partial list still comes back, so a caller that would rather show what it has
+    than show nothing can choose to.
+    """
     out: list = []
     page = 1
     while page <= max_pages:
@@ -111,6 +123,8 @@ def get_all(path: str, token: str, *, per_page: int = 100, max_pages: int = 10,
             return False, "Unexpected response from GitHub.", out
         out.extend(body)
         if len(body) < per_page:
-            break
+            return True, "", out
         page += 1
-    return True, "", out
+    # Every page came back full, so there is at least one more we never fetched.
+    return False, (f"Only the first {len(out)} items could be loaded — there are "
+                   f"more than this view can show."), out

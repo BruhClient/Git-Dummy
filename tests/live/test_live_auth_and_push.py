@@ -71,17 +71,39 @@ def test_get_all_pages_through_a_real_collection(live_token, api_base):
     correct if GitHub really fills every page but the last — worth confirming against
     a collection big enough to need several.
     """
-    ok, err, small = gh.get_all(f"{api_base}/pulls", live_token,
-                                per_page=5, params={"state": "all"})
-    assert ok, err
     ok, err, big = gh.get_all(f"{api_base}/pulls", live_token,
                               per_page=100, params={"state": "all"})
     assert ok, err
+    assert len(big) > 5, "need >1 page at per_page=5 for this to test anything"
 
-    assert len(small) > 5, "need >1 page for this to test anything"
+    # max_pages raised past what the repo holds, so this measures paging rather than
+    # the page cap. An earlier version left it at the default and passed until the
+    # test repo grew beyond 5 x 10 items, then failed for a reason that had nothing
+    # to do with what it was checking.
+    pages_needed = (len(big) + 4) // 5
+    ok, err, small = gh.get_all(f"{api_base}/pulls", live_token, per_page=5,
+                                max_pages=pages_needed + 2,
+                                params={"state": "all"})
+    assert ok, err
     assert [p["number"] for p in small] == [p["number"] for p in big], (
         "paging through in 5s gave a different set than fetching in one go"
     )
+
+
+def test_hitting_the_page_cap_is_reported_not_swallowed(live_token, api_base):
+    """
+    Found by the test above failing once the repo outgrew the default cap.
+
+    `get_all` used to return ok=True with a short list, so a truncated answer looked
+    exactly like a complete one. Nothing in the app calls it yet, which is the only
+    reason this had not already shown someone a partial list presented as the whole.
+    """
+    ok, err, partial = gh.get_all(f"{api_base}/pulls", live_token,
+                                  per_page=1, max_pages=2, params={"state": "all"})
+
+    assert ok is False, "a truncated collection was reported as complete"
+    assert len(partial) == 2, "the partial results should still come back"
+    assert "more" in err.lower(), f"the message should say why: {err!r}"
 
 
 # ── 11: rulesets ──────────────────────────────────────────────────────────────

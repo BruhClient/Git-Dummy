@@ -185,6 +185,30 @@ def test_get_all_walks_pages_until_a_short_one(monkeypatch):
     assert seen == [1, 2], "should stop as soon as a page comes back short"
 
 
+def test_get_all_says_so_when_it_runs_out_of_pages(monkeypatch):
+    """
+    Every page comes back full, so there is always another one. `get_all` used to
+    stop at `max_pages` and return ok=True with the short list, making a truncated
+    answer indistinguishable from a complete one — a caller would render 1000 of
+    1200 pull requests and say nothing about the rest.
+
+    Found by a live test that had quietly depended on the test repo staying under the
+    cap, and began failing once it grew past it. The two `get_all` tests around this
+    one both stop early on a short page, so neither had ever reached this branch.
+    """
+    def _fake(method, url, **kw):
+        return FakeResponse(200, [{"id": kw["params"]["page"]}])   # always full
+
+    monkeypatch.setattr(gh.requests, "request", _fake)
+
+    ok, err, items = gh.get_all("/repos/a/b/collaborators", "tok",
+                                per_page=1, max_pages=3)
+
+    assert ok is False, "a truncated collection was reported as complete"
+    assert len(items) == 3, "the partial results should still be returned"
+    assert "more" in err.lower(), f"the message should explain why: {err!r}"
+
+
 def test_get_all_reports_a_mid_walk_failure(monkeypatch):
     def _fake(method, url, **kw):
         if kw.get("params", {}).get("page") == 1:
