@@ -133,9 +133,19 @@ jobs:
           body: |
             ## Installation
 
-            **Windows:** Download `GitDummy-Setup.exe` and run it. It will install Git Dummy to Program Files, create a Start Menu shortcut, and register an uninstaller.
+            **Windows:** Download `GitDummy-windows.exe` and run it. It installs Git Dummy
+            to Program Files, adds a Start Menu shortcut, and registers an uninstaller.
 
-            **macOS:** Download `GitDummy-macos.zip`, extract it, then right-click `GitDummy.app` and select **Open** (required for unsigned apps on first launch).
+            Windows will warn you twice along the way — your browser says the file
+            "isn't commonly downloaded", then Windows says "Windows protected your PC".
+            Both are expected. Git Dummy isn't code-signed, so Windows has no registered
+            publisher to check it against, and warns about the file rather than about
+            anything it found in it. To continue: keep the download, then click
+            **More info** followed by **Run anyway**.
+
+            **macOS:** Download `GitDummy-macos.zip`, extract it, then right-click
+            `GitDummy.app` and choose **Open**. macOS blocks unsigned apps opened by
+            double-click but allows them through this way on first launch.
           generate_release_notes: true
           append_body: true
           draft: false
