@@ -68,7 +68,9 @@ def isolated_env(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(home / "gitconfig"))
     monkeypatch.setenv("GIT_CONFIG_SYSTEM", str(home / "gitconfig-system"))
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-    # Any test that reaches the network is a bug in the test.
+    # A test in *this* directory that reaches the network is a bug in the test.
+    # `tests/live/` is the one deliberate exception: those are marked `live`,
+    # excluded by pytest.ini's default `-m "not live"`, and skip without a token.
     monkeypatch.setenv("GIT_TERMINAL_PROMPT", "0")
     monkeypatch.setenv("GIT_ASKPASS", "")
     return str(home)

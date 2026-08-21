@@ -1,0 +1,9 @@
+[
+  {
+    "additions": 2,
+    "deletions": 0,
+    "filename": "windows.txt",
+    "patch": "@@ -0,0 +1,2 @@\n+alpha\r\n+beta\r",
+    "status": "added"
+  }
+]

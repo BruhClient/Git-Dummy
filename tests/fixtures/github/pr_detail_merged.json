@@ -1,0 +1,17 @@
+{
+  "base": {
+    "ref": "live-verify/20260821T083113-merge-base-68860"
+  },
+  "created_at": "2026-08-21T08:31:30Z",
+  "draft": false,
+  "head": {
+    "ref": "live-verify/20260821T083113-merge-head-68860"
+  },
+  "merged_at": "2026-08-21T08:31:35Z",
+  "number": 31,
+  "state": "closed",
+  "title": "live-verify merge",
+  "user": {
+    "login": "BruhClient"
+  }
+}

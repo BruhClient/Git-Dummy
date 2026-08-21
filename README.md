@@ -122,7 +122,54 @@ created per test, not mocks. Every bug found during the hardening work that prod
 this suite was caught by real git behaviour that a mock would have hidden (line endings,
 push rejection text, ref resolution), so please keep new tests pointed at real repos.
 
-Tests never touch the network and run against an isolated `HOME`.
+This default run never touches the network and uses an isolated `HOME`.
+
+### Live GitHub tests
+
+`tests/live/` talks to the real GitHub API. It is **excluded by default** (see
+`pytest.ini`) and skips entirely without a token, so the command above stays offline.
+
+```bash
+export GITDUMMY_LIVE_TOKEN=...            # PAT with repo + read:user
+python -m pytest tests/ -m live -v
+```
+
+| Variable | Purpose |
+|---|---|
+| `GITDUMMY_LIVE_TOKEN` | The account under test. Without it, every live test skips. |
+| `GITDUMMY_LIVE_TOKEN_2` | A **second** account. Without it, five tests skip — see below. |
+| `GITDUMMY_LIVE_REPO` | Repo to run against, `owner/name`. Defaults to `BruhClient/test`. |
+| `GITDUMMY_RECORD=1` | Re-record `tests/fixtures/github/*.json` from the live responses. |
+
+These tests exist because the mocked GitHub payloads elsewhere in the suite were
+written by hand: the same person wrote both the fake response and the assertion about
+it, so the pair can be self-consistently wrong while showing green. The live run
+captures real payloads into `tests/fixtures/github/`, and
+`tests/test_recorded_payloads.py` replays them offline — those are the only tests here
+whose inputs are evidence rather than assumption.
+
+Everything the live suite creates on GitHub is named `live-verify/*`, deleted in a
+`finally`, and swept again at the start of the next run so an interrupted run cannot
+leave litter behind. Pull requests are opened against a throwaway `live-verify/*` base
+branch, never `main`.
+
+**Still unverified.** These five need a second GitHub account and report as *skipped*,
+not passed, until `GITDUMMY_LIVE_TOKEN_2` is set — GitHub will not let one account
+approve its own pull request, fork its own repo, or invite itself:
+
+- `APPROVED` / `CHANGES_REQUESTED` review states reaching the PR inbox
+- a superseded "changes requested" no longer blocking a request
+- sending and withdrawing a real collaborator invitation
+- forking, and keeping the original repo as `upstream`
+- pulling from `upstream` into a fork
+
+### Known defect found by the live pass
+
+`_patch_lines` (`ui/panels/pr_panel.py`) splits patches on `"\n"` alone, so a file with
+Windows line endings — the default for this app's audience — leaves a trailing `\r` on
+every diff line, which Qt draws as a stray glyph. Pinned as a strict `xfail` in
+`tests/test_recorded_payloads.py`; stripping `\r` in `_patch_lines` fixes it, after
+which that marker should be deleted.
 
 ## Architecture
 
