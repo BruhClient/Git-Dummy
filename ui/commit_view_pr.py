@@ -43,6 +43,10 @@ class _PRMixin:
         """Wizard Step 1: push branch."""
         if not self._tracker:
             return
+        # Same gate as the Upload button — opening a pull request publishes the
+        # branch just as surely, so it can't be the way round the warning.
+        if not self._confirm_risky_push(self._tracker._path, branch):
+            return
         self._panel_op_active = True
         path       = self._tracker._path
         username   = self._user.get("login", "")

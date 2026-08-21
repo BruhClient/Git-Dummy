@@ -74,17 +74,26 @@ class _FlowLayout(QLayout):
 
 
 class ConfirmDialog(QDialog):
-    """Styled confirmation dialog — title, body text, Cancel + confirm button."""
+    """Styled confirmation dialog — title, body text, Cancel + confirm button.
+
+    Pass `alt_text` for a third, recommended option shown between the two; picking it
+    returns `ConfirmDialog.Alt` from `exec_()`. Added for the secret-file warning,
+    where "Cancel" and "Save anyway" both leave the user stuck and the useful answer
+    is a third thing — protect the file and carry on."""
+
+    Alt = 2      # exec_() result for the alt button; QDialog uses 0/1 for reject/accept
 
     def __init__(self, parent=None, title: str = "", body: str = "",
-                 confirm_text: str = "Yes", danger: bool = True):
+                 confirm_text: str = "Yes", danger: bool = True,
+                 alt_text: str = ""):
         super().__init__(parent)
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setFixedWidth(380)
-        self._setup_ui(title, body, confirm_text, danger)
+        self.setFixedWidth(430 if alt_text else 380)
+        self._setup_ui(title, body, confirm_text, danger, alt_text)
 
-    def _setup_ui(self, title: str, body: str, confirm_text: str, danger: bool):
+    def _setup_ui(self, title: str, body: str, confirm_text: str, danger: bool,
+                  alt_text: str = ""):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
 
@@ -128,6 +137,26 @@ class ConfirmDialog(QDialog):
         cancel_btn.clicked.connect(self.reject)
         btn_row.addWidget(cancel_btn)
 
+        if alt_text:
+            # Styled as the accent action, not the danger one — this is the option
+            # the user should take, sitting next to a "do it anyway" that isn't.
+            alt_btn = QPushButton(alt_text)
+            alt_btn.setFixedHeight(38)
+            alt_btn.setMinimumWidth(80)
+            alt_btn.setCursor(Qt.PointingHandCursor)
+            alt_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: {COLORS['accent']}; border: none;
+                    border-radius: 8px; color: {COLORS['text_on_accent']};
+                    font-size: 13px; font-weight: 700; padding: 0 16px;
+                }}
+                QPushButton:hover {{
+                    background: {COLORS.get('accent_hover', COLORS['accent'])};
+                }}
+            """)
+            alt_btn.clicked.connect(lambda: self.done(ConfirmDialog.Alt))
+            btn_row.addWidget(alt_btn)
+
         confirm_bg = COLORS['danger'] if danger else COLORS['accent']
         confirm_hover = "#c53030" if danger else COLORS.get('accent_hover', COLORS['accent'])
         confirm_btn = QPushButton(confirm_text)
@@ -147,6 +176,24 @@ class ConfirmDialog(QDialog):
 
         vl.addLayout(btn_row)
         root.addWidget(card)
+
+        if alt_text:
+            # Three buttons don't always fit the fixed width: if the bundled font
+            # fails to load, the fallback is wider and every label gets clipped
+            # mid-word ("Cancel" renders as ":ANCE"). Grow to whatever the row
+            # actually needs — a slightly wide dialog beats unreadable buttons.
+            needed = btn_row.sizeHint().width() + 48      # card's 24px side margins
+            if needed > self.width():
+                self.setFixedWidth(needed)
+
+        # A word-wrapped QLabel reports a one-line sizeHint, so with the width
+        # pinned the dialog was sizing itself too short and silently cutting the
+        # body off mid-sentence — losing exactly the part that explains the
+        # consequence. Ask the label how tall it needs to be at the final width.
+        body_lbl.setMinimumHeight(
+            body_lbl.heightForWidth(self.width() - 48))
+        self.layout().activate()
+        self.adjustSize()
 
 
 class AlertDialog(QDialog):

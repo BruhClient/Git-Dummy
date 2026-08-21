@@ -325,6 +325,10 @@ class CommitViewPage(_PRMixin, QWidget):
         # Set once the user knowingly saves an oversized file, so the warning does
         # not re-prompt on every subsequent save in the same session.
         self._oversize_ack:        bool = False
+        # Credential files the user was warned about and chose to keep anyway.
+        # Per path, not one flag for the session: clicking through on .env must not
+        # silence a later id_rsa.
+        self._risky_ack:           set  = set()
         # File subset chosen for the in-flight save, replayed if it hits a conflict
         # and has to be re-applied via save_stash_with_decisions.
         self._save_conflict_files = None
@@ -498,9 +502,11 @@ class CommitViewPage(_PRMixin, QWidget):
         self._panel_op_active  = False
         self._navigating       = False
         self._pending_merge_pr = {}
-        # Per-project acknowledgement, not a per-session one: saying "save anyway"
-        # to one big file must not suppress the warning in every later project.
+        # Per-project acknowledgements, not per-session ones: saying "save anyway"
+        # to one project's big file or private key must not suppress the warning in
+        # every later project.
         self._oversize_ack     = False
+        self._risky_ack        = set()
 
     def _guarded(self, sig):
         """Bind a done-signal to the current op epoch.
@@ -1855,11 +1861,135 @@ class CommitViewPage(_PRMixin, QWidget):
         self._pr_panel_loaded = False
         self._poll_remote()
 
+    # ── Private-file guard ────────────────────────────────────────────────────
+
+    @staticmethod
+    def _name_list(items) -> str:
+        """"a, b and 2 more" — keeps a long list from filling the dialog."""
+        names = [n for n, _state in items]
+        head = ", ".join(names[:3])
+        return head + (f" and {len(names) - 3} more" if len(names) > 3 else "")
+
+    def _risky_body(self, risky: list, verb: str) -> str:
+        """Plain-language explanation, honest about what can and cannot be undone."""
+        many = len(risky) > 1
+        body = (f"{self._name_list(risky)}\n\n"
+                f"{'These look' if many else 'This looks'} like "
+                f"{'they hold' if many else 'it holds'} a password or key. Anyone who "
+                f"can see this project on GitHub could read "
+                f"{'them' if many else 'it'}.")
+
+        published = [n for n, s in risky if s == "published"]
+        tracked   = [n for n, s in risky if s == "tracked"]
+        if published:
+            # The one case nothing here can fix. Saying "protected" would be a lie.
+            p_many = len(published) > 1
+            body += (f"\n\n{self._name_list([(n, '') for n in published])} "
+                     f"{'are' if p_many else 'is'} already on GitHub — anyone who has "
+                     f"seen {'them' if p_many else 'it'} still has the contents. Change "
+                     f"the password or key {'they hold' if p_many else 'it holds'}. "
+                     f"Keeping {'them' if p_many else 'it'} private below stops future "
+                     f"uploads, but can't undo what's already there.")
+        if tracked:
+            t_many = len(tracked) > 1
+            body += (f"\n\n{self._name_list([(n, '') for n in tracked])} "
+                     f"{'are' if t_many else 'is'} already being tracked, so this also "
+                     f"stops that. Your own {'copies stay' if t_many else 'copy stays'} "
+                     f"on your computer.")
+        return body + f"\n\nOr {verb} anyway?"
+
+    def _confirm_risky(self, path: str, risky: list, verb: str, title: str):
+        """Ask before a credential file goes any further.
+
+        Returns the paths the user chose to protect, or None if they cancelled. An
+        empty list means "carry on unprotected" — they were told and said yes.
+        """
+        from ui.dialogs.confirm_dialog import ConfirmDialog
+        dlg = ConfirmDialog(
+            self,
+            title=title,
+            body=self._risky_body(risky, verb),
+            confirm_text=f"{verb.capitalize()} anyway",
+            danger=True,
+            alt_text="Keep it private",
+        )
+        result = dlg.exec_()
+        if result == ConfirmDialog.Alt:
+            names = [n for n, _s in risky]
+            try:
+                from core.ops import protect_files
+                ok, err = protect_files(path, names)
+            except Exception as exc:
+                ok, err = False, str(exc)
+            if not ok:
+                self._toast.show_message(
+                    f"Couldn't update .gitignore — {err}" if err
+                    else "Couldn't update .gitignore.",
+                    kind="error", duration_ms=6000)
+                return None
+            self._toast.show_message(
+                f"{self._name_list(risky)} will stay on your computer.",
+                kind="success", duration_ms=5000)
+            return names
+        if result != ConfirmDialog.Accepted:
+            return None
+        # Told and accepted — don't nag again for these paths this session.
+        self._risky_ack.update(n for n, _s in risky)
+        return []
+
+    def _confirm_risky_push(self, path: str, branch: str) -> bool:
+        """Last gate before a secret becomes public. True if the push should go on.
+
+        Catches what the save gate can't: a credential committed before this check
+        existed, by an older build or by git on the command line. Those appear in
+        neither `git status` nor the changes panel."""
+        try:
+            from core.ops import unpublished_risky_files
+            risky = [(n, s) for n, s in unpublished_risky_files(path, branch)
+                     if n not in self._risky_ack]
+        except Exception:
+            return True         # never block a push because the check itself broke
+        if not risky:
+            return True
+        protected = self._confirm_risky(
+            path, risky, verb="upload", title="Upload a private file?")
+        if protected is None:
+            self._panel.unlock_actions()
+            return False
+        if protected:
+            # Untracking staged a removal; it has to be committed or the next push
+            # would still carry the file.
+            from core.ops import _run as git_run
+            git_run(path, ["git", "commit", "-m",
+                           "stop tracking private files"], timeout=30)
+        return True
+
     def _on_save_stash(self, sha: str, stash_ref: str, message: str, branch: str = "",
                        files=None):
         if not self._tracker or self._panel_op_active:
             return
         path = self._tracker._path
+
+        # Credentials first — a leaked key outranks a large file. Unlike the size
+        # check below, this one is per-path: acknowledging .env must not silence a
+        # later id_rsa.
+        try:
+            from core.ops import risky_files
+            risky = [(n, s) for n, s in risky_files(path, only=files)
+                     if n not in self._risky_ack]
+        except Exception:
+            risky = []
+        if risky:
+            protected = self._confirm_risky(
+                path, risky, verb="save", title="This looks like a private file")
+            if protected is None:
+                self._panel.unlock_actions()
+                return
+            if protected and files:
+                # Those paths are ignored now; leaving them in the subset would ask
+                # git to commit a file it no longer tracks.
+                keep = {p.replace("\\", "/") for p in protected}
+                files = [f for f in files if f.replace("\\", "/") not in keep]
 
         # Catch files GitHub will reject *before* they enter history. Once a 100 MB
         # file is committed and pushed, the only removal tool in this app is Hard
@@ -2047,6 +2177,9 @@ class CommitViewPage(_PRMixin, QWidget):
 
     def _on_push_branch(self, branch: str):
         if not self._tracker or self._panel_op_active:
+            return
+        # Before the flag goes up: cancelling here must leave the panel usable.
+        if not self._confirm_risky_push(self._tracker._path, branch):
             return
         self._panel_op_active = True
         self._reload_debounce.stop()

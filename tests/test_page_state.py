@@ -208,3 +208,145 @@ def test_reset_retires_the_generation_too(page):
     emit(True, "", "Pulled latest 'main'.", [], False)
 
     assert seen == []
+
+
+# ── The private-file gate, driven end to end ──────────────────────────────────
+#
+# The unit tests in test_repo_hygiene.py cover detection and protection. These
+# cover the part the user actually touches: which button does what, and whether
+# picking one really stops the file going to GitHub.
+
+import os
+
+import pytest
+
+from conftest import run_git
+
+
+@pytest.fixture
+def answer(monkeypatch):
+    """Auto-answer the modal so the gate can be driven without a human."""
+    from ui.dialogs.confirm_dialog import ConfirmDialog
+
+    def _use(result):
+        monkeypatch.setattr(ConfirmDialog, "exec_", lambda self: result)
+        return ConfirmDialog
+
+    return _use
+
+
+def _wire(page, path):
+    page._tracker = _StubTracker(path)
+    return page
+
+
+def test_cancelling_the_warning_stops_the_save(page, answer, tmp_repo):
+    from ui.dialogs.confirm_dialog import ConfirmDialog
+    answer(ConfirmDialog.Rejected)
+    _wire(page, tmp_repo)
+    with open(os.path.join(tmp_repo, ".env"), "w") as f:
+        f.write("API_KEY=sekrit\n")
+
+    started = []
+    page._stash_done_sig.connect(lambda *a: started.append(a))
+    page._on_save_stash("sha", "", "msg", "main", None)
+
+    assert page._panel_op_active is False, "cancelling must not leave the panel locked"
+    assert started == [], "the save must not have been launched"
+
+
+def test_keeping_it_private_untracks_and_ignores(page, answer, tmp_repo):
+    """
+    The headline path. `.env` is already committed, so .gitignore alone would do
+    nothing — the button has to untrack it as well or the next save ships it again.
+    """
+    from ui.dialogs.confirm_dialog import ConfirmDialog
+    answer(ConfirmDialog.Alt)
+    _wire(page, tmp_repo)
+    with open(os.path.join(tmp_repo, ".env"), "w") as f:
+        f.write("API_KEY=sekrit\n")
+    run_git(tmp_repo, "add", ".")
+    run_git(tmp_repo, "commit", "-qm", "committed the secret")
+
+    page._confirm_risky(tmp_repo, [(".env", "tracked")], "save", "t")
+
+    run_git(tmp_repo, "commit", "-qam", "stop tracking")
+    assert run_git(tmp_repo, "ls-files", ".env").stdout.strip() == ""
+    assert os.path.isfile(os.path.join(tmp_repo, ".env")), "their copy must survive"
+    with open(os.path.join(tmp_repo, ".gitignore")) as f:
+        assert ".env" in f.read()
+
+
+def test_saving_anyway_is_remembered_per_file(page, answer, tmp_repo):
+    """
+    Acknowledging .env must not silence a later id_rsa — that would turn one
+    impatient click into a blanket opt-out for the rest of the session.
+    """
+    from ui.dialogs.confirm_dialog import ConfirmDialog
+    answer(ConfirmDialog.Accepted)
+    _wire(page, tmp_repo)
+
+    assert page._confirm_risky(tmp_repo, [(".env", "untracked")], "save", "t") == []
+    assert ".env" in page._risky_ack
+    assert "id_rsa" not in page._risky_ack
+
+
+def test_the_upload_gate_blocks_a_cancelled_push(page, answer, repo_with_remote):
+    from ui.dialogs.confirm_dialog import ConfirmDialog
+    path, _bare = repo_with_remote
+    answer(ConfirmDialog.Rejected)
+    _wire(page, path)
+    with open(os.path.join(path, "id_rsa"), "w") as f:
+        f.write("PRIVATE KEY\n")
+    run_git(path, "add", "."); run_git(path, "commit", "-qm", "oops")
+
+    assert page._confirm_risky_push(path, "main") is False
+
+
+def test_the_upload_gate_lets_a_clean_branch_through(page, repo_with_remote):
+    """It has to be silent when there's nothing to warn about."""
+    path, _bare = repo_with_remote
+    assert page._confirm_risky_push(path, "main") is True
+
+
+def test_an_already_public_secret_is_not_re_flagged_on_push(page, repo_with_remote):
+    """
+    Pushing again doesn't make an already-published file any more public, and a
+    warning the user can't act on is just noise they learn to click through.
+    """
+    path, _bare = repo_with_remote
+    with open(os.path.join(path, "leaked.pem"), "w") as f:
+        f.write("KEY\n")
+    run_git(path, "add", "."); run_git(path, "commit", "-qm", "leak")
+    run_git(path, "push", "-q", "origin", "main")
+
+    assert page._confirm_risky_push(path, "main") is True
+
+
+def test_the_gate_never_blocks_a_push_because_it_broke(page, answer, repo_with_remote):
+    """
+    A failure in the guard must not become a failure to push.
+
+    The repo genuinely contains a secret and the dialog is wired to Cancel, so the
+    only way this can return True is the except branch. Without the risky file it
+    would pass whether the guard failed open or not.
+    """
+    from ui.dialogs.confirm_dialog import ConfirmDialog
+    path, _bare = repo_with_remote
+    answer(ConfirmDialog.Rejected)
+    with open(os.path.join(path, "id_rsa"), "w") as f:
+        f.write("PRIVATE KEY\n")
+    run_git(path, "add", "."); run_git(path, "commit", "-qm", "oops")
+
+    from core.ops import unpublished_risky_files
+    assert unpublished_risky_files(path, "main"), "the fixture must actually be risky"
+
+    import core.ops
+    def _boom(*_a, **_kw):
+        raise RuntimeError("check itself broke")
+    monkey = pytest.MonkeyPatch()
+    monkey.setattr(core.ops, "unpublished_risky_files", _boom)
+    try:
+        assert page._confirm_risky_push(path, "main") is True
+    finally:
+        monkey.undo()
