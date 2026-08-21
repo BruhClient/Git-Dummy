@@ -118,16 +118,47 @@ def test_issue_comments_have_no_file_anchor():
         assert c.get("path") is None
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Known defect found by the live pass: _patch_lines splits on '\\n' only, so a "
-    "CRLF file — the default for this app's Windows audience — leaves a trailing "
-    "'\\r' on every diff line, which Qt draws as a stray glyph (a QLabel measures "
-    "102px vs 85px for the same visible text). Fix by stripping '\\r' in "
-    "_patch_lines, then delete this marker."
-))
 def test_a_windows_file_does_not_leave_stray_carriage_returns():
+    """
+    Regression for the one defect the live pass turned up.
+
+    `_patch_lines` used to split on "\\n" alone, so every line of a CRLF file's diff
+    kept its trailing "\\r" and Qt drew it as a stray glyph — a QLabel measured 102px
+    against 85px for the same visible text. That is the *default* case for this app's
+    Windows audience, so it was not an edge case anyone would fail to hit.
+
+    The payload replayed here came from GitHub, which is what makes this meaningful:
+    a hand-written fixture would only have contained a "\\r" if someone already
+    suspected the bug.
+    """
     lines = _patch_lines(load("crlf_patch")[0]["patch"])
-    assert not any("\r" in text for _kind, text, _n in lines)
+
+    assert lines, "the recording produced no diff lines"
+    assert not any("\r" in text for _kind, text, _n in lines), (
+        "a carriage return survived into the rendered diff text"
+    )
+    # The content itself must still be intact — stripping too much would be a
+    # different bug wearing the same green tick.
+    assert [t for k, t, _n in lines if k == "added"] == ["alpha", "beta"]
+
+
+def test_stripping_carriage_returns_does_not_disturb_line_numbers():
+    """
+    The \\r sits at the end of the line, so removing it must not shift the numbering
+    that comes from the @@ header — the anchor inline comments attach to.
+    """
+    lines = _patch_lines(load("crlf_patch")[0]["patch"])
+    added = [(t, n) for k, t, n in lines if k == "added"]
+    assert added == [("alpha", 1), ("beta", 2)]
+
+
+def test_a_lone_carriage_return_inside_a_line_is_left_alone():
+    """
+    Only the line *terminator* is an artifact. A \\r in the middle of a line is real
+    content, and silently deleting it would corrupt the diff the user is reading.
+    """
+    lines = _patch_lines("@@ -0,0 +1 @@\n+before\rafter\r")
+    assert [t for k, t, _n in lines if k == "added"] == ["before\rafter"]
 
 
 # ── the recordings have to be load-bearing ────────────────────────────────────

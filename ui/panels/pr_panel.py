@@ -139,7 +139,16 @@ def _patch_lines(patch: str) -> list[tuple[str, str, int | None]]:
         return []                         # binary file, or GitHub omitted the patch
     out: list[tuple[str, str, int | None]] = []
     new_no = 0
-    for line in patch.split("\n"):
+    for raw in patch.split("\n"):
+        # GitHub passes the file's own line endings through untouched, so a CRLF
+        # file arrives with a trailing \r on every line — the default case on
+        # Windows, which is most of this app's audience, not an edge case. Left in,
+        # it reaches a QLabel and Qt draws it as a stray glyph.
+        #
+        # Not `splitlines()`: that also breaks on form feeds and U+2028, which would
+        # split one diff line into two and throw the line numbering out.
+        line = raw[:-1] if raw.endswith("\r") else raw
+
         m = _HUNK_RE.match(line)
         if m:
             new_no = int(m.group(1))
