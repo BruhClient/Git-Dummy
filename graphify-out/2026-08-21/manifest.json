@@ -35,8 +35,8 @@
     "semantic_hash": ""
   },
   "core/ops/__init__.py": {
-    "mtime": 1787246967.8549986,
-    "ast_hash": "0f8b88ac91e9b699a1cd47d12a1ae3d0",
+    "mtime": 1787278865.6996272,
+    "ast_hash": "3f8d1905f21b47a105c6c0c44091330c",
     "semantic_hash": ""
   },
   "core/ops/base_ops.py": {
@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "core/ops/repo_ops.py": {
-    "mtime": 1787230494.190085,
-    "ast_hash": "285c6f6a80d4ee16330dc0b5a592a1dc",
+    "mtime": 1787279219.643921,
+    "ast_hash": "dbbcf747b4469de6ae5c21f2e79aedb1",
     "semantic_hash": ""
   },
   "core/ops/revert_ops.py": {
@@ -160,13 +160,13 @@
     "semantic_hash": ""
   },
   "ui/commit_view.py": {
-    "mtime": 1787278062.0628157,
-    "ast_hash": "602c98e56760de3c63865496e07ae542",
+    "mtime": 1787279915.152979,
+    "ast_hash": "0f85f808be72728b60194decacb2c11f",
     "semantic_hash": ""
   },
   "ui/commit_view_pr.py": {
-    "mtime": 1787277864.1501367,
-    "ast_hash": "29d3b692bdd94d43a1ddc2bdc53998b5",
+    "mtime": 1787278991.4516666,
+    "ast_hash": "7de20dee3cce5435f97cb1324e9208e8",
     "semantic_hash": ""
   },
   "ui/commit_view_widgets.py": {
@@ -240,9 +240,9 @@
     "semantic_hash": "91cd0fde1ff046416c2ed0a33d9695f7"
   },
   "ui/dialogs/confirm_dialog.py": {
-    "mtime": 1782314726.2478726,
-    "ast_hash": "81d505492914db5ae7b35dfeeba0b18e",
-    "semantic_hash": "81d505492914db5ae7b35dfeeba0b18e"
+    "mtime": 1787279799.6580074,
+    "ast_hash": "11d36b15bb5af84c11f64816ef6447dd",
+    "semantic_hash": ""
   },
   "ui/dialogs/conflict_dialog.py": {
     "mtime": 1787230275.4698045,
@@ -465,8 +465,8 @@
     "semantic_hash": ""
   },
   "tests/test_repo_hygiene.py": {
-    "mtime": 1787250971.8395996,
-    "ast_hash": "3b8cfaa7522e46dca36f05c96c754dc3",
+    "mtime": 1787279083.663602,
+    "ast_hash": "fa9852be3bc8ee930a3653b6e4e0a723",
     "semantic_hash": ""
   },
   "tests/test_revert_guard.py": {
@@ -495,8 +495,8 @@
     "semantic_hash": ""
   },
   "tests/test_page_state.py": {
-    "mtime": 1787277976.5975976,
-    "ast_hash": "7440c300df52dd85aa86b62e0b57935f",
+    "mtime": 1787279894.060613,
+    "ast_hash": "4e2c4aed58e7930fd7f48e2d9a42826b",
     "semantic_hash": ""
   }
 }

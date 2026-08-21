@@ -320,7 +320,7 @@
     "semantic_hash": "3c2581a5c31820e875f22616eaa52b9f"
   },
   "ui/panels/pr_panel.py": {
-    "mtime": 1787251425.872683,
+    "mtime": 1787301509.8024619,
     "ast_hash": "d5945eec60112ca88a7e8adba389b72a",
     "semantic_hash": ""
   },
@@ -430,8 +430,8 @@
     "semantic_hash": ""
   },
   "tests/conftest.py": {
-    "mtime": 1787250503.5997758,
-    "ast_hash": "8f8f401f74f1ffc3cf85aca5ea5667db",
+    "mtime": 1787301561.3092697,
+    "ast_hash": "66941a7e14be7d709b36c0b1e4caeff0",
     "semantic_hash": ""
   },
   "tests/test_auth_and_updates.py": {
@@ -485,8 +485,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1787250384.864947,
-    "ast_hash": "01d0e5390237d73f66b8c298f79b3994",
+    "mtime": 1787301547.939449,
+    "ast_hash": "9cfdda4bae400cb7a400d62a32f4693a",
     "semantic_hash": ""
   },
   "requirements-dev.txt": {
@@ -497,6 +497,76 @@
   "tests/test_page_state.py": {
     "mtime": 1787279894.060613,
     "ast_hash": "4e2c4aed58e7930fd7f48e2d9a42826b",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/github/crlf_patch.json": {
+    "mtime": 1787301056.7182298,
+    "ast_hash": "2277d1d11069905d654cce7c4b26311f",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/github/pr_detail_merged.json": {
+    "mtime": 1787301084.686704,
+    "ast_hash": "200f1f226890a9657c15139910aa7d77",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/github/pr_files.json": {
+    "mtime": 1787301047.2187884,
+    "ast_hash": "09d254e9bda1ef1816a94823c4292fce",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/github/pr_inline_comments.json": {
+    "mtime": 1787301069.6378343,
+    "ast_hash": "f3cbd380e9fa3c753f33552c3bfad6cd",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/github/pr_issue_comments.json": {
+    "mtime": 1787301069.6368334,
+    "ast_hash": "ffd53ba32f7851227efaecb87d525e9a",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/github/pr_list.json": {
+    "mtime": 1787301030.0570934,
+    "ast_hash": "7465e8447d8b9faff86c0d64ce66beab",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/github/pr_reviews.json": {
+    "mtime": 1787301508.2939105,
+    "ast_hash": "ca2c0bea29eb6844a22065d4e064ffb9",
+    "semantic_hash": ""
+  },
+  "tests/live/__init__.py": {
+    "mtime": 1787301201.1618922,
+    "ast_hash": "a953bc2f2904b170222214f5dd21ab60",
+    "semantic_hash": ""
+  },
+  "tests/live/conftest.py": {
+    "mtime": 1787301276.9866338,
+    "ast_hash": "2bfbdfce5e45b3e3e7a5ced3cdefd8b5",
+    "semantic_hash": ""
+  },
+  "tests/live/helpers.py": {
+    "mtime": 1787301230.629654,
+    "ast_hash": "dd8a3777577d8b317bc2915bd85f080b",
+    "semantic_hash": ""
+  },
+  "tests/live/test_live_auth_and_push.py": {
+    "mtime": 1787301286.6193223,
+    "ast_hash": "886aadfb17124f8ba9d51cb6d4de2d5f",
+    "semantic_hash": ""
+  },
+  "tests/live/test_live_pr_lifecycle.py": {
+    "mtime": 1787301282.509164,
+    "ast_hash": "ad2c636a171d6731cf68343eace3e6b2",
+    "semantic_hash": ""
+  },
+  "tests/live/test_live_two_account.py": {
+    "mtime": 1787301284.7162733,
+    "ast_hash": "6e5b3da8ee762e8a733fa4727d8e6ae0",
+    "semantic_hash": ""
+  },
+  "tests/test_recorded_payloads.py": {
+    "mtime": 1787301170.2998495,
+    "ast_hash": "a53fb75aa2408bac9dab7ab21001bb06",
     "semantic_hash": ""
   }
 }
