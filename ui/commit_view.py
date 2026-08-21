@@ -1328,7 +1328,8 @@ class CommitViewPage(_PRMixin, QWidget):
                 and unpushed == self._last_unpushed
                 and stash_shas == self._last_stash_shas):
             self._loading.hide()
-            self._update_position_panel(commits)
+            self._update_position_panel(commits, meta.get("head_sha"),
+                                        meta.get("current_branch"))
             return
 
         is_initial = not bool(self._last_commit_shas)
@@ -1362,12 +1363,13 @@ class CommitViewPage(_PRMixin, QWidget):
                                 unpushed_shas=unpushed,
                                 stash_shas=stash_shas,
                                 orientation=self._orientation,
-                                head_sha=self._last_head_sha or (self._tracker.head_sha() if self._tracker else ""),
+                                head_sha=self._last_head_sha or meta.get("head_sha", ""),
                                 is_initial=is_initial,
                                 local_tip_shas=local_tip_visible)
         # commit.branch is now set for all commits by load_graph.
         self._sha_to_branch = {c.sha: c.branch for c in commits}
-        self._update_position_panel(commits)
+        self._update_position_panel(commits, meta.get("head_sha"),
+                                    meta.get("current_branch"))
         self._branch_depths = _compute_branch_depths(commits, self._local_tip_branch, _dflt)
         self._loading.hide()
 
@@ -1377,7 +1379,7 @@ class CommitViewPage(_PRMixin, QWidget):
             self._canvas.jump_to_commit(target)
         elif self._jump_to_head:
             self._jump_to_head = False
-            head = self._tracker.head_sha() if self._tracker else ""
+            head = meta.get("head_sha", "")
             if head:
                 self._canvas.jump_to_commit(head)
 
@@ -1410,15 +1412,25 @@ class CommitViewPage(_PRMixin, QWidget):
         if self._collaborators:
             self._place_contributor_badges()
 
-    def _update_position_panel(self, commits: list):
+    def _update_position_panel(self, commits: list, head_sha: str = None,
+                               branch: str = None):
+        """
+        `head_sha` and `branch` come from the load worker, which resolved them on a
+        background thread alongside `commits`. They default to None rather than "" so
+        a caller with nothing to pass still gets a fresh read: "" is a real answer
+        here (detached HEAD), and treating it as "not supplied" would send this
+        looking up a value it had already been given.
+        """
         if not self._tracker or self._current_tab != "schema":
             return
-        head_sha = self._tracker.head_sha()
+        if head_sha is None:
+            head_sha = self._tracker.head_sha()
         if not head_sha or head_sha == self._last_head_sha:
             return
         head_commit = next((c for c in commits if c.sha == head_sha), None)
         if head_commit:
-            branch = current_branch(self._tracker._path)
+            if branch is None:
+                branch = current_branch(self._tracker._path)
             if not branch:
                 # Detached HEAD — use persistent sha→branch map built from the
                 # last load_graph run (valid even in the early-return path where
@@ -1686,7 +1698,12 @@ class CommitViewPage(_PRMixin, QWidget):
     def _on_merge_branch(self, source: str, target: str):
         if not self._tracker or self._panel_op_active:
             return
-        head_sha = self._tracker.head_sha()
+        # `_last_head_sha` rather than a fresh call: the very next condition already
+        # trusts `_last_dirty`, which comes from the same 2-second poll, so a live
+        # read here bought no extra accuracy — it only bought a 40 ms freeze on the
+        # click. Both are cleared to "" by every operation that moves HEAD, and the
+        # fallback covers that gap.
+        head_sha = self._last_head_sha or self._tracker.head_sha()
         if self._last_dirty or head_sha in self._last_stash_shas:
             self._toast.show_message(
                 "Save or clear your unsaved changes before merging.",
@@ -1727,7 +1744,9 @@ class CommitViewPage(_PRMixin, QWidget):
         """Switch onto a teammate's branch so the user can actually work on it."""
         if not self._tracker or self._panel_op_active:
             return
-        head_sha = self._tracker.head_sha()
+        # Same reasoning as _on_merge_branch: paired with `_last_dirty`, which is
+        # polled, so a fresh read here only added latency.
+        head_sha = self._last_head_sha or self._tracker.head_sha()
         if self._last_dirty or head_sha in self._last_stash_shas:
             self._toast.show_message(
                 "Save or clear your unsaved changes before switching branches.",
@@ -2580,7 +2599,9 @@ class CommitViewPage(_PRMixin, QWidget):
         self._detail_worker = worker
         thread.start()
 
-    def _on_commit_detail_ready(self, commit: CommitInfo, detail: dict, files: list, gen: int):
+    def _on_commit_detail_ready(self, commit: CommitInfo, detail: dict, files: list,
+                                gen: int, stash_ref: str = "",
+                                stash_files: list = None):
         if gen != self._detail_gen:
             return
         is_you = commit.sha in self._you_shas
@@ -2598,7 +2619,9 @@ class CommitViewPage(_PRMixin, QWidget):
             display_author = collab.get("gh_name") or collab.get("login", "")
         else:
             display_author = ""   # not a known collaborator — show "—"
-        self._panel.show_commit(commit, detail, collab.get("avatar_url", ""), display_author, files)
+        self._panel.show_commit(commit, detail, collab.get("avatar_url", ""),
+                                display_author, files,
+                                stash_ref=stash_ref, stash_files=stash_files)
         has_remote = bool(self._tracker and self._tracker.has_remote())
         can_push = has_remote and self._can_push and (commit.sha in self._last_unpushed or
                                                       commit.branch in self._last_local_only)
@@ -2805,7 +2828,12 @@ class CommitViewPage(_PRMixin, QWidget):
         if self._uncommitted_thread is not None:
             return
         thread = QThread()
-        worker = _UncommittedRefreshWorker(self._tracker._path)
+        # Tell the worker which commit the panel is showing so it can resolve that
+        # commit's stash on this thread. The done-handler used to do it on the GUI
+        # thread instead, three git processes at a time, on every single tick.
+        panel_sha = (getattr(self._panel, "_current_sha", "")
+                     if self._panel._visible else "")
+        worker = _UncommittedRefreshWorker(self._tracker._path, panel_sha)
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
         worker.finished.connect(self._on_uncommitted_done)
@@ -2824,7 +2852,9 @@ class CommitViewPage(_PRMixin, QWidget):
         # Leave _uncommitted_worker — Python drops it naturally when the next
         # poll overwrites the reference (safe: the thread has already stopped).
 
-    def _on_uncommitted_done(self, dirty: bool, files: list, stash_id: str, head_sha: str):
+    def _on_uncommitted_done(self, dirty: bool, files: list, stash_id: str,
+                             head_sha: str, stash_ref: str = "",
+                             stash_files: list = None, worker_panel_sha: str = ""):
         if not self._tracker:
             return
 
@@ -2847,11 +2877,33 @@ class CommitViewPage(_PRMixin, QWidget):
                 if dirty:
                     self._panel.update_uncommitted_files(files)
                 elif panel_sha in self._last_stash_shas:
-                    self._panel.refresh_stash_section()
+                    self._refresh_stash_from(panel_sha, worker_panel_sha,
+                                             stash_ref, stash_files, dirty, files)
                 else:
                     self._panel.update_uncommitted_files(files)
             elif stash_changed:
-                self._panel.refresh_stash_section()
+                self._refresh_stash_from(panel_sha, worker_panel_sha,
+                                         stash_ref, stash_files, dirty, files)
+
+    def _refresh_stash_from(self, panel_sha, worker_panel_sha,
+                            stash_ref, stash_files, dirty, files):
+        """
+        Redraw the panel's stash section from the poll worker's result.
+
+        The worker looked the stash up for whichever commit was on screen when its
+        tick began. A tick takes long enough for the user to click a different commit
+        in the meantime, and reusing that answer would put one commit's changed files
+        under another's heading — a wrong answer displayed confidently, which is worse
+        than the slow-but-correct version this replaced. When the sha has moved, fall
+        back to reading fresh; that costs the old three subprocesses, but only on the
+        rare tick where it actually happened.
+        """
+        if panel_sha and panel_sha == worker_panel_sha:
+            self._panel.refresh_stash_section(
+                stash_ref=stash_ref, stash_files=stash_files or [],
+                dirty=dirty, working_files=files)
+        else:
+            self._panel.refresh_stash_section()
 
     def _branch_for_head(self) -> str:
         if not self._tracker:

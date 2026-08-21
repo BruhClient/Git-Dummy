@@ -1030,7 +1030,8 @@ class DetailPanel(QWidget):
         self._stash_shas = shas
 
     def show_commit(self, commit, detail: dict, avatar_url: str = "",
-                    display_author: str = None, files: list = None):
+                    display_author: str = None, files: list = None,
+                    stash_ref=None, stash_files=None):
         self._current_sha = commit.sha
         self._refresh_goto_btn()
         self._save_stash_btn.hide()
@@ -1038,7 +1039,7 @@ class DetailPanel(QWidget):
         has_stash = commit.sha in getattr(self, "_stash_shas", set())
         self._stash_section.setVisible(has_stash)
         if has_stash:
-            self._populate_stash_files()
+            self._populate_stash_files(stash_ref, stash_files)
         shown_name = display_author or commit.author
         self._header_avatar.set_author(commit.author, avatar_url)
         self._header_name.setText(shown_name)
@@ -1056,7 +1057,7 @@ class DetailPanel(QWidget):
         if not self._visible:
             self._place(visible=True, animate=True)
 
-    def _populate_stash_files(self):
+    def _populate_stash_files(self, stash_ref=None, stash_files=None):
         from core.ops import (get_stash_ref_for_commit, get_stash_diff_files,
                               has_uncommitted_changes, get_working_dir_diff_files)
         repo_path = getattr(self, "_repo_path", "")
@@ -1070,11 +1071,22 @@ class DetailPanel(QWidget):
                 w.setParent(None)
         self._stash_cards_by_path: dict[str, _FileCard] = {}
 
-        stash_ref = get_stash_ref_for_commit(repo_path, self._current_sha)
-        is_head   = self._current_sha == getattr(self, "_head_sha", "")
+        # `stash_ref`/`stash_files` arrive from the detail worker, which resolved them
+        # on a background thread. Doing it here cost four git processes — about
+        # 150 ms of frozen UI — on every click, and clicking a commit is the most
+        # common thing anyone does in this app.
+        if stash_ref is None:
+            stash_ref = get_stash_ref_for_commit(repo_path, self._current_sha)
+            stash_files = None
+        is_head = self._current_sha == getattr(self, "_head_sha", "")
         self._stash_ref = stash_ref
 
-        if stash_ref:
+        if stash_files is not None:
+            files = stash_files
+            if not files and not stash_ref:
+                self._stash_section.hide()
+                return
+        elif stash_ref:
             files = get_stash_diff_files(repo_path, stash_ref)
         elif is_head and has_uncommitted_changes(repo_path):
             files = get_working_dir_diff_files(repo_path)
@@ -1189,19 +1201,38 @@ class DetailPanel(QWidget):
         else:
             QTimer.singleShot(260, lambda: self._stash_section.hide() if not self._stash_data else None)
 
-    def refresh_stash_section(self):
+    def refresh_stash_section(self, stash_ref=None, stash_files=None, dirty=None,
+                              working_files=None):
+        """
+        Redraw the unsaved-changes section.
+
+        The keyword arguments let a caller hand over data it already has. The
+        2-second poll is why they exist: this ran three git subprocesses on the GUI
+        thread every tick while the panel was open — about 111 ms of frozen UI, twice
+        a second, indefinitely — and the poll worker had already fetched every one of
+        them a moment earlier on a background thread.
+
+        They stay optional because the other caller runs right after a save completes,
+        has no worker result to hand over, and legitimately needs a fresh read.
+        `None` means "not supplied", which is why `dirty` is not simply defaulted to
+        `False`: False is a real answer, and defaulting to it would skip a read the
+        caller actually wanted.
+        """
         from core.ops import (get_stash_ref_for_commit, get_stash_diff_files,
                               has_uncommitted_changes, get_working_dir_diff_files)
         repo_path = getattr(self, "_repo_path", "")
         if not repo_path or not self._current_sha:
             return
 
-        stash_ref = get_stash_ref_for_commit(repo_path, self._current_sha)
+        if stash_ref is None:
+            stash_ref = get_stash_ref_for_commit(repo_path, self._current_sha)
 
         if stash_ref:
-            files = get_stash_diff_files(repo_path, stash_ref)
-        elif has_uncommitted_changes(repo_path):
-            files = get_working_dir_diff_files(repo_path)
+            files = (stash_files if stash_files is not None
+                     else get_stash_diff_files(repo_path, stash_ref))
+        elif (dirty if dirty is not None else has_uncommitted_changes(repo_path)):
+            files = (working_files if working_files is not None
+                     else get_working_dir_diff_files(repo_path))
         else:
             files = []
 

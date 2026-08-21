@@ -199,7 +199,14 @@ Two rules the codebase depends on:
   calls with `_capture` (or the `_never_raises` decorator for long multi-call
   functions) rather than a bare `subprocess.run`.
 - **No git work on the GUI thread.** Everything goes through a `QThread` worker or a
-  daemon thread, and results come back over `pyqtSignal`.
+  daemon thread, and results come back over `pyqtSignal`. The subtle way to break this
+  is to have a worker fetch *some* of what a handler needs and let the handler shell
+  out for the rest while painting — which is how both the 2-second poll and the
+  commit-detail panel ended up running git on the GUI thread despite each already
+  having a worker. A worker should return everything its handler will need.
+  `tests/test_gui_thread.py` counts main-thread subprocess spawns on those paths and
+  asserts zero; when a handler reuses worker data, it must also check the data still
+  describes what is on screen (the poll worker echoes back the sha it answered for).
 
 `.claude/CLAUDE.md` has the detailed architecture notes — threading rules, the lane
 algorithm, diverged-branch handling, and the action matrix for the detail panel.
