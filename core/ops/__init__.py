@@ -2,6 +2,7 @@
 
 from .base_ops import (   # noqa: F401
     _run,
+    REPO_MISSING,
     has_uncommitted_changes,
     checkout_commit,
     checkout_branch,

@@ -163,13 +163,18 @@ approve its own pull request, fork its own repo, or invite itself:
 - forking, and keeping the original repo as `upstream`
 - pulling from `upstream` into a fork
 
-### Known defect found by the live pass
+### What the live pass found, and where it's covered
 
-`_patch_lines` (`ui/panels/pr_panel.py`) splits patches on `"\n"` alone, so a file with
-Windows line endings — the default for this app's audience — leaves a trailing `\r` on
-every diff line, which Qt draws as a stray glyph. Pinned as a strict `xfail` in
-`tests/test_recorded_payloads.py`; stripping `\r` in `_patch_lines` fixes it, after
-which that marker should be deleted.
+One defect, since fixed: `_patch_lines` (`ui/panels/pr_panel.py`) split patches on
+`"\n"` alone, so a file with Windows line endings — the default for this app's
+audience — kept a trailing `\r` on every diff line and Qt drew it as a stray glyph.
+Regression tests live in `tests/test_recorded_payloads.py`, driven by a real recorded
+CRLF patch rather than a fixture written by someone who already suspected the bug.
+
+The hand-written review mocks turned out to be **correct**: real payloads carry
+`user.login`, `state`, `submitted_at` and `body` exactly as assumed.
+`test_the_hand_written_mocks_match_the_real_shape` now pins that in one place, so a
+change at GitHub's end fails there instead of quietly invalidating seventeen tests.
 
 ## Architecture
 
@@ -186,7 +191,13 @@ Two rules the codebase depends on:
 
 - **`core/ops` functions never raise.** They return `(bool, str)` and clean up after
   themselves on failure (aborting an in-progress merge, unstaging) so the repo is never
-  left half-done.
+  left half-done. This is enforced by a sweep in `tests/test_reliability.py` that calls
+  every path-taking function against a folder that isn't there — the case that arises
+  whenever someone renames or moves a project, or a sync client takes it offline. Such
+  a failure comes back as the `REPO_MISSING` sentinel, kept distinct from `"timed_out"`
+  so the UI doesn't blame the network for a folder that moved. Guard new `subprocess`
+  calls with `_capture` (or the `_never_raises` decorator for long multi-call
+  functions) rather than a bare `subprocess.run`.
 - **No git work on the GUI thread.** Everything goes through a `QThread` worker or a
   daemon thread, and results come back over `pyqtSignal`.
 

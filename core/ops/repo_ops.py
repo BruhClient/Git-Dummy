@@ -4,7 +4,7 @@ import fnmatch
 import os
 import subprocess
 
-from .base_ops import _run, get_conflict_files, _POPEN_FLAGS
+from .base_ops import _run, _capture, get_conflict_files, _POPEN_FLAGS
 
 
 # Files whose *name* says they hold a credential. Extends the four the ignore
@@ -297,16 +297,9 @@ def clone_repo(url: str, dest_parent: str) -> tuple[bool, str, str]:
 
 def pull_ff(path: str, branch: str) -> tuple[bool, str, bool]:
     """Fast-forward a local branch to its remote without needing to check it out."""
-    old_head = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=5, creationflags=_POPEN_FLAGS,
-    ).stdout.strip()
-    current = subprocess.run(
-        ["git", "rev-parse", "--abbrev-ref", "HEAD"],
-        cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=5, creationflags=_POPEN_FLAGS,
-    ).stdout.strip()
+    old_head = _capture(path, ["git", "rev-parse", "HEAD"], timeout=5).stdout.strip()
+    current = _capture(path, ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+                       timeout=5).stdout.strip()
     if current == branch:
         ok, err = _run(path, ["git", "pull", "--ff-only", "origin", branch], timeout=30)
     else:
@@ -321,11 +314,7 @@ def pull_ff(path: str, branch: str) -> tuple[bool, str, bool]:
 
 def pull_stash_apply(path: str, branch: str) -> tuple[bool, str]:
     """Stash changes (including untracked files), fast-forward to remote, re-apply stash."""
-    old_head = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=5, creationflags=_POPEN_FLAGS,
-    ).stdout.strip()
+    old_head = _capture(path, ["git", "rev-parse", "HEAD"], timeout=5).stdout.strip()
     ok, err = _run(path, ["git", "stash", "--include-untracked"])
     if not ok:
         return False, err
@@ -359,11 +348,7 @@ def pull_save_merge(path: str, branch: str) -> tuple[bool, str, list]:
     """Commit unsaved changes then merge remote into local."""
     _run(path, ["git", "add", "-A"])
     # Only commit when there are actual staged changes; nothing-to-commit is not an error.
-    status_r = subprocess.run(
-        ["git", "status", "--porcelain"],
-        cwd=path, capture_output=True, text=True, timeout=5,
-        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
-    )
+    status_r = _capture(path, ["git", "status", "--porcelain"], timeout=5)
     if status_r.stdout.strip():
         ok, err = _run(path, ["git", "commit", "-m", "saved changes before pull"])
         if not ok:

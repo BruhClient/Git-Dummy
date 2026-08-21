@@ -1,10 +1,23 @@
 from __future__ import annotations
 
+import functools
 import os
 import subprocess
 import sys
 
 _POPEN_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+
+# Error sentinel for "the folder this repo lives in is gone".
+#
+# `subprocess.run(cwd=path)` raises NotADirectoryError — an OSError — when `path` no
+# longer resolves to a directory, which happens routinely: the user renames the
+# folder, moves it, or OneDrive/Dropbox unsyncs it while the app is open. Every
+# function here documents that it never raises, and every one of them did, so the
+# exception escaped into a worker thread and killed it.
+#
+# Deliberately *not* folded into "timed_out": the UI turns that into "Timed out.",
+# which would send someone looking at their network for a missing folder.
+REPO_MISSING = "repo_missing"
 
 _commit_author: dict[str, str] = {}
 
@@ -23,6 +36,63 @@ def set_commit_author(name: str, email: str) -> None:
 def clear_commit_author() -> None:
     global _commit_author
     _commit_author = {}
+
+
+class _Failed:
+    """
+    Stands in for a `CompletedProcess` when the command could not run at all.
+
+    Several functions here open with a bare `subprocess.run(...)` and read
+    `.returncode` / `.stdout` / `.stderr` off the result. Wrapping each of those in
+    its own try/except means repeating the caller's own "what do I return on
+    failure?" answer at every site; handing back an object of the same shape lets the
+    existing `if r.returncode != 0` branch do the work it already does.
+
+    A pre-flight `os.path.isdir()` check would not be equivalent: the folder can go
+    away between the check and the call, which is precisely what a syncing client
+    does.
+    """
+    returncode = 1
+    stdout = ""
+    stderr = REPO_MISSING
+
+
+def _never_raises(shape):
+    """
+    Backstop for functions with too many git calls to guard one at a time.
+
+    `save_stash_as_commit` alone makes over twenty `subprocess.run` calls across its
+    branches. Converting them individually is whack-a-mole — the sweep only ever
+    reports the first one that blows up, and any call added later re-opens the hole.
+    Guarding at the boundary covers the whole body, including future additions.
+
+    `shape` takes the error string and returns the function's documented failure
+    value, so each decorated function keeps its own return shape.
+
+    The `os.path.isdir` check only chooses the *message*: a missing folder is by far
+    the common case, but a full disk or a permission error is also an OSError and
+    should not be reported as "your folder moved".
+    """
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(path, *args, **kwargs):
+            try:
+                return fn(path, *args, **kwargs)
+            except OSError as exc:
+                return shape(REPO_MISSING if not os.path.isdir(path) else str(exc))
+        return wrapper
+    return deco
+
+
+def _capture(path: str, cmd: list, timeout: int = 30):
+    """`subprocess.run` with capture that never raises. Returns `_Failed` if it can't run."""
+    try:
+        return subprocess.run(
+            cmd, cwd=path, capture_output=True, text=True, timeout=timeout,
+            encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return _Failed()
 
 
 def _run(path: str, cmd: list, timeout: int = 30,
@@ -45,6 +115,8 @@ def _run(path: str, cmd: list, timeout: int = 30,
         return True, ""
     except subprocess.TimeoutExpired:
         return False, "timed_out"
+    except OSError:
+        return False, REPO_MISSING
 
 
 def has_uncommitted_changes(path: str) -> bool:
@@ -55,7 +127,7 @@ def has_uncommitted_changes(path: str) -> bool:
             timeout=15, creationflags=_POPEN_FLAGS,
         )
         return bool(r.stdout.strip())
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return False
 
 
@@ -69,6 +141,8 @@ def checkout_commit(path: str, sha: str) -> tuple[bool, str]:
         return r.returncode == 0, r.stderr.strip()
     except subprocess.TimeoutExpired:
         return False, "timed_out"
+    except OSError:
+        return False, REPO_MISSING
 
 
 def checkout_branch(path: str, branch: str) -> tuple[bool, str]:
@@ -81,6 +155,8 @@ def checkout_branch(path: str, branch: str) -> tuple[bool, str]:
         return r.returncode == 0, r.stderr.strip()
     except subprocess.TimeoutExpired:
         return False, "timed_out"
+    except OSError:
+        return False, REPO_MISSING
 
 
 def current_branch(path: str) -> str:
@@ -93,7 +169,7 @@ def current_branch(path: str) -> str:
         )
         result = r.stdout.strip()
         return "" if result == "HEAD" else result
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return ""
 
 
@@ -106,7 +182,7 @@ def reset_hard(path: str) -> bool:
             timeout=15, creationflags=_POPEN_FLAGS,
         )
         return r.returncode == 0
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return False
 
 

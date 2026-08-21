@@ -5,7 +5,7 @@ import os
 import re
 import subprocess
 
-from .base_ops import _run, _POPEN_FLAGS
+from .base_ops import _run, _POPEN_FLAGS, REPO_MISSING
 from . import github_api as _api
 
 
@@ -138,6 +138,8 @@ def push_branch(
         )
     except subprocess.TimeoutExpired:
         return False, "timed_out"
+    except OSError:
+        return False, REPO_MISSING
     if r.returncode == 0:
         return True, ""
 
@@ -178,7 +180,7 @@ def push_to_github(
                 cwd=path, capture_output=True, timeout=15, creationflags=_POPEN_FLAGS,
             )
             has_commit = log.returncode == 0 and bool(log.stdout.strip())
-        except subprocess.TimeoutExpired:
+        except (subprocess.TimeoutExpired, OSError):
             has_commit = False
         if not has_commit:
             run("git", "add", ".")

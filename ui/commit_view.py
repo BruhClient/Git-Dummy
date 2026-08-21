@@ -24,7 +24,7 @@ from core.ops import (current_branch, branch_for_commit,
                       pop_auto_stash, apply_stash, drop_stash,
                       checkout_commit, checkout_branch,
                       get_stash_files, get_stash_ref_for_commit,
-                      get_branch_unique_commits)
+                      get_branch_unique_commits, REPO_MISSING)
 from core import settings_store
 from core.storage import collab_cache
 from ui.canvas import SpatialCanvas, MiniMap, ORIENT_LR
@@ -92,6 +92,30 @@ def _compute_branch_depths(commits: list, local_tip_branch: dict,
             depths[c.branch] = 1
 
     return depths
+
+
+_REPO_MISSING_MSG = (
+    "This project's folder isn't where the app left it — it may have been moved, "
+    "renamed, or deleted, or a sync app like OneDrive may still be working on it. "
+    "Nothing was changed. Find the folder, then add the project again."
+)
+
+
+def _git_err_msg(err: str, fallback: str) -> str:
+    """
+    Turn a `core/ops` error sentinel into something a beginner can act on.
+
+    `REPO_MISSING` has to be intercepted everywhere `err` reaches a toast: it is a
+    sentinel, not prose, so without this the user is shown the literal string
+    "repo_missing". It also has to be checked *before* "timed_out", because the
+    generic "Timed out." would send someone looking at their internet connection for
+    a problem that is actually a folder that moved.
+    """
+    if err == REPO_MISSING:
+        return _REPO_MISSING_MSG
+    if err == "timed_out":
+        return "Timed out."
+    return fallback
 
 
 class CommitViewPage(_PRMixin, QWidget):
@@ -1741,9 +1765,8 @@ class CommitViewPage(_PRMixin, QWidget):
             self._panel.unlock_actions()
             self._start_load()
             return
-        msg = ("Timed out." if err == "timed_out"
-               else f"Couldn't switch to '{branch}' — {err}" if err
-               else f"Couldn't switch to '{branch}'.")
+        msg = _git_err_msg(err, f"Couldn't switch to '{branch}' — {err}" if err
+                                else f"Couldn't switch to '{branch}'.")
         self._toast.show_message(msg, kind="error", duration_ms=6000)
         self._panel.unlock_actions()
 
@@ -1774,7 +1797,7 @@ class CommitViewPage(_PRMixin, QWidget):
         else:
             self._panel_op_active = False
             self._navigating = False
-            msg = "Timed out." if err == "timed_out" else "Merge failed — try again or check for conflicting changes."
+            msg = _git_err_msg(err, "Merge failed — try again or check for conflicting changes.")
             self._toast.show_message(msg, kind="error", duration_ms=6000)
             self._panel.unlock_actions()
 
@@ -1853,7 +1876,7 @@ class CommitViewPage(_PRMixin, QWidget):
             if self._current_tab == "collaboration":
                 self._pr_panel._do_refresh()
         else:
-            msg = "Timed out." if err == "timed_out" else "Couldn't finish the merge — try again."
+            msg = _git_err_msg(err, "Couldn't finish the merge — try again.")
             self._toast.show_message(msg, kind="error", duration_ms=6000)
         self._panel.unlock_actions()
 
@@ -2166,7 +2189,9 @@ class CommitViewPage(_PRMixin, QWidget):
             self._conflict_dialog.show_for_branch(
                 getattr(self, "_last_pull_branch", ""), "PULL CONFLICT", conflict_files, arrow="←", repo_path=self._tracker._path if self._tracker else "")
         else:
-            if err == "timed_out":
+            if err == REPO_MISSING:
+                msg = _REPO_MISSING_MSG
+            elif err == "timed_out":
                 msg = "Timed out."
             elif "non-fast-forward" in err or "rejected" in err or "diverge" in err.lower():
                 msg = "Can't pull — your branch has diverged from remote. Merge or force-push to resolve."
@@ -2238,6 +2263,8 @@ class CommitViewPage(_PRMixin, QWidget):
                        "with the 'repo' box ticked and update it in Settings.")
             elif "permission" in err_lower or "denied" in err_lower or "403" in err_lower:
                 msg = "You don't have push access to this repo."
+            elif err == REPO_MISSING:
+                msg = _REPO_MISSING_MSG
             elif err == "timed_out":
                 msg = "Timed out."
             else:
@@ -2276,7 +2303,7 @@ class CommitViewPage(_PRMixin, QWidget):
             self._toast.show_message(success_msg, kind="success", duration_ms=5000)
             self._start_load()
         else:
-            msg = "Timed out." if err == "timed_out" else "Couldn't resolve the conflict — try again."
+            msg = _git_err_msg(err, "Couldn't resolve the conflict — try again.")
             self._toast.show_message(msg, kind="error", duration_ms=6000)
             self._start_load()
         self._panel.unlock_actions()
@@ -2342,7 +2369,9 @@ class CommitViewPage(_PRMixin, QWidget):
             self._jump_to_head = True   # always scroll to new HEAD after any successful op
             self._start_load()
         else:
-            if err == "timed_out":
+            if err == REPO_MISSING:
+                msg = _REPO_MISSING_MSG
+            elif err == "timed_out":
                 msg = "Timed out."
             elif err:
                 msg = err

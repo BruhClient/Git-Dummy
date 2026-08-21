@@ -6,7 +6,7 @@ import tempfile
 
 from .base_ops import (
     _run, get_conflict_files, get_conflict_hunks, parse_conflict_hunks,
-    write_resolved_file, _POPEN_FLAGS,
+    write_resolved_file, _POPEN_FLAGS, REPO_MISSING,
 )
 
 
@@ -25,6 +25,11 @@ def merge_branch(path: str, source_branch: str) -> tuple[bool, str, list, dict]:
                        cwd=path, capture_output=True, text=True, timeout=10,
                        encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS)
         return False, "timed_out", [], {}
+    except OSError:
+        # No `--abort` here: it runs against the same missing `cwd` and would raise
+        # out of a function documented never to. Nothing was started, so there is
+        # no half-finished merge to clean up.
+        return False, REPO_MISSING, [], {}
     if r.returncode == 0:
         combined = (r.stdout + r.stderr).lower()
         if "already up to date" in combined:

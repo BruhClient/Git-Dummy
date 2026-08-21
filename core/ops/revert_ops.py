@@ -149,6 +149,12 @@ def hard_revert_to(path: str, branch: str, target_sha: str, force_push: bool = T
             if pre_reset_sha:
                 _run(path, ["git", "reset", "--hard", pre_reset_sha])
             return False, "Push timed out — local branch was rolled back."
+        except OSError:
+            # The rollback would need the folder that just disappeared, so there is
+            # nothing truthful to promise about local state. Say only what is known.
+            return False, ("This project's folder is no longer where the app left "
+                           "it — it may have been moved, renamed, or is still "
+                           "syncing. Nothing was uploaded.")
         if r.returncode != 0:
             combined = r.stderr.strip() or r.stdout.strip()
             if pre_reset_sha:

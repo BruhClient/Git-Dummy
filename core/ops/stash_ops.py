@@ -3,8 +3,8 @@ from __future__ import annotations
 import subprocess
 
 from .base_ops import (
-    _run, get_conflict_files, get_conflict_hunks, has_uncommitted_changes,
-    write_resolved_file, _POPEN_FLAGS,
+    _run, _capture, _never_raises, get_conflict_files, get_conflict_hunks,
+    has_uncommitted_changes, write_resolved_file, _POPEN_FLAGS, REPO_MISSING,
 )
 
 
@@ -29,7 +29,7 @@ def get_stash_files(path: str, stash_id: str = "") -> list[str]:
         if r.returncode != 0:
             return []
         return [f.strip() for f in r.stdout.strip().splitlines() if f.strip()]
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return []
 
 
@@ -49,7 +49,7 @@ def create_auto_stash(path: str) -> tuple[list[str], str]:
             output = r.stdout + r.stderr
             if r.returncode == 0 and "No local changes" not in output:
                 return get_stash_files(path), stash_id
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         pass
 
     return [], ""
@@ -79,7 +79,7 @@ def pop_auto_stash(path: str, stash_id: str = "") -> bool:
             timeout=30, creationflags=_POPEN_FLAGS,
         )
         return r.returncode == 0
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return False
 
 
@@ -92,7 +92,7 @@ def apply_stash(path: str, stash_ref: str) -> bool:
             timeout=30, creationflags=_POPEN_FLAGS,
         )
         return r.returncode == 0
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return False
 
 
@@ -105,7 +105,7 @@ def drop_stash(path: str, stash_ref: str) -> bool:
             timeout=15, creationflags=_POPEN_FLAGS,
         )
         return r.returncode == 0
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return False
 
 
@@ -117,7 +117,7 @@ def get_stash_ref_for_commit(path: str, commit_sha: str) -> str:
             cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=15, creationflags=_POPEN_FLAGS,
         )
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return ""
     for line in r.stdout.strip().splitlines():
         parts = line.strip().split()
@@ -134,7 +134,7 @@ def get_stash_commit_shas(path: str) -> set[str]:
             cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=15, creationflags=_POPEN_FLAGS,
         )
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return set()
     shas = set()
     for line in r.stdout.strip().splitlines():
@@ -153,7 +153,7 @@ def get_stash_list_id(path: str) -> str:
             timeout=15, creationflags=_POPEN_FLAGS,
         )
         return r.stdout.strip()
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):
         return ""
 
 
@@ -183,6 +183,12 @@ def migrate_stash_after_pull(path: str, old_head_sha: str) -> tuple[bool, str]:
         )
     except subprocess.TimeoutExpired:
         r = None
+    except OSError:
+        # The folder went away mid-operation. Return before the rollback below:
+        # those are two more subprocess calls against the same missing `cwd`, so
+        # they would raise straight back out of a function that promises not to.
+        # There is also nothing to roll back — the working tree is not there.
+        return False, REPO_MISSING
     if r is None or r.returncode != 0:
         # Conflict (or timeout): git stash apply leaves conflict markers/dirty
         # state behind despite failing. Roll back completely so the working
@@ -215,6 +221,7 @@ def _stage(path: str, files=None) -> None:
                    timeout=30, creationflags=_POPEN_FLAGS)
 
 
+@_never_raises(lambda err: (False, err, [], {}))
 def save_stash_as_commit(path: str, stash_ref: str = "", message: str = "",
                          branch: str = "", files=None) -> tuple[bool, str, list, dict]:
     """Commit saved changes at the tip of branch.
@@ -230,19 +237,12 @@ def save_stash_as_commit(path: str, stash_ref: str = "", message: str = "",
        Commit in detached HEAD → D, checkout branch, merge --no-ff D.
        On conflict: abort, restore original position.
     """
-    original_sha = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=5, creationflags=_POPEN_FLAGS,
-    ).stdout.strip()
+    original_sha = _capture(path, ["git", "rev-parse", "HEAD"],
+                            timeout=5).stdout.strip()
 
     # 1. Apply stash so working tree has the changes.
     if stash_ref:
-        r = subprocess.run(
-            ["git", "stash", "apply", stash_ref],
-            cwd=path, capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=30, creationflags=_POPEN_FLAGS,
-        )
+        r = _capture(path, ["git", "stash", "apply", stash_ref], timeout=30)
         if r.returncode != 0:
             conflict_files = get_conflict_files(path)
             if conflict_files:
@@ -386,6 +386,7 @@ def save_stash_as_commit(path: str, stash_ref: str = "", message: str = "",
     return True, "", [], {}
 
 
+@_never_raises(lambda err: (False, err))
 def save_stash_with_decisions(path: str, stash_ref: str, message: str,
                               decisions: dict, files=None) -> tuple[bool, str]:
     """Re-apply a conflicting stash, resolve per-file, commit."""

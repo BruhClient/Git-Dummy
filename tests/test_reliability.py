@@ -250,3 +250,132 @@ def test_signature_names_the_exception_type(crash_log):
         raise KeyError("nope")
 
     assert _signature_of(crash_log, boom).startswith("KeyError@")
+
+
+# ── The "never raises" contract, enforced against a folder that went away ──────
+#
+# `.claude/CLAUDE.md` and README both state that every `core/ops` function returns
+# `(ok, error)` and never raises. Every one of them did: `subprocess.run(cwd=path)`
+# throws NotADirectoryError — an OSError — the moment `path` stops being a directory,
+# which happens whenever someone renames the project folder, moves it, or lets a sync
+# client take it offline while the app is open. The exception escaped into a worker
+# thread, and the 2-second poll behind the changes panel never ran again for the rest
+# of the session. Nothing was logged, and nothing on screen said so.
+
+import inspect
+
+import core.ops as _ops
+
+
+def _public_path_functions():
+    """Every `core/ops` function whose first parameter is the repo path."""
+    for name in sorted(dir(_ops)):
+        fn = getattr(_ops, name)
+        if not inspect.isfunction(fn):
+            continue
+        try:
+            params = list(inspect.signature(fn).parameters.values())
+        except (TypeError, ValueError):
+            continue
+        if params and params[0].name in ("path", "repo_path"):
+            yield name, fn, params
+
+
+_ARGS = {
+    "sha": "HEAD", "commit_sha": "HEAD", "old_head_sha": "HEAD", "tip_sha": "HEAD",
+    "branch": "main", "source_branch": "main", "target_branch": "main",
+    "base": "main", "default_branch": "main", "new_branch": "tmp", "name": "tmp",
+    "stash_id": "", "stash_ref": "", "fallback_sha": "", "pre_reset_sha": "",
+    "token": "x", "username": "u", "login": "u", "user_name": "n",
+    "user_email": "e@example.com", "message": "m", "content": "", "resolved": "",
+    "file_path": "f", "permission": "push", "private": False,
+    "url": "https://github.com/a/b", "remote_url": "https://github.com/a/b",
+    "clone_url": "https://github.com/a/b", "rel_paths": [], "decisions": {},
+    "lines": [], "hunks": [], "max_bytes": 1, "files": None, "only": None,
+}
+
+
+@pytest.mark.parametrize("missing_kind", ["never existed", "is a file, not a folder"])
+def test_no_core_ops_function_raises_when_the_repo_folder_is_gone(tmp_path, missing_kind):
+    """
+    The contract, checked across the whole module rather than one function at a time.
+
+    Written as a sweep on purpose: a hand-picked list would have missed nine of the
+    functions this originally caught, because they open with a bare `subprocess.run`
+    that no `except` clause covered. A new function added later is covered for free.
+    """
+    if missing_kind == "never existed":
+        target = str(tmp_path / "vanished")
+    else:
+        target = str(tmp_path / "a-file")
+        with open(target, "w") as f:
+            f.write("x")
+
+    offenders = []
+    for name, fn, params in _public_path_functions():
+        args = [target]
+        for p in params[1:]:
+            if (p.default is not inspect.Parameter.empty
+                    or p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD)):
+                break
+            args.append(_ARGS.get(p.name, "x"))
+        try:
+            fn(*args)
+        except Exception as exc:              # noqa: BLE001 - the point is "anything"
+            offenders.append(f"{name}: {type(exc).__name__}")
+
+    assert not offenders, (
+        "core/ops promises it never raises, but these did:\n  "
+        + "\n  ".join(offenders)
+    )
+
+
+def test_a_vanished_folder_is_not_reported_as_a_timeout(tmp_path):
+    """
+    The two failures need different sentinels because they need different advice.
+    Folding a missing folder into "timed_out" would show "Timed out." and send
+    someone to check their internet for a problem that is on their disk.
+    """
+    from core.ops import _run, REPO_MISSING
+
+    ok, err = _run(str(tmp_path / "vanished"), ["git", "status"])
+
+    assert ok is False
+    assert err == REPO_MISSING
+    assert err != "timed_out"
+
+
+def test_the_user_never_sees_the_raw_sentinel(qapp):
+    """
+    `REPO_MISSING` is a sentinel, not prose. Every site that puts `err` into a toast
+    has to translate it, or the beginner this app is for reads "repo_missing".
+    """
+    from core.ops import REPO_MISSING
+    from ui.commit_view import _git_err_msg
+
+    msg = _git_err_msg(REPO_MISSING, "some fallback")
+
+    assert REPO_MISSING not in msg
+    assert "_" not in msg, "a sentinel leaked into user-facing copy"
+    assert "folder" in msg.lower(), "the message should say what actually went wrong"
+    # The fallback must still work for ordinary git errors.
+    assert _git_err_msg("fatal: bad object", "some fallback") == "some fallback"
+    assert _git_err_msg("timed_out", "some fallback") == "Timed out."
+
+
+def test_the_uncommitted_poll_survives_the_folder_disappearing(qapp, tmp_path):
+    """
+    The user-visible half. This worker drives the 2-second changes poll; when it died
+    the panel simply stopped updating, with no error and no way back but a restart.
+    """
+    from ui.workers.commit_workers import _UncommittedRefreshWorker
+
+    worker = _UncommittedRefreshWorker(str(tmp_path / "vanished"))
+    worker.run()          # must not raise
+
+
+def test_navigation_survives_the_folder_disappearing(qapp, tmp_path):
+    from ui.workers.commit_workers import _NavigateWorker
+
+    worker = _NavigateWorker(str(tmp_path / "vanished"), "HEAD", "HEAD")
+    worker.run()          # must not raise
