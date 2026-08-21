@@ -160,8 +160,8 @@
     "semantic_hash": ""
   },
   "ui/commit_view.py": {
-    "mtime": 1787302631.5096557,
-    "ast_hash": "5f790fbeec76506535f6f8b5764d0ada",
+    "mtime": 1787317294.2530887,
+    "ast_hash": "6ae6d635a3538eedf0bdaa54c326dab9",
     "semantic_hash": ""
   },
   "ui/commit_view_pr.py": {
@@ -305,8 +305,8 @@
     "semantic_hash": "076736338a719dae0b04126949c545fb"
   },
   "ui/panels/detail_panel.py": {
-    "mtime": 1787233310.655765,
-    "ast_hash": "4daef4c2b77b1e75e41077d89c69f60c",
+    "mtime": 1787317298.2087896,
+    "ast_hash": "a4920d0133784bb96050afe99efd13e4",
     "semantic_hash": ""
   },
   "ui/panels/diff_renderer.py": {
@@ -340,8 +340,8 @@
     "semantic_hash": "7d7463ecc25dda637eb78bbfc5f2f914"
   },
   "ui/workers/commit_workers.py": {
-    "mtime": 1787251432.3621042,
-    "ast_hash": "f8d1dc561b1f98022767a720be50c143",
+    "mtime": 1787317301.2118087,
+    "ast_hash": "02b4cd2673ccb80e81f8700f50d11839",
     "semantic_hash": ""
   },
   "ui/workers/repo_workers.py": {
@@ -425,8 +425,8 @@
     "semantic_hash": ""
   },
   "core/ops/github_api.py": {
-    "mtime": 1787232531.7152212,
-    "ast_hash": "657784054f4d524fa811deb2629b3b32",
+    "mtime": 1787317820.5568302,
+    "ast_hash": "777340f17d3664c087a656791178b005",
     "semantic_hash": ""
   },
   "tests/conftest.py": {
@@ -450,8 +450,8 @@
     "semantic_hash": ""
   },
   "tests/test_github_api.py": {
-    "mtime": 1787251059.7081115,
-    "ast_hash": "b6a92ef49ff5db9d17c6f90f08886357",
+    "mtime": 1787317735.756195,
+    "ast_hash": "fa54f0253af485bb8cede01670f65cf0",
     "semantic_hash": ""
   },
   "tests/test_pr_review_logic.py": {
@@ -485,8 +485,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1787302822.034751,
-    "ast_hash": "05bbb5634de65e6ceb50dd6ddcb19b0d",
+    "mtime": 1787317996.136758,
+    "ast_hash": "b923e3280c7ca42e7be4630d0910028d",
     "semantic_hash": ""
   },
   "requirements-dev.txt": {
@@ -550,8 +550,8 @@
     "semantic_hash": ""
   },
   "tests/live/test_live_auth_and_push.py": {
-    "mtime": 1787301286.6193223,
-    "ast_hash": "886aadfb17124f8ba9d51cb6d4de2d5f",
+    "mtime": 1787317631.2050133,
+    "ast_hash": "e60dfcc27dba65c38600d2f649b99f46",
     "semantic_hash": ""
   },
   "tests/live/test_live_pr_lifecycle.py": {
@@ -567,6 +567,11 @@
   "tests/test_recorded_payloads.py": {
     "mtime": 1787301937.39135,
     "ast_hash": "d870665f1cfbc6e87dbcc4807e548d5e",
+    "semantic_hash": ""
+  },
+  "tests/test_gui_thread.py": {
+    "mtime": 1787317251.0331144,
+    "ast_hash": "9d6d6cb6a2f3e3d51428a8fe9f360a62",
     "semantic_hash": ""
   }
 }
