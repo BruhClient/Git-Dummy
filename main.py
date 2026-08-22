@@ -194,7 +194,9 @@ class App(QStackedWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"Git Dummy v{__version__}")
-        self.setMinimumSize(1100, 700)
+        # Kept small enough to fit a 1920x1080 laptop at 150% scaling, whose
+        # logical desktop is 1280x720 (~680px usable under the taskbar).
+        self.setMinimumSize(1000, 620)
 
         self._auth = GitHubAuth(self)
 
