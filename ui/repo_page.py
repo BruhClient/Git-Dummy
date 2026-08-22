@@ -17,6 +17,7 @@ from PyQt5.QtWidgets import (
     QFileDialog, QScrollArea, QFrame, QSizePolicy, QGridLayout,
 )
 from styles.theme import COLORS, card_shadow
+from utils import resource_path
 from core import repo_store
 from ui.dialogs import alert
 from ui.dialogs.clone_dialog import CloneDialog
@@ -902,8 +903,6 @@ class RepoPage(QWidget):
         self._cards_container.updateGeometry()
 
     def _show_empty_state(self):
-        import os
-        self._cards_layout.setAlignment(Qt.AlignCenter)
         container = QWidget()
         container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         container.setStyleSheet("background: transparent;")
@@ -912,7 +911,6 @@ class RepoPage(QWidget):
         vl.setSpacing(16)
         vl.setAlignment(Qt.AlignHCenter | Qt.AlignVCenter)
 
-        from utils import resource_path
         logo_path = resource_path(os.path.join("logo", "logo.png"))
         logo_lbl = QLabel()
         pm = QPixmap(logo_path).scaled(64, 64, Qt.KeepAspectRatio, Qt.SmoothTransformation)
@@ -955,4 +953,6 @@ class RepoPage(QWidget):
         btn.clicked.connect(self._open_clone_dialog)
         vl.addWidget(btn, 0, Qt.AlignCenter)
 
-        self._cards_layout.addWidget(container, 0, 0)
+        # Span all three columns — dropped into cell (0,0) it would only get a
+        # third of the width and centre itself inside that third.
+        self._cards_layout.addWidget(container, 0, 0, 1, 3)

@@ -581,7 +581,9 @@ class MainWindow(QMainWindow):
         super().__init__(parent)
         self._auth = github_auth
         self.setWindowTitle("Git Dummy")
-        self.setMinimumSize(1100, 680)
+        # Matches App's minimum in main.py — the larger of the two wins, so
+        # they are kept in step rather than one silently overriding the other.
+        self.setMinimumSize(1000, 620)
         self.setStyleSheet(make_global_style())
 
         self._central = QWidget()
