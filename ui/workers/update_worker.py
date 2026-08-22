@@ -1,17 +1,15 @@
 """Background QThread workers for checking GitHub Releases and installing updates."""
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 from urllib.parse import urlparse
 
 from PyQt5.QtCore import QObject, pyqtSignal
-
-from core.ops.base_ops import _POPEN_FLAGS
 
 _RELEASES_URL = "https://api.github.com/repos/BruhClient/Git-Dummy/releases/latest"
 _WINDOWS_ASSET_NAME = "GitDummy-windows.exe"
@@ -70,19 +68,85 @@ def _is_allowed_url(url: str) -> bool:
     return p.scheme == "https" and p.hostname in _ALLOWED_HOSTS
 
 
+CANCELLED = "cancelled"      # install() error string when the user declined the UAC prompt
+
+_ERROR_CANCELLED = 1223      # GetLastError after the user says No to the elevation prompt
+_SW_SHOWNORMAL = 1
+_SEE_MASK_NOASYNC = 0x100    # finish the launch before we return — we quit right after
+_SEE_MASK_FLAG_NO_UI = 0x400  # our own message, not a Windows error box that blocks the UI
+
+
+class _ShellExecuteInfoW(ctypes.Structure):
+    """SHELLEXECUTEINFOW — ctypes lays out the padding for us; `cbSize` must match."""
+    _fields_ = [
+        ("cbSize",       ctypes.c_ulong),
+        ("fMask",        ctypes.c_ulong),
+        ("hwnd",         ctypes.c_void_p),
+        ("lpVerb",       ctypes.c_wchar_p),
+        ("lpFile",       ctypes.c_wchar_p),
+        ("lpParameters", ctypes.c_wchar_p),
+        ("lpDirectory",  ctypes.c_wchar_p),
+        ("nShow",        ctypes.c_int),
+        ("hInstApp",     ctypes.c_void_p),
+        ("lpIDList",     ctypes.c_void_p),
+        ("lpClass",      ctypes.c_wchar_p),
+        ("hkeyClass",    ctypes.c_void_p),
+        ("dwHotKey",     ctypes.c_ulong),
+        ("hIcon",        ctypes.c_void_p),
+        ("hProcess",     ctypes.c_void_p),
+    ]
+
+
+def _cant_start(installer_path: str) -> tuple[bool, str]:
+    # Name the file: it sits in a randomly-named temp directory the user would
+    # otherwise have no way to find.
+    return False, (
+        "Windows wouldn't start the installer. You can run it yourself:\n"
+        f"{installer_path}"
+    )
+
+
 def install(installer_path: str) -> tuple[bool, str]:
     """
     Launch a downloaded installer.  Kept separate from the download so the caller
     can confirm with the user first — one badge click used to go straight from
     "check for updates" to an elevated silent install.
+
+    Goes through the shell's "runas" verb rather than `subprocess.Popen`. The
+    installer's manifest asks for admin (`RequestExecutionLevel admin`) and this app
+    always runs un-elevated, and `CreateProcess` — which is what Popen calls — never
+    elevates: it failed on the spot with WinError 740, so the update downloaded to
+    100% and then silently did nothing.
+
+    Returns `(False, CANCELLED)` when the user dismissed the elevation prompt, so the
+    caller can tell "changed their mind" apart from "couldn't start it".
     """
     if not installer_path or not os.path.isfile(installer_path):
         return False, "The downloaded installer is missing."
     try:
-        subprocess.Popen([installer_path, "/S"], creationflags=_POPEN_FLAGS)
-        return True, ""
-    except Exception as e:
-        return False, str(e)
+        info = _ShellExecuteInfoW()
+        info.cbSize = ctypes.sizeof(info)
+        info.fMask = _SEE_MASK_NOASYNC | _SEE_MASK_FLAG_NO_UI
+        info.lpVerb = "runas"
+        info.lpFile = installer_path
+        info.lpParameters = None       # show the installer; "/S" would hide it entirely
+        info.nShow = _SW_SHOWNORMAL
+
+        # ShellExecuteExW rather than ShellExecuteW: the plain version reports a
+        # declined prompt as SE_ERR_ACCESSDENIED, indistinguishable from a real
+        # permissions failure. Only the Ex form sets ERROR_CANCELLED.
+        shell32 = ctypes.WinDLL("shell32", use_last_error=True)
+        shell32.ShellExecuteExW.restype = ctypes.c_int          # BOOL
+        shell32.ShellExecuteExW.argtypes = [ctypes.c_void_p]
+        if shell32.ShellExecuteExW(ctypes.byref(info)):
+            return True, ""
+        code = ctypes.get_last_error()
+    except Exception:
+        return _cant_start(installer_path)
+
+    if code == _ERROR_CANCELLED:
+        return False, CANCELLED
+    return _cant_start(installer_path)
 
 
 class _CheckUpdateWorker(QObject):
