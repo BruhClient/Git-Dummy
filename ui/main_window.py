@@ -520,7 +520,8 @@ class TopNav(QWidget):
             self,
             "Install this update?",
             f"Git Dummy v{self._update_version} has been downloaded and checked. "
-            f"Installing closes the app and asks Windows for permission.",
+            f"Windows will ask for permission, then the installer opens and walks you "
+            f"through it. Git Dummy closes while it runs and reopens afterwards.",
             "Install now",
             False,
         )
@@ -530,10 +531,13 @@ class TopNav(QWidget):
             shutil.rmtree(os.path.dirname(result), ignore_errors=True)
             return
 
-        from ui.workers.update_worker import install
+        from ui.workers.update_worker import CANCELLED, install
         ok_run, err = install(result)
         if not ok_run:
-            self._show_update_error(err or "Couldn't start the installer.")
+            # Declining the Windows permission prompt is a choice, not a failure —
+            # leave the badge clickable and stay quiet rather than crying error.
+            if err != CANCELLED:
+                self._show_update_error(err or "Couldn't start the installer.")
             return
 
         from PyQt5.QtCore import QTimer

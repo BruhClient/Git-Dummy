@@ -4,9 +4,11 @@ running the wrong binary as administrator.
 """
 from __future__ import annotations
 
+import ctypes
 import datetime
 import json
 import os
+import types
 
 import pytest
 
@@ -220,3 +222,65 @@ def test_install_refuses_an_empty_path():
     ok, err = uw.install("")
     assert ok is False
     assert err
+
+
+# ── Launching the installer ───────────────────────────────────────────────────
+#
+# The installer's manifest asks for admin and the app runs un-elevated, so it has to
+# go through the shell's "runas" verb. `subprocess.Popen` — CreateProcess — never
+# elevates: it failed with WinError 740, which the caller swallowed, so the update
+# downloaded to 100% and then silently did nothing.
+
+@pytest.fixture
+def fake_shell_execute(tmp_path, monkeypatch):
+    """Stand in for ShellExecuteExW and hand back whichever outcome we want."""
+    installer = tmp_path / "GitDummy-Setup.exe"
+    installer.write_bytes(b"MZ")
+
+    def _run(launched: bool, last_error: int = 0):
+        calls = []
+
+        class _Fn:
+            restype = None
+            argtypes = None
+
+            def __call__(self, info_ref):
+                info = info_ref._obj
+                calls.append((info.lpVerb, info.lpFile, info.lpParameters))
+                return 1 if launched else 0
+
+        monkeypatch.setattr(
+            ctypes, "WinDLL",
+            lambda name, **kw: types.SimpleNamespace(ShellExecuteExW=_Fn()))
+        monkeypatch.setattr(ctypes, "get_last_error", lambda: last_error)
+        return uw.install(str(installer)), calls
+
+    return _run
+
+
+def test_install_elevates_through_the_runas_verb(fake_shell_execute):
+    (ok, err), calls = fake_shell_execute(launched=True)
+    assert (ok, err) == (True, "")
+    verb, file, params = calls[0]
+    assert verb == "runas"                              # not CreateProcess
+    assert file.endswith("GitDummy-Setup.exe")
+    assert params is None                               # visible installer, not /S
+
+
+def test_declining_the_permission_prompt_is_not_an_error(fake_shell_execute):
+    """
+    ERROR_CANCELLED means the user said No to UAC. Plain ShellExecuteW can't tell
+    that apart from a real permissions failure — it reports both as
+    SE_ERR_ACCESSDENIED — which is why this goes through the Ex form.
+    """
+    (ok, err), _ = fake_shell_execute(launched=False, last_error=1223)
+    assert ok is False
+    assert err == uw.CANCELLED
+
+
+def test_a_real_launch_failure_names_the_file(fake_shell_execute):
+    (ok, err), _ = fake_shell_execute(launched=False, last_error=5)   # ACCESS_DENIED
+    assert ok is False
+    assert err != uw.CANCELLED
+    # The installer sits in a random temp dir; without the path there's no recovery.
+    assert "GitDummy-Setup.exe" in err
