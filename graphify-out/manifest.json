@@ -100,8 +100,8 @@
     "semantic_hash": ""
   },
   "main.py": {
-    "mtime": 1787323029.8734474,
-    "ast_hash": "0fd8add0c8f59d39c995f998332f8e0c",
+    "mtime": 1787386435.5593948,
+    "ast_hash": "144b158b73786884237a7b294b1399c3",
     "semantic_hash": ""
   },
   "skills-lock.json": {
@@ -285,8 +285,8 @@
     "semantic_hash": ""
   },
   "ui/main_window.py": {
-    "mtime": 1787364655.1291363,
-    "ast_hash": "fb8fbe1b7ae25719b5c468b3b0aa4f77",
+    "mtime": 1787386449.0328493,
+    "ast_hash": "fd16b474b2d0d58aff5d07523e03868d",
     "semantic_hash": ""
   },
   "ui/panels/__init__.py": {
@@ -330,8 +330,8 @@
     "semantic_hash": ""
   },
   "ui/repo_page.py": {
-    "mtime": 1784084945.077978,
-    "ast_hash": "836a23e1f49693d406e0eaebf6c16a20",
+    "mtime": 1787386422.837697,
+    "ast_hash": "661b0f6023ceb1dd9d56bf843c96a8f2",
     "semantic_hash": ""
   },
   "ui/workers/__init__.py": {
@@ -355,8 +355,8 @@
     "semantic_hash": "6c816b95b7507c715dba2e107a085785"
   },
   "version.py": {
-    "mtime": 1787323029.9360132,
-    "ast_hash": "e8f0171e11f1f79dfe49dcc8fe2f3aa2",
+    "mtime": 1787366863.0108485,
+    "ast_hash": "93bb872a3492963d44211cb2cc4ada7b",
     "semantic_hash": ""
   },
   ".agents/skills/find-skills/SKILL.md": {
@@ -420,7 +420,7 @@
     "semantic_hash": ""
   },
   "ui/workers/update_worker.py": {
-    "mtime": 1787365121.9120617,
+    "mtime": 1787366852.468081,
     "ast_hash": "3d82d7dac383721679c35408436236a0",
     "semantic_hash": ""
   },
@@ -435,7 +435,7 @@
     "semantic_hash": ""
   },
   "tests/test_auth_and_updates.py": {
-    "mtime": 1787364930.9085877,
+    "mtime": 1787366852.4660807,
     "ast_hash": "65af916d09c4afac162e18e8c9788ff7",
     "semantic_hash": ""
   },

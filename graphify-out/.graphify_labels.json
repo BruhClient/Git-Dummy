@@ -131,8 +131,6 @@
   "129": "_many_commits",
   "130": "_LoadingOverlay",
   "131": "_public_path_functions",
-  "132": "_OrientBar",
-  "133": "explore_banner.py",
   "134": "__init__.py",
   "135": "alert",
   "136": "test_the_worker_never_raises_across_the_thread_boundary",

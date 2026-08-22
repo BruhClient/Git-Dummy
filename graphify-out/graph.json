@@ -7,7 +7,7 @@
         "id": "hyperedge_evogit_dependency_stack",
         "label": "EvoGit Python dependency stack",
         "nodes": [
-          "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
+          "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
           "requirements_txt_pyqt5",
           "requirements_txt_gitpython",
           "requirements_txt_requests",
@@ -1456,7 +1456,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "core_ops_base_ops",
-      "community": 110,
+      "community": 4,
       "norm_label": "base_ops.py"
     },
     {
@@ -1466,7 +1466,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "core_ops_base_ops_set_commit_author",
-      "community": 110,
+      "community": 4,
       "norm_label": "set_commit_author()"
     },
     {
@@ -1476,7 +1476,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "core_ops_base_ops_clear_commit_author",
-      "community": 110,
+      "community": 4,
       "norm_label": "clear_commit_author()"
     },
     {
@@ -1486,7 +1486,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "core_ops_base_ops_failed",
-      "community": 110,
+      "community": 4,
       "norm_label": "_failed"
     },
     {
@@ -1536,7 +1536,7 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "core_ops_base_ops_checkout_commit",
-      "community": 110,
+      "community": 4,
       "norm_label": "checkout_commit()"
     },
     {
@@ -1546,7 +1546,7 @@
       "source_location": "L148",
       "_origin": "ast",
       "id": "core_ops_base_ops_checkout_branch",
-      "community": 110,
+      "community": 4,
       "norm_label": "checkout_branch()"
     },
     {
@@ -1646,7 +1646,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "core_ops_base_ops_rationale_42",
-      "community": 110,
+      "community": 4,
       "norm_label": "stands in for a `completedprocess` when the command could not run at all."
     },
     {
@@ -1906,7 +1906,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "core_ops_diff_ops",
-      "community": 50,
+      "community": 110,
       "norm_label": "diff_ops.py"
     },
     {
@@ -1916,7 +1916,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "core_ops_diff_ops_parse_patch_to_diff_by_path",
-      "community": 50,
+      "community": 110,
       "norm_label": "_parse_patch_to_diff_by_path()"
     },
     {
@@ -1926,7 +1926,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "core_ops_diff_ops_get_stash_diff_files",
-      "community": 50,
+      "community": 110,
       "norm_label": "get_stash_diff_files()"
     },
     {
@@ -1936,7 +1936,7 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "core_ops_diff_ops_get_working_dir_diff_files",
-      "community": 50,
+      "community": 110,
       "norm_label": "get_working_dir_diff_files()"
     },
     {
@@ -1946,7 +1946,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "core_ops_diff_ops_rationale_10",
-      "community": 50,
+      "community": 110,
       "norm_label": "parse unified-diff patch text into {file path: [(kind, text), ...]}."
     },
     {
@@ -1956,7 +1956,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "core_ops_diff_ops_rationale_39",
-      "community": 50,
+      "community": 110,
       "norm_label": "return per-file diff info for a stash, in the same format as commit_files."
     },
     {
@@ -1966,7 +1966,7 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "core_ops_diff_ops_rationale_74",
-      "community": 50,
+      "community": 110,
       "norm_label": "return per-file diff info for the current dirty working directory (staged + unst"
     },
     {
@@ -1976,7 +1976,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "core_ops_github_api",
-      "community": 112,
+      "community": 42,
       "norm_label": "github_api.py"
     },
     {
@@ -1986,7 +1986,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "core_ops_github_api_headers",
-      "community": 112,
+      "community": 42,
       "norm_label": "_headers()"
     },
     {
@@ -1996,7 +1996,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "core_ops_github_api_error_from",
-      "community": 112,
+      "community": 42,
       "norm_label": "_error_from()"
     },
     {
@@ -2006,7 +2006,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "core_ops_github_api_request",
-      "community": 112,
+      "community": 42,
       "norm_label": "request()"
     },
     {
@@ -2016,7 +2016,7 @@
       "source_location": "L83",
       "_origin": "ast",
       "id": "core_ops_github_api_get",
-      "community": 112,
+      "community": 42,
       "norm_label": "get()"
     },
     {
@@ -2026,7 +2026,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "core_ops_github_api_post",
-      "community": 112,
+      "community": 42,
       "norm_label": "post()"
     },
     {
@@ -2036,7 +2036,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "core_ops_github_api_patch",
-      "community": 112,
+      "community": 42,
       "norm_label": "patch()"
     },
     {
@@ -2046,7 +2046,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "core_ops_github_api_put",
-      "community": 112,
+      "community": 42,
       "norm_label": "put()"
     },
     {
@@ -2056,7 +2056,7 @@
       "source_location": "L99",
       "_origin": "ast",
       "id": "core_ops_github_api_get_all",
-      "community": 112,
+      "community": 42,
       "norm_label": "get_all()"
     },
     {
@@ -2066,7 +2066,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "core_ops_github_api_rationale_1",
-      "community": 112,
+      "community": 42,
       "norm_label": "thin github rest client.  every call site used to inline `requests.<verb>(url,"
     },
     {
@@ -2076,7 +2076,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "core_ops_github_api_rationale_26",
-      "community": 112,
+      "community": 42,
       "norm_label": "github returns {\"message\": ...} on error; fall back to the status code."
     },
     {
@@ -2086,7 +2086,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "core_ops_github_api_rationale_53",
-      "community": 112,
+      "community": 42,
       "norm_label": "call the github api.  returns (ok, error, payload).      `path` is either a fu"
     },
     {
@@ -2096,7 +2096,7 @@
       "source_location": "L101",
       "_origin": "ast",
       "id": "core_ops_github_api_rationale_101",
-      "community": 112,
+      "community": 42,
       "norm_label": "get a paginated collection, following pages until exhausted or `max_pages`."
     },
     {
@@ -2626,7 +2626,7 @@
       "source_location": "L281",
       "_origin": "ast",
       "id": "core_ops_repo_ops_clone_repo",
-      "community": 115,
+      "community": 1,
       "norm_label": "clone_repo()"
     },
     {
@@ -2746,7 +2746,7 @@
       "source_location": "L282",
       "_origin": "ast",
       "id": "core_ops_repo_ops_rationale_282",
-      "community": 115,
+      "community": 1,
       "norm_label": "clone url into dest_parent/<repo-name>. returns (ok, error, cloned_path)."
     },
     {
@@ -2796,7 +2796,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "core_ops_revert_ops",
-      "community": 110,
+      "community": 4,
       "norm_label": "revert_ops.py"
     },
     {
@@ -2806,7 +2806,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "core_ops_revert_ops_discard_all_changes",
-      "community": 110,
+      "community": 4,
       "norm_label": "discard_all_changes()"
     },
     {
@@ -2946,7 +2946,7 @@
       "source_location": "L160",
       "_origin": "ast",
       "id": "core_ops_stash_ops_migrate_stash_after_pull",
-      "community": 110,
+      "community": 4,
       "norm_label": "migrate_stash_after_pull()"
     },
     {
@@ -3046,7 +3046,7 @@
       "source_location": "L161",
       "_origin": "ast",
       "id": "core_ops_stash_ops_rationale_161",
-      "community": 110,
+      "community": 4,
       "norm_label": "after a pull, apply and drop any stash whose parent was the old head.      thi"
     },
     {
@@ -3276,7 +3276,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "main_crashreporter",
-      "community": 67,
+      "community": 32,
       "norm_label": "_crashreporter"
     },
     {
@@ -3286,7 +3286,7 @@
       "source_location": "L121",
       "_origin": "ast",
       "id": "main_crashreporter_init",
-      "community": 67,
+      "community": 58,
       "norm_label": ".__init__()"
     },
     {
@@ -3296,7 +3296,7 @@
       "source_location": "L125",
       "_origin": "ast",
       "id": "main_crashreporter_show",
-      "community": 67,
+      "community": 32,
       "norm_label": "._show()"
     },
     {
@@ -3346,14 +3346,14 @@
       "source_location": "L194",
       "_origin": "ast",
       "id": "main_app_init",
-      "community": 67,
+      "community": 58,
       "norm_label": ".__init__()"
     },
     {
       "label": "._on_splash_finished()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L258",
+      "source_location": "L260",
       "_origin": "ast",
       "id": "main_app_on_splash_finished",
       "community": 28,
@@ -3363,7 +3363,7 @@
       "label": "._on_token_expiring()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L263",
+      "source_location": "L265",
       "_origin": "ast",
       "id": "main_app_on_token_expiring",
       "community": 28,
@@ -3373,7 +3373,7 @@
       "label": "._on_auth_success()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L272",
+      "source_location": "L274",
       "_origin": "ast",
       "id": "main_app_on_auth_success",
       "community": 28,
@@ -3383,7 +3383,7 @@
       "label": "._on_auth_failed()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L282",
+      "source_location": "L284",
       "_origin": "ast",
       "id": "main_app_on_auth_failed",
       "community": 28,
@@ -3393,7 +3393,7 @@
       "label": "._on_logout()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L290",
+      "source_location": "L292",
       "_origin": "ast",
       "id": "main_app_on_logout",
       "community": 28,
@@ -3403,7 +3403,7 @@
       "label": "._on_add_account()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L296",
+      "source_location": "L298",
       "_origin": "ast",
       "id": "main_app_on_add_account",
       "community": 28,
@@ -3413,7 +3413,7 @@
       "label": "._on_switch_account()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L302",
+      "source_location": "L304",
       "_origin": "ast",
       "id": "main_app_on_switch_account",
       "community": 28,
@@ -3423,7 +3423,7 @@
       "label": "._on_change_token()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L305",
+      "source_location": "L307",
       "_origin": "ast",
       "id": "main_app_on_change_token",
       "community": 28,
@@ -3433,7 +3433,7 @@
       "label": "._on_repo_selected()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L310",
+      "source_location": "L312",
       "_origin": "ast",
       "id": "main_app_on_repo_selected",
       "community": 28,
@@ -3443,7 +3443,7 @@
       "label": "._on_access_denied()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L320",
+      "source_location": "L322",
       "_origin": "ast",
       "id": "main_app_on_access_denied",
       "community": 28,
@@ -3453,7 +3453,7 @@
       "label": "main()",
       "file_type": "code",
       "source_file": "main.py",
-      "source_location": "L327",
+      "source_location": "L329",
       "_origin": "ast",
       "id": "main_main",
       "community": 23,
@@ -3486,7 +3486,7 @@
       "source_location": "L111",
       "_origin": "ast",
       "id": "main_rationale_111",
-      "community": 67,
+      "community": 32,
       "norm_label": "hands crash reports to the gui thread.      threading.excepthook runs on the t"
     },
     {
@@ -3503,9 +3503,9 @@
       "label": "Tell the user their token is about to expire while they can still do         so",
       "file_type": "rationale",
       "source_file": "main.py",
-      "source_location": "L264",
+      "source_location": "L266",
       "_origin": "ast",
-      "id": "main_rationale_264",
+      "id": "main_rationale_266",
       "community": 28,
       "norm_label": "tell the user their token is about to expire while they can still do         so"
     },
@@ -3536,7 +3536,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "styles_theme_scrollbar_style",
-      "community": 32,
+      "community": 113,
       "norm_label": "scrollbar_style()"
     },
     {
@@ -3556,7 +3556,7 @@
       "source_location": "L287",
       "_origin": "ast",
       "id": "styles_theme_hash_color",
-      "community": 32,
+      "community": 19,
       "norm_label": "hash_color()"
     },
     {
@@ -3576,7 +3576,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "styles_theme_rationale_34",
-      "community": 32,
+      "community": 113,
       "norm_label": "unified scrollbar stylesheet fragment \u2014 apply to any qscrollarea."
     },
     {
@@ -3676,7 +3676,7 @@
       "source_location": "L122",
       "_origin": "ast",
       "id": "tests_conftest_teammate",
-      "community": 40,
+      "community": 36,
       "norm_label": "teammate()"
     },
     {
@@ -3746,7 +3746,7 @@
       "source_location": "L123",
       "_origin": "ast",
       "id": "tests_conftest_rationale_123",
-      "community": 40,
+      "community": 36,
       "norm_label": "factory: `teammate(bare_path)` clones the bare remote as a second developer."
     },
     {
@@ -3866,7 +3866,7 @@
       "source_location": "L127",
       "_origin": "ast",
       "id": "tests_live_conftest_artifacts",
-      "community": 112,
+      "community": 108,
       "norm_label": "_artifacts"
     },
     {
@@ -3876,7 +3876,7 @@
       "source_location": "L130",
       "_origin": "ast",
       "id": "tests_live_conftest_artifacts_init",
-      "community": 112,
+      "community": 108,
       "norm_label": ".__init__()"
     },
     {
@@ -3886,7 +3886,7 @@
       "source_location": "L136",
       "_origin": "ast",
       "id": "tests_live_conftest_artifacts_branch",
-      "community": 112,
+      "community": 108,
       "norm_label": ".branch()"
     },
     {
@@ -3896,7 +3896,7 @@
       "source_location": "L140",
       "_origin": "ast",
       "id": "tests_live_conftest_artifacts_pr",
-      "community": 112,
+      "community": 108,
       "norm_label": ".pr()"
     },
     {
@@ -3906,7 +3906,7 @@
       "source_location": "L146",
       "_origin": "ast",
       "id": "tests_live_conftest_artifacts_close_pr",
-      "community": 112,
+      "community": 108,
       "norm_label": ".close_pr()"
     },
     {
@@ -3916,7 +3916,7 @@
       "source_location": "L150",
       "_origin": "ast",
       "id": "tests_live_conftest_artifacts_delete_branch",
-      "community": 112,
+      "community": 108,
       "norm_label": ".delete_branch()"
     },
     {
@@ -3926,7 +3926,7 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "tests_live_conftest_artifacts_sweep",
-      "community": 112,
+      "community": 108,
       "norm_label": ".sweep()"
     },
     {
@@ -4016,7 +4016,7 @@
       "source_location": "L128",
       "_origin": "ast",
       "id": "tests_live_conftest_rationale_128",
-      "community": 112,
+      "community": 108,
       "norm_label": "remembers what a test created so teardown can undo it."
     },
     {
@@ -4026,7 +4026,7 @@
       "source_location": "L156",
       "_origin": "ast",
       "id": "tests_live_conftest_rationale_156",
-      "community": 112,
+      "community": 108,
       "norm_label": "prs first: deleting a branch out from under an open pr leaves the pr in a"
     },
     {
@@ -4046,7 +4046,7 @@
       "source_location": "L199",
       "_origin": "ast",
       "id": "tests_live_conftest_rationale_199",
-      "community": 112,
+      "community": 108,
       "norm_label": "per-test bookkeeping, torn down even when the test fails.      function-scoped"
     },
     {
@@ -4146,7 +4146,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "tests_live_helpers_wait_for",
-      "community": 61,
+      "community": 125,
       "norm_label": "wait_for()"
     },
     {
@@ -4176,7 +4176,7 @@
       "source_location": "L70",
       "_origin": "ast",
       "id": "tests_live_helpers_rationale_70",
-      "community": 61,
+      "community": 125,
       "norm_label": "poll until `predicate()` is truthy.      github is eventually consistent: a br"
     },
     {
@@ -4536,7 +4536,7 @@
       "source_location": "L304",
       "_origin": "ast",
       "id": "tests_live_test_live_pr_lifecycle_test_a_conflicting_pull_request_is_refused_with_a_message",
-      "community": 61,
+      "community": 125,
       "norm_label": "test_a_conflicting_pull_request_is_refused_with_a_message()"
     },
     {
@@ -4626,7 +4626,7 @@
       "source_location": "L307",
       "_origin": "ast",
       "id": "tests_live_test_live_pr_lifecycle_rationale_307",
-      "community": 61,
+      "community": 125,
       "norm_label": "a pr github cannot merge must come back through `(ok, err, _)` as a readable"
     },
     {
@@ -5236,7 +5236,7 @@
       "source_location": "L75",
       "_origin": "ast",
       "id": "tests_test_branch_and_sync_test_pull_ff_fast_forwards_to_the_remote",
-      "community": 40,
+      "community": 36,
       "norm_label": "test_pull_ff_fast_forwards_to_the_remote()"
     },
     {
@@ -5986,7 +5986,7 @@
       "source_location": "L82",
       "_origin": "ast",
       "id": "tests_test_gui_thread_wired",
-      "community": 116,
+      "community": 50,
       "norm_label": "wired()"
     },
     {
@@ -6086,7 +6086,7 @@
       "source_location": "L83",
       "_origin": "ast",
       "id": "tests_test_gui_thread_rationale_83",
-      "community": 116,
+      "community": 50,
       "norm_label": "a page and tracker set up as if the detail panel were open on head."
     },
     {
@@ -6726,7 +6726,7 @@
       "source_location": "L127",
       "_origin": "ast",
       "id": "tests_test_pr_review_logic_test_splits_a_patch_into_kinds",
-      "community": 108,
+      "community": 47,
       "norm_label": "test_splits_a_patch_into_kinds()"
     },
     {
@@ -6736,7 +6736,7 @@
       "source_location": "L132",
       "_origin": "ast",
       "id": "tests_test_pr_review_logic_test_strips_the_leading_diff_marker",
-      "community": 108,
+      "community": 47,
       "norm_label": "test_strips_the_leading_diff_marker()"
     },
     {
@@ -6746,7 +6746,7 @@
       "source_location": "L139",
       "_origin": "ast",
       "id": "tests_test_pr_review_logic_test_numbers_lines_against_the_new_file",
-      "community": 108,
+      "community": 47,
       "norm_label": "test_numbers_lines_against_the_new_file()"
     },
     {
@@ -6756,7 +6756,7 @@
       "source_location": "L150",
       "_origin": "ast",
       "id": "tests_test_pr_review_logic_test_second_hunk_restarts_numbering_from_its_header",
-      "community": 108,
+      "community": 47,
       "norm_label": "test_second_hunk_restarts_numbering_from_its_header()"
     },
     {
@@ -6766,7 +6766,7 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "tests_test_pr_review_logic_test_no_newline_marker_is_dropped",
-      "community": 108,
+      "community": 47,
       "norm_label": "test_no_newline_marker_is_dropped()"
     },
     {
@@ -6776,7 +6776,7 @@
       "source_location": "L160",
       "_origin": "ast",
       "id": "tests_test_pr_review_logic_test_binary_or_missing_patch_renders_nothing",
-      "community": 108,
+      "community": 47,
       "norm_label": "test_binary_or_missing_patch_renders_nothing()"
     },
     {
@@ -6786,7 +6786,7 @@
       "source_location": "L170",
       "_origin": "ast",
       "id": "tests_test_pr_review_logic_test_hunk_header_without_a_count_is_understood",
-      "community": 108,
+      "community": 47,
       "norm_label": "test_hunk_header_without_a_count_is_understood()"
     },
     {
@@ -6836,7 +6836,7 @@
       "source_location": "L161",
       "_origin": "ast",
       "id": "tests_test_pr_review_logic_rationale_161",
-      "community": 108,
+      "community": 47,
       "norm_label": "github omits `patch` for binary and very large files. returning a single blank"
     },
     {
@@ -6976,7 +6976,7 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "tests_test_recorded_payloads_test_a_lone_carriage_return_inside_a_line_is_left_alone",
-      "community": 108,
+      "community": 82,
       "norm_label": "test_a_lone_carriage_return_inside_a_line_is_left_alone()"
     },
     {
@@ -7066,7 +7066,7 @@
       "source_location": "L156",
       "_origin": "ast",
       "id": "tests_test_recorded_payloads_rationale_156",
-      "community": 108,
+      "community": 82,
       "norm_label": "only the line *terminator* is an artifact. a \\\\r in the middle of a line is real"
     },
     {
@@ -8146,7 +8146,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_auth_page",
-      "community": 23,
+      "community": 32,
       "norm_label": "auth_page.py"
     },
     {
@@ -8196,7 +8196,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "qwidget",
-      "community": 42,
+      "community": 81,
       "norm_label": "qwidget"
     },
     {
@@ -9436,7 +9436,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_commit_view",
-      "community": 110,
+      "community": 4,
       "norm_label": "commit_view.py"
     },
     {
@@ -9976,7 +9976,7 @@
       "source_location": "L1658",
       "_origin": "ast",
       "id": "ui_commit_view_commitviewpage_open_visualizer_help",
-      "community": 42,
+      "community": 6,
       "norm_label": "._open_visualizer_help()"
     },
     {
@@ -9986,7 +9986,7 @@
       "source_location": "L1662",
       "_origin": "ast",
       "id": "ui_commit_view_commitviewpage_open_pr_help",
-      "community": 1,
+      "community": 67,
       "norm_label": "._open_pr_help()"
     },
     {
@@ -10906,7 +10906,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_commit_view_widgets",
-      "community": 32,
+      "community": 113,
       "norm_label": "commit_view_widgets.py"
     },
     {
@@ -10926,7 +10926,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_filterpanel_init",
-      "community": 119,
+      "community": 113,
       "norm_label": ".__init__()"
     },
     {
@@ -11046,7 +11046,7 @@
       "source_location": "L214",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_orientbar",
-      "community": 132,
+      "community": 63,
       "norm_label": "_orientbar"
     },
     {
@@ -11056,7 +11056,7 @@
       "source_location": "L237",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_orientbar_init",
-      "community": 132,
+      "community": 63,
       "norm_label": ".__init__()"
     },
     {
@@ -11066,7 +11066,7 @@
       "source_location": "L266",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_orientbar_set_orientation",
-      "community": 132,
+      "community": 63,
       "norm_label": ".set_orientation()"
     },
     {
@@ -11076,7 +11076,7 @@
       "source_location": "L269",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_orientbar_set_active",
-      "community": 132,
+      "community": 63,
       "norm_label": "._set_active()"
     },
     {
@@ -11086,7 +11086,7 @@
       "source_location": "L274",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_tabbar",
-      "community": 63,
+      "community": 115,
       "norm_label": "_tabbar"
     },
     {
@@ -11096,7 +11096,7 @@
       "source_location": "L277",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_tabbar_init",
-      "community": 63,
+      "community": 115,
       "norm_label": ".__init__()"
     },
     {
@@ -11106,7 +11106,7 @@
       "source_location": "L306",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_tabbar_btn_style",
-      "community": 63,
+      "community": 115,
       "norm_label": "._btn_style()"
     },
     {
@@ -11116,7 +11116,7 @@
       "source_location": "L314",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_tabbar_select",
-      "community": 63,
+      "community": 115,
       "norm_label": "._select()"
     },
     {
@@ -11126,7 +11126,7 @@
       "source_location": "L324",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_tabbar_place_indicator",
-      "community": 63,
+      "community": 115,
       "norm_label": "._place_indicator()"
     },
     {
@@ -11136,7 +11136,7 @@
       "source_location": "L338",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_tabbar_resizeevent",
-      "community": 63,
+      "community": 115,
       "norm_label": ".resizeevent()"
     },
     {
@@ -11146,7 +11146,7 @@
       "source_location": "L345",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_tabbar_set_viewer_mode",
-      "community": 63,
+      "community": 115,
       "norm_label": ".set_viewer_mode()"
     },
     {
@@ -11256,7 +11256,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_commit_view_widgets_rationale_1",
-      "community": 32,
+      "community": 113,
       "norm_label": "self-contained widget classes used by commitviewpage.  these are small, presenta"
     },
     {
@@ -11616,7 +11616,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_components_explore_banner",
-      "community": 133,
+      "community": 81,
       "norm_label": "explore_banner.py"
     },
     {
@@ -11626,7 +11626,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "ui_components_explore_banner_explorebanner",
-      "community": 133,
+      "community": 81,
       "norm_label": "_explorebanner"
     },
     {
@@ -11636,7 +11636,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "ui_components_explore_banner_explorebanner_init",
-      "community": 133,
+      "community": 81,
       "norm_label": ".__init__()"
     },
     {
@@ -11646,7 +11646,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_components_explore_banner_rationale_1",
-      "community": 133,
+      "community": 81,
       "norm_label": "banner shown when the user is exploring a past commit."
     },
     {
@@ -12916,7 +12916,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog",
-      "community": 32,
+      "community": 111,
       "norm_label": "confirm_dialog.py"
     },
     {
@@ -12926,7 +12926,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout",
-      "community": 12,
+      "community": 111,
       "norm_label": "_flowlayout"
     },
     {
@@ -12936,7 +12936,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "qlayout",
-      "community": 12,
+      "community": 111,
       "norm_label": "qlayout"
     },
     {
@@ -12956,7 +12956,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_additem",
-      "community": 12,
+      "community": 111,
       "norm_label": ".additem()"
     },
     {
@@ -12966,7 +12966,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_count",
-      "community": 12,
+      "community": 111,
       "norm_label": ".count()"
     },
     {
@@ -12976,7 +12976,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_itemat",
-      "community": 12,
+      "community": 111,
       "norm_label": ".itemat()"
     },
     {
@@ -12986,7 +12986,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_takeat",
-      "community": 12,
+      "community": 111,
       "norm_label": ".takeat()"
     },
     {
@@ -12996,7 +12996,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_hasheightforwidth",
-      "community": 12,
+      "community": 111,
       "norm_label": ".hasheightforwidth()"
     },
     {
@@ -13006,7 +13006,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_heightforwidth",
-      "community": 12,
+      "community": 111,
       "norm_label": ".heightforwidth()"
     },
     {
@@ -13016,7 +13016,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_setgeometry",
-      "community": 12,
+      "community": 111,
       "norm_label": ".setgeometry()"
     },
     {
@@ -13026,7 +13026,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_sizehint",
-      "community": 12,
+      "community": 111,
       "norm_label": ".sizehint()"
     },
     {
@@ -13036,7 +13036,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_minimumsize",
-      "community": 12,
+      "community": 111,
       "norm_label": ".minimumsize()"
     },
     {
@@ -13046,7 +13046,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_flowlayout_do_layout",
-      "community": 12,
+      "community": 111,
       "norm_label": "._do_layout()"
     },
     {
@@ -13076,7 +13076,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_confirmdialog_setup_ui",
-      "community": 12,
+      "community": 111,
       "norm_label": "._setup_ui()"
     },
     {
@@ -13196,7 +13196,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_rationale_1",
-      "community": 32,
+      "community": 111,
       "norm_label": "styled confirmation and alert dialogs, plus convenience helpers."
     },
     {
@@ -13206,7 +13206,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "ui_dialogs_confirm_dialog_rationale_13",
-      "community": 12,
+      "community": 111,
       "norm_label": "layout that wraps items to the next row when the width is exceeded."
     },
     {
@@ -13326,7 +13326,7 @@
       "source_location": "L248",
       "_origin": "ast",
       "id": "ui_dialogs_conflict_dialog_conflictdialog_mousepressevent",
-      "community": 123,
+      "community": 65,
       "norm_label": ".mousepressevent()"
     },
     {
@@ -13416,7 +13416,7 @@
       "source_location": "L384",
       "_origin": "ast",
       "id": "ui_dialogs_conflict_dialog_pulldirtydialog_mousepressevent",
-      "community": 123,
+      "community": 65,
       "norm_label": ".mousepressevent()"
     },
     {
@@ -13516,7 +13516,7 @@
       "source_location": "L516",
       "_origin": "ast",
       "id": "ui_dialogs_conflict_dialog_navigatedirtydialog_mousepressevent",
-      "community": 123,
+      "community": 65,
       "norm_label": ".mousepressevent()"
     },
     {
@@ -13736,7 +13736,7 @@
       "source_location": "L954",
       "_origin": "ast",
       "id": "ui_dialogs_conflict_dialog_mergeconflictdialog_cancel",
-      "community": 123,
+      "community": 65,
       "norm_label": "._cancel()"
     },
     {
@@ -13756,7 +13756,7 @@
       "source_location": "L964",
       "_origin": "ast",
       "id": "ui_dialogs_conflict_dialog_mergeconflictdialog_resizeevent",
-      "community": 65,
+      "community": 27,
       "norm_label": ".resizeevent()"
     },
     {
@@ -13766,7 +13766,7 @@
       "source_location": "L969",
       "_origin": "ast",
       "id": "ui_dialogs_conflict_dialog_mergeconflictdialog_mousepressevent",
-      "community": 123,
+      "community": 65,
       "norm_label": ".mousepressevent()"
     },
     {
@@ -13846,7 +13846,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "ui_dialogs_crash_dialog_crashdialog",
-      "community": 67,
+      "community": 32,
       "norm_label": "crashdialog"
     },
     {
@@ -13856,7 +13856,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "ui_dialogs_crash_dialog_crashdialog_init",
-      "community": 67,
+      "community": 32,
       "norm_label": ".__init__()"
     },
     {
@@ -13866,7 +13866,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "ui_dialogs_crash_dialog_crashdialog_setup_ui",
-      "community": 67,
+      "community": 32,
       "norm_label": "._setup_ui()"
     },
     {
@@ -13876,7 +13876,7 @@
       "source_location": "L131",
       "_origin": "ast",
       "id": "ui_dialogs_crash_dialog_crashdialog_copy",
-      "community": 67,
+      "community": 32,
       "norm_label": "._copy()"
     },
     {
@@ -13896,7 +13896,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "ui_dialogs_crash_dialog_rationale_14",
-      "community": 67,
+      "community": 32,
       "norm_label": "non-blocking \"something went wrong\" report.      deliberately not a qmessagebo"
     },
     {
@@ -14026,7 +14026,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_dialogs_init_dialog",
-      "community": 25,
+      "community": 32,
       "norm_label": "init_dialog.py"
     },
     {
@@ -14036,7 +14036,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "ui_dialogs_init_dialog_worker",
-      "community": 25,
+      "community": 121,
       "norm_label": "_worker"
     },
     {
@@ -14046,7 +14046,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "ui_dialogs_init_dialog_worker_init",
-      "community": 25,
+      "community": 121,
       "norm_label": ".__init__()"
     },
     {
@@ -14056,7 +14056,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "ui_dialogs_init_dialog_worker_run",
-      "community": 25,
+      "community": 121,
       "norm_label": ".run()"
     },
     {
@@ -14976,7 +14976,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "ui_dialogs_message_dialog_commitmessagedialog",
-      "community": 111,
+      "community": 57,
       "norm_label": "commitmessagedialog"
     },
     {
@@ -14986,7 +14986,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "ui_dialogs_message_dialog_commitmessagedialog_init",
-      "community": 111,
+      "community": 57,
       "norm_label": ".__init__()"
     },
     {
@@ -14996,7 +14996,7 @@
       "source_location": "L131",
       "_origin": "ast",
       "id": "ui_dialogs_message_dialog_commitmessagedialog_on_save",
-      "community": 111,
+      "community": 57,
       "norm_label": "._on_save()"
     },
     {
@@ -15006,7 +15006,7 @@
       "source_location": "L135",
       "_origin": "ast",
       "id": "ui_dialogs_message_dialog_commitmessagedialog_get_body",
-      "community": 111,
+      "community": 57,
       "norm_label": ".get_body()"
     },
     {
@@ -15016,7 +15016,7 @@
       "source_location": "L138",
       "_origin": "ast",
       "id": "ui_dialogs_message_dialog_commitmessagedialog_get_message",
-      "community": 111,
+      "community": 57,
       "norm_label": ".get_message()"
     },
     {
@@ -15026,7 +15026,7 @@
       "source_location": "L141",
       "_origin": "ast",
       "id": "ui_dialogs_message_dialog_commitmessagedialog_showevent",
-      "community": 111,
+      "community": 57,
       "norm_label": ".showevent()"
     },
     {
@@ -15046,7 +15046,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "ui_dialogs_message_dialog_rationale_13",
-      "community": 111,
+      "community": 57,
       "norm_label": "dark-themed single-line input dialog (commit message, branch name, etc.)."
     },
     {
@@ -15066,7 +15066,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_prhelpdialog",
-      "community": 1,
+      "community": 67,
       "norm_label": "prhelpdialog"
     },
     {
@@ -15076,7 +15076,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_prhelpdialog_init",
-      "community": 1,
+      "community": 67,
       "norm_label": ".__init__()"
     },
     {
@@ -15086,7 +15086,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_prhelpdialog_build",
-      "community": 1,
+      "community": 67,
       "norm_label": "._build()"
     },
     {
@@ -15096,7 +15096,7 @@
       "source_location": "L117",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_prhelpdialog_tab_style",
-      "community": 1,
+      "community": 67,
       "norm_label": "._tab_style()"
     },
     {
@@ -15106,7 +15106,7 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_prhelpdialog_switch_tab",
-      "community": 1,
+      "community": 67,
       "norm_label": "._switch_tab()"
     },
     {
@@ -15116,7 +15116,7 @@
       "source_location": "L143",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_prhelpdialog_build_overview_page",
-      "community": 1,
+      "community": 67,
       "norm_label": "._build_overview_page()"
     },
     {
@@ -15126,7 +15126,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_py_qscrollarea",
-      "community": 1,
+      "community": 67,
       "norm_label": "qscrollarea"
     },
     {
@@ -15136,7 +15136,7 @@
       "source_location": "L162",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_prhelpdialog_build_actions_page",
-      "community": 1,
+      "community": 67,
       "norm_label": "._build_actions_page()"
     },
     {
@@ -15146,7 +15146,7 @@
       "source_location": "L184",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_prhelpdialog_overview_row",
-      "community": 1,
+      "community": 67,
       "norm_label": "._overview_row()"
     },
     {
@@ -15156,7 +15156,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_py_qwidget",
-      "community": 1,
+      "community": 67,
       "norm_label": "qwidget"
     },
     {
@@ -15166,7 +15166,7 @@
       "source_location": "L221",
       "_origin": "ast",
       "id": "ui_dialogs_pr_help_dialog_prhelpdialog_action_row",
-      "community": 1,
+      "community": 67,
       "norm_label": "._action_row()"
     },
     {
@@ -15186,7 +15186,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_dialogs_pr_open_wizard",
-      "community": 81,
+      "community": 32,
       "norm_label": "pr_open_wizard.py"
     },
     {
@@ -15196,7 +15196,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "ui_dialogs_pr_open_wizard_branch_to_title",
-      "community": 81,
+      "community": 20,
       "norm_label": "_branch_to_title()"
     },
     {
@@ -15366,7 +15366,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_dialogs_pr_open_wizard_rationale_1",
-      "community": 81,
+      "community": 32,
       "norm_label": "pr open wizard \u2014 2-step modal overlay: push \u2192 open pr."
     },
     {
@@ -15376,7 +15376,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "ui_dialogs_pr_open_wizard_rationale_15",
-      "community": 81,
+      "community": 20,
       "norm_label": "convert 'feature/add-login' \u2192 'add login'."
     },
     {
@@ -15446,7 +15446,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_strip_init",
-      "community": 42,
+      "community": 6,
       "norm_label": ".__init__()"
     },
     {
@@ -15586,7 +15586,7 @@
       "source_location": "L84",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_flagstrip_init",
-      "community": 42,
+      "community": 6,
       "norm_label": ".__init__()"
     },
     {
@@ -15666,7 +15666,7 @@
       "source_location": "L155",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_visualizerhelpdialog",
-      "community": 42,
+      "community": 6,
       "norm_label": "visualizerhelpdialog"
     },
     {
@@ -15676,7 +15676,7 @@
       "source_location": "L157",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_visualizerhelpdialog_init",
-      "community": 42,
+      "community": 6,
       "norm_label": ".__init__()"
     },
     {
@@ -15686,7 +15686,7 @@
       "source_location": "L164",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_visualizerhelpdialog_build",
-      "community": 42,
+      "community": 6,
       "norm_label": "._build()"
     },
     {
@@ -15696,7 +15696,7 @@
       "source_location": "L237",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_visualizerhelpdialog_tab_style",
-      "community": 42,
+      "community": 6,
       "norm_label": "._tab_style()"
     },
     {
@@ -15706,7 +15706,7 @@
       "source_location": "L254",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_visualizerhelpdialog_switch_tab",
-      "community": 42,
+      "community": 6,
       "norm_label": "._switch_tab()"
     },
     {
@@ -15716,7 +15716,7 @@
       "source_location": "L263",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_visualizerhelpdialog_build_graph_page",
-      "community": 42,
+      "community": 6,
       "norm_label": "._build_graph_page()"
     },
     {
@@ -15726,7 +15726,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_py_qscrollarea",
-      "community": 42,
+      "community": 6,
       "norm_label": "qscrollarea"
     },
     {
@@ -15736,7 +15736,7 @@
       "source_location": "L282",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_visualizerhelpdialog_build_actions_page",
-      "community": 42,
+      "community": 6,
       "norm_label": "._build_actions_page()"
     },
     {
@@ -15746,7 +15746,7 @@
       "source_location": "L304",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_visualizerhelpdialog_graph_row",
-      "community": 42,
+      "community": 6,
       "norm_label": "._graph_row()"
     },
     {
@@ -15756,7 +15756,7 @@
       "source_location": "L335",
       "_origin": "ast",
       "id": "ui_dialogs_visualizer_help_dialog_visualizerhelpdialog_action_row",
-      "community": 42,
+      "community": 6,
       "norm_label": "._action_row()"
     },
     {
@@ -15786,7 +15786,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_main_window",
-      "community": 26,
+      "community": 62,
       "norm_label": "main_window.py"
     },
     {
@@ -16173,7 +16173,7 @@
       "label": ".add_page()",
       "file_type": "code",
       "source_file": "ui/main_window.py",
-      "source_location": "L614",
+      "source_location": "L616",
       "_origin": "ast",
       "id": "ui_main_window_mainwindow_add_page",
       "community": 58,
@@ -16183,7 +16183,7 @@
       "label": ".show_page()",
       "file_type": "code",
       "source_file": "ui/main_window.py",
-      "source_location": "L618",
+      "source_location": "L620",
       "_origin": "ast",
       "id": "ui_main_window_mainwindow_show_page",
       "community": 58,
@@ -16193,7 +16193,7 @@
       "label": ".set_user()",
       "file_type": "code",
       "source_file": "ui/main_window.py",
-      "source_location": "L628",
+      "source_location": "L630",
       "_origin": "ast",
       "id": "ui_main_window_mainwindow_set_user",
       "community": 58,
@@ -16203,7 +16203,7 @@
       "label": "._start_update_check()",
       "file_type": "code",
       "source_file": "ui/main_window.py",
-      "source_location": "L634",
+      "source_location": "L636",
       "_origin": "ast",
       "id": "ui_main_window_mainwindow_start_update_check",
       "community": 58,
@@ -16213,7 +16213,7 @@
       "label": "._on_update_check_done()",
       "file_type": "code",
       "source_file": "ui/main_window.py",
-      "source_location": "L650",
+      "source_location": "L652",
       "_origin": "ast",
       "id": "ui_main_window_mainwindow_on_update_check_done",
       "community": 58,
@@ -16223,7 +16223,7 @@
       "label": "._on_update_thread_done()",
       "file_type": "code",
       "source_file": "ui/main_window.py",
-      "source_location": "L657",
+      "source_location": "L659",
       "_origin": "ast",
       "id": "ui_main_window_mainwindow_on_update_thread_done",
       "community": 58,
@@ -16233,7 +16233,7 @@
       "label": ".set_repo_name()",
       "file_type": "code",
       "source_file": "ui/main_window.py",
-      "source_location": "L661",
+      "source_location": "L663",
       "_origin": "ast",
       "id": "ui_main_window_mainwindow_set_repo_name",
       "community": 58,
@@ -16243,7 +16243,7 @@
       "label": "._on_back()",
       "file_type": "code",
       "source_file": "ui/main_window.py",
-      "source_location": "L664",
+      "source_location": "L666",
       "_origin": "ast",
       "id": "ui_main_window_mainwindow_on_back",
       "community": 58,
@@ -16253,7 +16253,7 @@
       "label": "._on_logout()",
       "file_type": "code",
       "source_file": "ui/main_window.py",
-      "source_location": "L670",
+      "source_location": "L672",
       "_origin": "ast",
       "id": "ui_main_window_mainwindow_on_logout",
       "community": 58,
@@ -16306,7 +16306,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_panels_all_changes_popup",
-      "community": 32,
+      "community": 11,
       "norm_label": "all_changes_popup.py"
     },
     {
@@ -16396,7 +16396,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_panels_all_changes_popup_rationale_1",
-      "community": 32,
+      "community": 11,
       "norm_label": "full-screen overlay showing every file's before/after changes."
     },
     {
@@ -16416,7 +16416,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_panels_changes_panel",
-      "community": 32,
+      "community": 11,
       "norm_label": "changes_panel.py"
     },
     {
@@ -16536,7 +16536,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_panels_changes_panel_rationale_1",
-      "community": 32,
+      "community": 11,
       "norm_label": "slide-in panel showing a single file's diff."
     },
     {
@@ -16556,7 +16556,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_panels_detail_panel",
-      "community": 32,
+      "community": 11,
       "norm_label": "detail_panel.py"
     },
     {
@@ -16586,7 +16586,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_headeravatar_set_author",
-      "community": 17,
+      "community": 124,
       "norm_label": ".set_author()"
     },
     {
@@ -16726,7 +16726,7 @@
       "source_location": "L652",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_detailpanel_populate_files",
-      "community": 17,
+      "community": 124,
       "norm_label": "._populate_files()"
     },
     {
@@ -17036,7 +17036,7 @@
       "source_location": "L1032",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_detailpanel_show_commit",
-      "community": 17,
+      "community": 124,
       "norm_label": ".show_commit()"
     },
     {
@@ -17046,7 +17046,7 @@
       "source_location": "L1060",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_detailpanel_populate_stash_files",
-      "community": 50,
+      "community": 110,
       "norm_label": "._populate_stash_files()"
     },
     {
@@ -17056,7 +17056,7 @@
       "source_location": "L1116",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_detailpanel_on_include_changed",
-      "community": 11,
+      "community": 17,
       "norm_label": "._on_include_changed()"
     },
     {
@@ -17076,7 +17076,7 @@
       "source_location": "L1131",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_detailpanel_refresh_save_btn_label",
-      "community": 11,
+      "community": 17,
       "norm_label": "._refresh_save_btn_label()"
     },
     {
@@ -17086,7 +17086,7 @@
       "source_location": "L1141",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_detailpanel_update_uncommitted_files",
-      "community": 11,
+      "community": 17,
       "norm_label": ".update_uncommitted_files()"
     },
     {
@@ -17126,7 +17126,7 @@
       "source_location": "L1290",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_detailpanel_reposition",
-      "community": 17,
+      "community": 124,
       "norm_label": ".reposition()"
     },
     {
@@ -17156,7 +17156,7 @@
       "source_location": "L1303",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_detailpanel_place",
-      "community": 17,
+      "community": 124,
       "norm_label": "._place()"
     },
     {
@@ -17166,7 +17166,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_rationale_1",
-      "community": 32,
+      "community": 11,
       "norm_label": "main commit detail panel \u2014 slides in from the right."
     },
     {
@@ -17216,7 +17216,7 @@
       "source_location": "L1132",
       "_origin": "ast",
       "id": "ui_panels_detail_panel_rationale_1132",
-      "community": 11,
+      "community": 17,
       "norm_label": "make the exclusion visible on the button itself, so a user cannot save a"
     },
     {
@@ -17296,7 +17296,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "ui_panels_diff_renderer_trunc",
-      "community": 32,
+      "community": 11,
       "norm_label": "_trunc()"
     },
     {
@@ -17306,7 +17306,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "ui_panels_diff_renderer_close_btn_style",
-      "community": 32,
+      "community": 11,
       "norm_label": "_close_btn_style()"
     },
     {
@@ -17326,7 +17326,7 @@
       "source_location": "L101",
       "_origin": "ast",
       "id": "ui_panels_diff_renderer_chunk_lines",
-      "community": 55,
+      "community": 11,
       "norm_label": "_chunk_lines()"
     },
     {
@@ -17516,7 +17516,7 @@
       "source_location": "L406",
       "_origin": "ast",
       "id": "ui_panels_diff_renderer_divider",
-      "community": 124,
+      "community": 11,
       "norm_label": "_divider()"
     },
     {
@@ -17526,7 +17526,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "ui_panels_diff_renderer_py_qframe",
-      "community": 124,
+      "community": 11,
       "norm_label": "qframe"
     },
     {
@@ -17566,7 +17566,7 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "ui_panels_diff_renderer_rationale_102",
-      "community": 55,
+      "community": 11,
       "norm_label": "split (line_num, text) pairs into consecutive groups."
     },
     {
@@ -17606,7 +17606,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_panels_position_panel",
-      "community": 32,
+      "community": 19,
       "norm_label": "position_panel.py"
     },
     {
@@ -17876,7 +17876,7 @@
       "source_location": "L131",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_patch_lines",
-      "community": 108,
+      "community": 47,
       "norm_label": "_patch_lines()"
     },
     {
@@ -17966,7 +17966,7 @@
       "source_location": "L569",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_prrow_fetch_detail",
-      "community": 5,
+      "community": 82,
       "norm_label": "._fetch_detail()"
     },
     {
@@ -18216,7 +18216,7 @@
       "source_location": "L975",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel",
-      "community": 5,
+      "community": 12,
       "norm_label": "pullrequestspanel"
     },
     {
@@ -18226,7 +18226,7 @@
       "source_location": "L988",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_init",
-      "community": 5,
+      "community": 12,
       "norm_label": ".__init__()"
     },
     {
@@ -18236,7 +18236,7 @@
       "source_location": "L1119",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_set_approval_count",
-      "community": 5,
+      "community": 12,
       "norm_label": ".set_approval_count()"
     },
     {
@@ -18246,7 +18246,7 @@
       "source_location": "L1143",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_rows",
-      "community": 5,
+      "community": 12,
       "norm_label": "._rows()"
     },
     {
@@ -18256,7 +18256,7 @@
       "source_location": "L1151",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_load",
-      "community": 5,
+      "community": 12,
       "norm_label": ".load()"
     },
     {
@@ -18266,7 +18266,7 @@
       "source_location": "L1171",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_update_commits",
-      "community": 5,
+      "community": 12,
       "norm_label": ".update_commits()"
     },
     {
@@ -18276,7 +18276,7 @@
       "source_location": "L1177",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_do_refresh",
-      "community": 5,
+      "community": 12,
       "norm_label": "._do_refresh()"
     },
     {
@@ -18286,7 +18286,7 @@
       "source_location": "L1184",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_show_status",
-      "community": 5,
+      "community": 12,
       "norm_label": "._show_status()"
     },
     {
@@ -18296,7 +18296,7 @@
       "source_location": "L1188",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_filter_style",
-      "community": 5,
+      "community": 12,
       "norm_label": "._filter_style()"
     },
     {
@@ -18306,7 +18306,7 @@
       "source_location": "L1206",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_set_filter",
-      "community": 5,
+      "community": 12,
       "norm_label": "._set_filter()"
     },
     {
@@ -18316,7 +18316,7 @@
       "source_location": "L1213",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_fetch_prs",
-      "community": 5,
+      "community": 12,
       "norm_label": "._fetch_prs()"
     },
     {
@@ -18326,7 +18326,7 @@
       "source_location": "L1223",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_on_prs_loaded",
-      "community": 5,
+      "community": 12,
       "norm_label": "._on_prs_loaded()"
     },
     {
@@ -18336,7 +18336,7 @@
       "source_location": "L1228",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_update_filter_counts",
-      "community": 5,
+      "community": 12,
       "norm_label": "._update_filter_counts()"
     },
     {
@@ -18346,7 +18346,7 @@
       "source_location": "L1236",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_render_prs",
-      "community": 5,
+      "community": 12,
       "norm_label": "._render_prs()"
     },
     {
@@ -18356,7 +18356,7 @@
       "source_location": "L1263",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_clear_rows",
-      "community": 5,
+      "community": 12,
       "norm_label": "._clear_rows()"
     },
     {
@@ -18366,7 +18366,7 @@
       "source_location": "L1272",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_on_approve",
-      "community": 5,
+      "community": 12,
       "norm_label": "._on_approve()"
     },
     {
@@ -18376,7 +18376,7 @@
       "source_location": "L1275",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_submit_approve",
-      "community": 5,
+      "community": 12,
       "norm_label": "._submit_approve()"
     },
     {
@@ -18386,7 +18386,7 @@
       "source_location": "L1282",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_on_close",
-      "community": 5,
+      "community": 12,
       "norm_label": "._on_close()"
     },
     {
@@ -18396,7 +18396,7 @@
       "source_location": "L1285",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_submit_close",
-      "community": 5,
+      "community": 12,
       "norm_label": "._submit_close()"
     },
     {
@@ -18406,7 +18406,7 @@
       "source_location": "L1292",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_merge_via_api",
-      "community": 5,
+      "community": 12,
       "norm_label": ".merge_via_api()"
     },
     {
@@ -18416,7 +18416,7 @@
       "source_location": "L1297",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_submit_merge",
-      "community": 5,
+      "community": 12,
       "norm_label": "._submit_merge()"
     },
     {
@@ -18426,7 +18426,7 @@
       "source_location": "L1304",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_pullrequestspanel_on_action_done",
-      "community": 5,
+      "community": 12,
       "norm_label": "._on_action_done()"
     },
     {
@@ -18476,7 +18476,7 @@
       "source_location": "L132",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_rationale_132",
-      "community": 108,
+      "community": 47,
       "norm_label": "turn a unified diff into (kind, text, line_number) tuples.      github hands b"
     },
     {
@@ -18536,7 +18536,7 @@
       "source_location": "L976",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_rationale_976",
-      "community": 5,
+      "community": 12,
       "norm_label": "full-page pr inbox shown in the collaboration tab."
     },
     {
@@ -18546,7 +18546,7 @@
       "source_location": "L1152",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_rationale_1152",
-      "community": 5,
+      "community": 12,
       "norm_label": "load the pr inbox for a repo."
     },
     {
@@ -18556,7 +18556,7 @@
       "source_location": "L1172",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_rationale_1172",
-      "community": 5,
+      "community": 12,
       "norm_label": "refresh commits for hover highlighting without re-fetching prs."
     },
     {
@@ -18566,7 +18566,7 @@
       "source_location": "L1293",
       "_origin": "ast",
       "id": "ui_panels_pr_panel_rationale_1293",
-      "community": 5,
+      "community": 12,
       "norm_label": "called by commit_view after conflict check passes (no conflicts)."
     },
     {
@@ -18656,7 +18656,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_avatar",
-      "community": 125,
+      "community": 57,
       "norm_label": "_avatar"
     },
     {
@@ -18666,7 +18666,7 @@
       "source_location": "L82",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_avatar_init",
-      "community": 125,
+      "community": 57,
       "norm_label": ".__init__()"
     },
     {
@@ -18676,7 +18676,7 @@
       "source_location": "L90",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_avatar_set_pixmap",
-      "community": 125,
+      "community": 57,
       "norm_label": ".set_pixmap()"
     },
     {
@@ -18686,7 +18686,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_py_qpixmap",
-      "community": 125,
+      "community": 57,
       "norm_label": "qpixmap"
     },
     {
@@ -18696,7 +18696,7 @@
       "source_location": "L96",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_avatar_paintevent",
-      "community": 125,
+      "community": 57,
       "norm_label": ".paintevent()"
     },
     {
@@ -18706,7 +18706,7 @@
       "source_location": "L127",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_scollabrow",
-      "community": 125,
+      "community": 57,
       "norm_label": "_scollabrow"
     },
     {
@@ -18716,7 +18716,7 @@
       "source_location": "L137",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_scollabrow_init",
-      "community": 125,
+      "community": 57,
       "norm_label": ".__init__()"
     },
     {
@@ -18726,7 +18726,7 @@
       "source_location": "L207",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_scollabrow_fetch",
-      "community": 125,
+      "community": 57,
       "norm_label": "._fetch()"
     },
     {
@@ -18736,7 +18736,7 @@
       "source_location": "L222",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_skeleton",
-      "community": 8,
+      "community": 57,
       "norm_label": "_skeleton"
     },
     {
@@ -18746,7 +18746,7 @@
       "source_location": "L223",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_skeleton_init",
-      "community": 8,
+      "community": 57,
       "norm_label": ".__init__()"
     },
     {
@@ -18756,7 +18756,7 @@
       "source_location": "L227",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_skeleton_paintevent",
-      "community": 8,
+      "community": 57,
       "norm_label": ".paintevent()"
     },
     {
@@ -18766,7 +18766,7 @@
       "source_location": "L245",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_section_lbl",
-      "community": 8,
+      "community": 57,
       "norm_label": "_section_lbl()"
     },
     {
@@ -18786,7 +18786,7 @@
       "source_location": "L254",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_divider",
-      "community": 8,
+      "community": 57,
       "norm_label": "_divider()"
     },
     {
@@ -18796,7 +18796,7 @@
       "source_location": "",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_py_qframe",
-      "community": 8,
+      "community": 57,
       "norm_label": "qframe"
     },
     {
@@ -18806,7 +18806,7 @@
       "source_location": "L275",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_iconstat",
-      "community": 8,
+      "community": 57,
       "norm_label": "_iconstat"
     },
     {
@@ -18816,7 +18816,7 @@
       "source_location": "L276",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_iconstat_init",
-      "community": 8,
+      "community": 57,
       "norm_label": ".__init__()"
     },
     {
@@ -18826,7 +18826,7 @@
       "source_location": "L292",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_iconstat_set_count",
-      "community": 8,
+      "community": 57,
       "norm_label": ".set_count()"
     },
     {
@@ -18846,7 +18846,7 @@
       "source_location": "L311",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_settingspanel_init",
-      "community": 8,
+      "community": 57,
       "norm_label": ".__init__()"
     },
     {
@@ -18906,7 +18906,7 @@
       "source_location": "L805",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_settingspanel_on_invite",
-      "community": 111,
+      "community": 57,
       "norm_label": "._on_invite()"
     },
     {
@@ -18996,7 +18996,7 @@
       "source_location": "L978",
       "_origin": "ast",
       "id": "ui_panels_settings_panel_settingspanel_apply_repo_info",
-      "community": 8,
+      "community": 57,
       "norm_label": "._apply_repo_info()"
     },
     {
@@ -19076,14 +19076,14 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_repo_page",
-      "community": 32,
+      "community": 23,
       "norm_label": "repo_page.py"
     },
     {
       "label": "_remote_owner()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L25",
+      "source_location": "L26",
       "_origin": "ast",
       "id": "ui_repo_page_remote_owner",
       "community": 48,
@@ -19093,17 +19093,17 @@
       "label": "_remote_url()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L39",
+      "source_location": "L40",
       "_origin": "ast",
       "id": "ui_repo_page_remote_url",
-      "community": 32,
+      "community": 23,
       "norm_label": "_remote_url()"
     },
     {
       "label": "_remote_repo()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L49",
+      "source_location": "L50",
       "_origin": "ast",
       "id": "ui_repo_page_remote_repo",
       "community": 48,
@@ -19113,17 +19113,17 @@
       "label": "_RoleBadge",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L63",
+      "source_location": "L64",
       "_origin": "ast",
       "id": "ui_repo_page_rolebadge",
-      "community": 46,
+      "community": 123,
       "norm_label": "_rolebadge"
     },
     {
       "label": ".__init__()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L76",
+      "source_location": "L77",
       "_origin": "ast",
       "id": "ui_repo_page_rolebadge_init",
       "community": 46,
@@ -19133,37 +19133,37 @@
       "label": ".start()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L82",
+      "source_location": "L83",
       "_origin": "ast",
       "id": "ui_repo_page_rolebadge_start",
-      "community": 14,
+      "community": 123,
       "norm_label": ".start()"
     },
     {
       "label": "._fetch()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L90",
+      "source_location": "L91",
       "_origin": "ast",
       "id": "ui_repo_page_rolebadge_fetch",
-      "community": 46,
+      "community": 123,
       "norm_label": "._fetch()"
     },
     {
       "label": "._apply()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L119",
+      "source_location": "L120",
       "_origin": "ast",
       "id": "ui_repo_page_rolebadge_apply",
-      "community": 46,
+      "community": 123,
       "norm_label": "._apply()"
     },
     {
       "label": "DropZone",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L132",
+      "source_location": "L133",
       "_origin": "ast",
       "id": "ui_repo_page_dropzone",
       "community": 46,
@@ -19173,7 +19173,7 @@
       "label": ".__init__()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L135",
+      "source_location": "L136",
       "_origin": "ast",
       "id": "ui_repo_page_dropzone_init",
       "community": 46,
@@ -19183,7 +19183,7 @@
       "label": ".set_active()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L179",
+      "source_location": "L180",
       "_origin": "ast",
       "id": "ui_repo_page_dropzone_set_active",
       "community": 46,
@@ -19193,7 +19193,7 @@
       "label": ".paintEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L193",
+      "source_location": "L194",
       "_origin": "ast",
       "id": "ui_repo_page_dropzone_paintevent",
       "community": 46,
@@ -19203,7 +19203,7 @@
       "label": "RepoCard",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L207",
+      "source_location": "L208",
       "_origin": "ast",
       "id": "ui_repo_page_repocard",
       "community": 48,
@@ -19213,7 +19213,7 @@
       "label": ".__init__()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L214",
+      "source_location": "L215",
       "_origin": "ast",
       "id": "ui_repo_page_repocard_init",
       "community": 48,
@@ -19223,7 +19223,7 @@
       "label": "._fetch_stats()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L307",
+      "source_location": "L308",
       "_origin": "ast",
       "id": "ui_repo_page_repocard_fetch_stats",
       "community": 48,
@@ -19233,7 +19233,7 @@
       "label": "._on_stats()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L352",
+      "source_location": "L353",
       "_origin": "ast",
       "id": "ui_repo_page_repocard_on_stats",
       "community": 46,
@@ -19243,7 +19243,7 @@
       "label": "._on_remote_deleted()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L387",
+      "source_location": "L388",
       "_origin": "ast",
       "id": "ui_repo_page_repocard_on_remote_deleted",
       "community": 48,
@@ -19253,7 +19253,7 @@
       "label": "._on_remote_private()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L403",
+      "source_location": "L404",
       "_origin": "ast",
       "id": "ui_repo_page_repocard_on_remote_private",
       "community": 48,
@@ -19263,7 +19263,7 @@
       "label": "._apply_style()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L417",
+      "source_location": "L418",
       "_origin": "ast",
       "id": "ui_repo_page_repocard_apply_style",
       "community": 48,
@@ -19273,7 +19273,7 @@
       "label": ".enterEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L429",
+      "source_location": "L430",
       "_origin": "ast",
       "id": "ui_repo_page_repocard_enterevent",
       "community": 48,
@@ -19283,7 +19283,7 @@
       "label": ".leaveEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L434",
+      "source_location": "L435",
       "_origin": "ast",
       "id": "ui_repo_page_repocard_leaveevent",
       "community": 48,
@@ -19293,7 +19293,7 @@
       "label": ".mousePressEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L439",
+      "source_location": "L440",
       "_origin": "ast",
       "id": "ui_repo_page_repocard_mousepressevent",
       "community": 48,
@@ -19303,7 +19303,7 @@
       "label": "MissingRepoCard",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L445",
+      "source_location": "L446",
       "_origin": "ast",
       "id": "ui_repo_page_missingrepocard",
       "community": 46,
@@ -19313,7 +19313,7 @@
       "label": ".__init__()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L451",
+      "source_location": "L452",
       "_origin": "ast",
       "id": "ui_repo_page_missingrepocard_init",
       "community": 46,
@@ -19323,7 +19323,7 @@
       "label": "_norm_path()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L533",
+      "source_location": "L534",
       "_origin": "ast",
       "id": "ui_repo_page_norm_path",
       "community": 14,
@@ -19333,7 +19333,7 @@
       "label": "RepoPage",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L537",
+      "source_location": "L538",
       "_origin": "ast",
       "id": "ui_repo_page_repopage",
       "community": 14,
@@ -19343,7 +19343,7 @@
       "label": ".__init__()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L542",
+      "source_location": "L543",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_init",
       "community": 46,
@@ -19353,7 +19353,7 @@
       "label": ".set_user()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L556",
+      "source_location": "L557",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_set_user",
       "community": 14,
@@ -19363,7 +19363,7 @@
       "label": "._setup_ui()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L567",
+      "source_location": "L568",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_setup_ui",
       "community": 46,
@@ -19373,7 +19373,7 @@
       "label": "._load_saved()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L643",
+      "source_location": "L644",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_load_saved",
       "community": 14,
@@ -19383,17 +19383,17 @@
       "label": "._validate_paths()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L661",
+      "source_location": "L662",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_validate_paths",
-      "community": 14,
+      "community": 123,
       "norm_label": "._validate_paths()"
     },
     {
       "label": "._on_validate_done()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L680",
+      "source_location": "L681",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_on_validate_done",
       "community": 14,
@@ -19403,17 +19403,17 @@
       "label": ".showEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L690",
+      "source_location": "L691",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_showevent",
-      "community": 14,
+      "community": 123,
       "norm_label": ".showevent()"
     },
     {
       "label": ".hideEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L695",
+      "source_location": "L696",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_hideevent",
       "community": 14,
@@ -19423,7 +19423,7 @@
       "label": "._persist()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L699",
+      "source_location": "L700",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_persist",
       "community": 14,
@@ -19433,7 +19433,7 @@
       "label": ".dragEnterEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L706",
+      "source_location": "L707",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_dragenterevent",
       "community": 14,
@@ -19443,7 +19443,7 @@
       "label": ".dragMoveEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L712",
+      "source_location": "L713",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_dragmoveevent",
       "community": 14,
@@ -19453,7 +19453,7 @@
       "label": ".dragLeaveEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L716",
+      "source_location": "L717",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_dragleaveevent",
       "community": 14,
@@ -19463,7 +19463,7 @@
       "label": ".dropEvent()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L719",
+      "source_location": "L720",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_dropevent",
       "community": 14,
@@ -19473,7 +19473,7 @@
       "label": ".add_repo()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L728",
+      "source_location": "L729",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_add_repo",
       "community": 14,
@@ -19483,7 +19483,7 @@
       "label": "._check_repo_access()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L747",
+      "source_location": "L748",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_check_repo_access",
       "community": 14,
@@ -19493,17 +19493,17 @@
       "label": "._on_access_check_done()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L764",
+      "source_location": "L765",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_on_access_check_done",
-      "community": 135,
+      "community": 14,
       "norm_label": "._on_access_check_done()"
     },
     {
       "label": "._do_add_repo()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L779",
+      "source_location": "L780",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_do_add_repo",
       "community": 14,
@@ -19513,7 +19513,7 @@
       "label": ".remove_repo()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L788",
+      "source_location": "L789",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_remove_repo",
       "community": 14,
@@ -19523,7 +19523,7 @@
       "label": "._open_instructions()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L798",
+      "source_location": "L799",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_open_instructions",
       "community": 0,
@@ -19533,7 +19533,7 @@
       "label": "._open_clone_dialog()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L802",
+      "source_location": "L803",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_open_clone_dialog",
       "community": 14,
@@ -19543,7 +19543,7 @@
       "label": "._on_cloned()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L807",
+      "source_location": "L808",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_on_cloned",
       "community": 14,
@@ -19553,7 +19553,7 @@
       "label": "._pick_folder()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L810",
+      "source_location": "L811",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_pick_folder",
       "community": 14,
@@ -19563,7 +19563,7 @@
       "label": "._handle_path()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L817",
+      "source_location": "L818",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_handle_path",
       "community": 14,
@@ -19573,7 +19573,7 @@
       "label": "._prompt_init()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L831",
+      "source_location": "L832",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_prompt_init",
       "community": 14,
@@ -19583,7 +19583,7 @@
       "label": "._locate_missing()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L844",
+      "source_location": "L845",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_locate_missing",
       "community": 14,
@@ -19593,7 +19593,7 @@
       "label": "._refresh_cards()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L867",
+      "source_location": "L868",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_refresh_cards",
       "community": 14,
@@ -19603,19 +19603,19 @@
       "label": "._show_empty_state()",
       "file_type": "code",
       "source_file": "ui/repo_page.py",
-      "source_location": "L904",
+      "source_location": "L905",
       "_origin": "ast",
       "id": "ui_repo_page_repopage_show_empty_state",
-      "community": 46,
+      "community": 14,
       "norm_label": "._show_empty_state()"
     },
     {
       "label": "Get the GitHub owner login by reading .git/config directly \u2014 no subprocess.",
       "file_type": "rationale",
       "source_file": "ui/repo_page.py",
-      "source_location": "L26",
+      "source_location": "L27",
       "_origin": "ast",
-      "id": "ui_repo_page_rationale_26",
+      "id": "ui_repo_page_rationale_27",
       "community": 48,
       "norm_label": "get the github owner login by reading .git/config directly \u2014 no subprocess."
     },
@@ -19623,19 +19623,19 @@
       "label": "Return the origin remote URL for a local repo, or '' if not found.",
       "file_type": "rationale",
       "source_file": "ui/repo_page.py",
-      "source_location": "L40",
+      "source_location": "L41",
       "_origin": "ast",
-      "id": "ui_repo_page_rationale_40",
-      "community": 32,
+      "id": "ui_repo_page_rationale_41",
+      "community": 23,
       "norm_label": "return the origin remote url for a local repo, or '' if not found."
     },
     {
       "label": "Get the GitHub repo name from .git/config origin URL.",
       "file_type": "rationale",
       "source_file": "ui/repo_page.py",
-      "source_location": "L50",
+      "source_location": "L51",
       "_origin": "ast",
-      "id": "ui_repo_page_rationale_50",
+      "id": "ui_repo_page_rationale_51",
       "community": 48,
       "norm_label": "get the github repo name from .git/config origin url."
     },
@@ -19643,19 +19643,19 @@
       "label": "Pill badge showing the current user's role in a repo.",
       "file_type": "rationale",
       "source_file": "ui/repo_page.py",
-      "source_location": "L64",
+      "source_location": "L65",
       "_origin": "ast",
-      "id": "ui_repo_page_rationale_64",
-      "community": 46,
+      "id": "ui_repo_page_rationale_65",
+      "community": 123,
       "norm_label": "pill badge showing the current user's role in a repo."
     },
     {
       "label": "Card shown when a saved repo path no longer exists.",
       "file_type": "rationale",
       "source_file": "ui/repo_page.py",
-      "source_location": "L446",
+      "source_location": "L447",
       "_origin": "ast",
-      "id": "ui_repo_page_rationale_446",
+      "id": "ui_repo_page_rationale_447",
       "community": 46,
       "norm_label": "card shown when a saved repo path no longer exists."
     },
@@ -19663,9 +19663,9 @@
       "label": "Decide what to do with a dropped/browsed path.",
       "file_type": "rationale",
       "source_file": "ui/repo_page.py",
-      "source_location": "L818",
+      "source_location": "L819",
       "_origin": "ast",
-      "id": "ui_repo_page_rationale_818",
+      "id": "ui_repo_page_rationale_819",
       "community": 14,
       "norm_label": "decide what to do with a dropped/browsed path."
     },
@@ -19673,9 +19673,9 @@
       "label": "Let user point to the new location of a missing repo.",
       "file_type": "rationale",
       "source_file": "ui/repo_page.py",
-      "source_location": "L845",
+      "source_location": "L846",
       "_origin": "ast",
-      "id": "ui_repo_page_rationale_845",
+      "id": "ui_repo_page_rationale_846",
       "community": 14,
       "norm_label": "let user point to the new location of a missing repo."
     },
@@ -19696,7 +19696,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "ui_welcome_splash_tinted_logo_pixmap",
-      "community": 80,
+      "community": 23,
       "norm_label": "_tinted_logo_pixmap()"
     },
     {
@@ -19996,7 +19996,7 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "ui_workers_commit_workers_commitdetailworker",
-      "community": 50,
+      "community": 3,
       "norm_label": "_commitdetailworker"
     },
     {
@@ -20016,7 +20016,7 @@
       "source_location": "L108",
       "_origin": "ast",
       "id": "ui_workers_commit_workers_commitdetailworker_run",
-      "community": 50,
+      "community": 3,
       "norm_label": ".run()"
     },
     {
@@ -20026,7 +20026,7 @@
       "source_location": "L123",
       "_origin": "ast",
       "id": "ui_workers_commit_workers_commitdetailworker_stash_for",
-      "community": 50,
+      "community": 110,
       "norm_label": "._stash_for()"
     },
     {
@@ -20146,7 +20146,7 @@
       "source_location": "L233",
       "_origin": "ast",
       "id": "ui_workers_commit_workers_uncommittedrefreshworker_run",
-      "community": 50,
+      "community": 110,
       "norm_label": ".run()"
     },
     {
@@ -20266,7 +20266,7 @@
       "source_location": "L124",
       "_origin": "ast",
       "id": "ui_workers_commit_workers_rationale_124",
-      "community": 50,
+      "community": 110,
       "norm_label": "the unsaved-changes section's data, resolved here rather than while painting."
     },
     {
@@ -20306,7 +20306,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_workers_repo_workers",
-      "community": 115,
+      "community": 1,
       "norm_label": "repo_workers.py"
     },
     {
@@ -20316,7 +20316,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "ui_workers_repo_workers_fetchreposworker",
-      "community": 115,
+      "community": 1,
       "norm_label": "_fetchreposworker"
     },
     {
@@ -20326,7 +20326,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "ui_workers_repo_workers_fetchreposworker_init",
-      "community": 115,
+      "community": 1,
       "norm_label": ".__init__()"
     },
     {
@@ -20336,7 +20336,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "ui_workers_repo_workers_fetchreposworker_run",
-      "community": 115,
+      "community": 1,
       "norm_label": ".run()"
     },
     {
@@ -20346,7 +20346,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "ui_workers_repo_workers_cloneworker",
-      "community": 115,
+      "community": 1,
       "norm_label": "_cloneworker"
     },
     {
@@ -20356,7 +20356,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "ui_workers_repo_workers_cloneworker_init",
-      "community": 115,
+      "community": 1,
       "norm_label": ".__init__()"
     },
     {
@@ -20366,7 +20366,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "ui_workers_repo_workers_cloneworker_run",
-      "community": 115,
+      "community": 1,
       "norm_label": ".run()"
     },
     {
@@ -20376,7 +20376,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "ui_workers_repo_workers_rationale_1",
-      "community": 115,
+      "community": 1,
       "norm_label": "background qthread workers for repo fetching and cloning."
     },
     {
@@ -21730,7 +21730,7 @@
       "contributor": null,
       "community": 7,
       "norm_label": "evogit / git dummy application",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit"
     },
     {
       "label": "main.py (Entry Point)",
@@ -21743,7 +21743,7 @@
       "contributor": null,
       "community": 103,
       "norm_label": "main.py (entry point)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_main_py"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_main_py"
     },
     {
       "label": "AuthPage",
@@ -21756,7 +21756,7 @@
       "contributor": null,
       "community": 93,
       "norm_label": "authpage",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_authpage"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_authpage"
     },
     {
       "label": "MainWindow",
@@ -21769,7 +21769,7 @@
       "contributor": null,
       "community": 104,
       "norm_label": "mainwindow",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_mainwindow"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_mainwindow"
     },
     {
       "label": "RepoPage",
@@ -21782,7 +21782,7 @@
       "contributor": null,
       "community": 107,
       "norm_label": "repopage",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_repopage"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_repopage"
     },
     {
       "label": "CommitViewPage",
@@ -21795,7 +21795,7 @@
       "contributor": null,
       "community": 79,
       "norm_label": "commitviewpage",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitviewpage"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitviewpage"
     },
     {
       "label": "github_auth.py (PAT-based Auth)",
@@ -21808,7 +21808,7 @@
       "contributor": null,
       "community": 102,
       "norm_label": "github_auth.py (pat-based auth)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_github_auth"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_github_auth"
     },
     {
       "label": "GitTracker",
@@ -21821,7 +21821,7 @@
       "contributor": null,
       "community": 79,
       "norm_label": "gittracker",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_gittracker"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_gittracker"
     },
     {
       "label": "CommitInfo (dataclass)",
@@ -21834,7 +21834,7 @@
       "contributor": null,
       "community": 96,
       "norm_label": "commitinfo (dataclass)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitinfo"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitinfo"
     },
     {
       "label": "core/ops/ (Git Operations Layer)",
@@ -21847,7 +21847,7 @@
       "contributor": null,
       "community": 79,
       "norm_label": "core/ops/ (git operations layer)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_core_ops"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_core_ops"
     },
     {
       "label": "core/storage/ (Persistence Layer)",
@@ -21860,7 +21860,7 @@
       "contributor": null,
       "community": 98,
       "norm_label": "core/storage/ (persistence layer)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_core_storage"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_core_storage"
     },
     {
       "label": "styles/theme.py (COLORS + make_global_style)",
@@ -21873,7 +21873,7 @@
       "contributor": null,
       "community": 84,
       "norm_label": "styles/theme.py (colors + make_global_style)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_styles_theme"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_styles_theme"
     },
     {
       "label": "SpatialCanvas",
@@ -21886,7 +21886,7 @@
       "contributor": null,
       "community": 83,
       "norm_label": "spatialcanvas",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_spatialcanvas"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_spatialcanvas"
     },
     {
       "label": "MiniMap",
@@ -21899,7 +21899,7 @@
       "contributor": null,
       "community": 105,
       "norm_label": "minimap",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_minimap"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_minimap"
     },
     {
       "label": "CommitNode (QGraphicsItem)",
@@ -21912,7 +21912,7 @@
       "contributor": null,
       "community": 97,
       "norm_label": "commitnode (qgraphicsitem)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitnode"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitnode"
     },
     {
       "label": "BranchLabel (QGraphicsItem)",
@@ -21925,7 +21925,7 @@
       "contributor": null,
       "community": 94,
       "norm_label": "branchlabel (qgraphicsitem)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_branchlabel"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_branchlabel"
     },
     {
       "label": "EdgeItem (QGraphicsItem)",
@@ -21938,7 +21938,7 @@
       "contributor": null,
       "community": 101,
       "norm_label": "edgeitem (qgraphicsitem)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_edgeitem"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_edgeitem"
     },
     {
       "label": "Lane Algorithm (_compute_lanes)",
@@ -21951,7 +21951,7 @@
       "contributor": null,
       "community": 83,
       "norm_label": "lane algorithm (_compute_lanes)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_lane_algorithm"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_lane_algorithm"
     },
     {
       "label": "DetailPanel",
@@ -21964,7 +21964,7 @@
       "contributor": null,
       "community": 84,
       "norm_label": "detailpanel",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_detailpanel"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_detailpanel"
     },
     {
       "label": "ChangesPanel (Slide-in Diff)",
@@ -21977,7 +21977,7 @@
       "contributor": null,
       "community": 95,
       "norm_label": "changespanel (slide-in diff)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_changespanel"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_changespanel"
     },
     {
       "label": "AllChangesPopup (Full-screen Overlay)",
@@ -21990,7 +21990,7 @@
       "contributor": null,
       "community": 92,
       "norm_label": "allchangespopup (full-screen overlay)",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_allchangespopup"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_allchangespopup"
     },
     {
       "label": "diff_renderer.py",
@@ -22003,7 +22003,7 @@
       "contributor": null,
       "community": 99,
       "norm_label": "diff_renderer.py",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_diff_renderer"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_diff_renderer"
     },
     {
       "label": "QThread Worker Pattern",
@@ -22016,7 +22016,7 @@
       "contributor": null,
       "community": 106,
       "norm_label": "qthread worker pattern",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_qthread_worker_pattern"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_qthread_worker_pattern"
     },
     {
       "label": "Diverged Branch Handling",
@@ -22029,7 +22029,7 @@
       "contributor": null,
       "community": 100,
       "norm_label": "diverged branch handling",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_diverged_branch_handling"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_diverged_branch_handling"
     },
     {
       "label": "evo-git-polish Development Initiative",
@@ -22042,7 +22042,7 @@
       "contributor": null,
       "community": 86,
       "norm_label": "evo-git-polish development initiative",
-      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evo_git_polish_initiative"
+      "id": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evo_git_polish_initiative"
     },
     {
       "label": "find-skills Skill (agents dir)",
@@ -22302,7 +22302,7 @@
       "contributor": null,
       "community": 7,
       "norm_label": "gitdummy logo (terracotta crash-test-dummy mascot icon)",
-      "id": "logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_png_gitdummy_logo"
+      "id": "logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_png_gitdummy_logo"
     }
   ],
   "links": [
@@ -22426,7 +22426,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L20",
+      "source_location": "L21",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "claude_skills_ui_ux_pro_max_scripts_core",
@@ -23501,7 +23501,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L199",
+      "source_location": "L201",
       "weight": 1.0,
       "source": "main_app_init",
       "target": "auth_github_auth_githubauth"
@@ -32466,7 +32466,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L327",
+      "source_location": "L329",
       "weight": 1.0,
       "source": "main",
       "target": "main_main",
@@ -32563,7 +32563,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L297",
+      "source_location": "L299",
       "weight": 1.0,
       "source": "main",
       "target": "ui_dialogs_add_account_dialog_addaccountdialog",
@@ -32684,7 +32684,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L344",
+      "source_location": "L346",
       "weight": 1.0,
       "source": "main_main",
       "target": "main_check_git_installed",
@@ -32776,7 +32776,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "main.py",
-      "source_location": "L306",
+      "source_location": "L308",
       "weight": 0.8,
       "source": "main_crashreporter",
       "target": "ui_dialogs_add_account_dialog_addaccountdialog",
@@ -32881,7 +32881,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L335",
+      "source_location": "L337",
       "weight": 1.0,
       "source": "main_main",
       "target": "main_install_crash_handlers",
@@ -32911,7 +32911,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L320",
+      "source_location": "L322",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_access_denied",
@@ -32921,7 +32921,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L296",
+      "source_location": "L298",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_add_account",
@@ -32931,7 +32931,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L282",
+      "source_location": "L284",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_auth_failed",
@@ -32941,7 +32941,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L272",
+      "source_location": "L274",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_auth_success",
@@ -32951,7 +32951,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L305",
+      "source_location": "L307",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_change_token",
@@ -32961,7 +32961,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L290",
+      "source_location": "L292",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_logout",
@@ -32971,7 +32971,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L310",
+      "source_location": "L312",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_repo_selected",
@@ -32981,7 +32981,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L258",
+      "source_location": "L260",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_splash_finished",
@@ -32991,7 +32991,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L302",
+      "source_location": "L304",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_switch_account",
@@ -33001,7 +33001,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L263",
+      "source_location": "L265",
       "weight": 1.0,
       "source": "main_app",
       "target": "main_app_on_token_expiring",
@@ -33041,7 +33041,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "main.py",
-      "source_location": "L306",
+      "source_location": "L308",
       "weight": 0.8,
       "source": "main_app",
       "target": "ui_dialogs_add_account_dialog_addaccountdialog",
@@ -33092,7 +33092,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L352",
+      "source_location": "L354",
       "weight": 1.0,
       "source": "main_main",
       "target": "main_app",
@@ -33170,7 +33170,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/main_window.py",
-      "source_location": "L604",
+      "source_location": "L606",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_init",
       "target": "qstackedwidget"
@@ -33181,7 +33181,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L212",
+      "source_location": "L214",
       "weight": 1.0,
       "source": "main_app_init",
       "target": "styles_theme_make_global_style"
@@ -33192,7 +33192,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L216",
+      "source_location": "L218",
       "weight": 1.0,
       "source": "main_app_init",
       "target": "ui_auth_page_authpage"
@@ -33203,7 +33203,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L220",
+      "source_location": "L222",
       "weight": 1.0,
       "source": "main_app_init",
       "target": "ui_commit_view_commitviewpage"
@@ -33214,7 +33214,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L217",
+      "source_location": "L219",
       "weight": 1.0,
       "source": "main_app_init",
       "target": "ui_main_window_mainwindow"
@@ -33225,7 +33225,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L219",
+      "source_location": "L221",
       "weight": 1.0,
       "source": "main_app_init",
       "target": "ui_repo_page_repopage"
@@ -33236,7 +33236,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L214",
+      "source_location": "L216",
       "weight": 1.0,
       "source": "main_app_init",
       "target": "ui_welcome_splash_welcomesplash"
@@ -33247,7 +33247,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L202",
+      "source_location": "L204",
       "weight": 1.0,
       "source": "main_app_init",
       "target": "utils_resource_path"
@@ -33256,9 +33256,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L264",
+      "source_location": "L266",
       "weight": 1.0,
-      "source": "main_rationale_264",
+      "source": "main_rationale_266",
       "target": "main_app_on_token_expiring",
       "confidence_score": 1.0
     },
@@ -33268,7 +33268,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L298",
+      "source_location": "L300",
       "weight": 1.0,
       "source": "main_app_on_add_account",
       "target": "ui_dialogs_add_account_dialog_addaccountdialog"
@@ -33279,7 +33279,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "main.py",
-      "source_location": "L307",
+      "source_location": "L309",
       "weight": 1.0,
       "source": "main_app_on_change_token",
       "target": "ui_dialogs_add_account_dialog_addaccountdialog"
@@ -33289,7 +33289,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "main.py",
-      "source_location": "L338",
+      "source_location": "L340",
       "weight": 1.0,
       "source": "main_main",
       "target": "utils_resource_path",
@@ -34121,7 +34121,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/main_window.py",
-      "source_location": "L585",
+      "source_location": "L587",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_init",
       "target": "styles_theme_make_global_style"
@@ -34319,7 +34319,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/repo_page.py",
-      "source_location": "L226",
+      "source_location": "L227",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_init",
       "target": "styles_theme_card_shadow"
@@ -34411,116 +34411,6 @@
       "source_location": "L1",
       "weight": 1.0,
       "source": "tests_conftest_rationale_1",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/live/test_live_auth_and_push.py",
-      "source_location": "L17",
-      "weight": 1.0,
-      "source": "tests_live_test_live_auth_and_push",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/live/test_live_pr_lifecycle.py",
-      "source_location": "L23",
-      "weight": 1.0,
-      "source": "tests_live_test_live_pr_lifecycle",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/live/test_live_two_account.py",
-      "source_location": "L28",
-      "weight": 1.0,
-      "source": "tests_live_test_live_two_account",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/test_branch_and_sync.py",
-      "source_location": "L18",
-      "weight": 1.0,
-      "source": "tests_test_branch_and_sync",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/test_conflict_resolution.py",
-      "source_location": "L17",
-      "weight": 1.0,
-      "source": "tests_test_conflict_resolution",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/test_gui_thread.py",
-      "source_location": "L32",
-      "weight": 1.0,
-      "source": "tests_test_gui_thread",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/test_page_state.py",
-      "source_location": "L223",
-      "weight": 1.0,
-      "source": "tests_test_page_state",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/test_reliability.py",
-      "source_location": "L20",
-      "weight": 1.0,
-      "source": "tests_test_reliability",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/test_repo_hygiene.py",
-      "source_location": "L16",
-      "weight": 1.0,
-      "source": "tests_test_repo_hygiene",
-      "target": "tests_conftest",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/test_revert_guard.py",
-      "source_location": "L16",
-      "weight": 1.0,
-      "source": "tests_test_revert_guard",
       "target": "tests_conftest",
       "confidence_score": 1.0
     },
@@ -35425,6 +35315,116 @@
       "source_location": "L1",
       "weight": 1.0,
       "source": "tests_live_conftest_rationale_1",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/live/test_live_auth_and_push.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "tests_live_test_live_auth_and_push",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/live/test_live_pr_lifecycle.py",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "tests_live_test_live_pr_lifecycle",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/live/test_live_two_account.py",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "tests_live_test_live_two_account",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_branch_and_sync.py",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "tests_test_branch_and_sync",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_conflict_resolution.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "tests_test_conflict_resolution",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_gui_thread.py",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "tests_test_gui_thread",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_page_state.py",
+      "source_location": "L223",
+      "weight": 1.0,
+      "source": "tests_test_page_state",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_reliability.py",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "tests_test_reliability",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_repo_hygiene.py",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "tests_test_repo_hygiene",
+      "target": "tests_live_conftest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/test_revert_guard.py",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "tests_test_revert_guard",
       "target": "tests_live_conftest",
       "confidence_score": 1.0
     },
@@ -42475,7 +42475,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L146",
+      "source_location": "L147",
       "weight": 1.0,
       "source": "ui_repo_page_dropzone_init",
       "target": "qlabel",
@@ -42486,7 +42486,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L467",
+      "source_location": "L468",
       "weight": 1.0,
       "source": "ui_repo_page_missingrepocard_init",
       "target": "qlabel",
@@ -42497,7 +42497,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L235",
+      "source_location": "L236",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_init",
       "target": "qlabel",
@@ -42508,7 +42508,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L377",
+      "source_location": "L378",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_on_stats",
       "target": "qlabel",
@@ -42519,7 +42519,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L576",
+      "source_location": "L577",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_setup_ui",
       "target": "qlabel",
@@ -42530,7 +42530,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L917",
+      "source_location": "L915",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_show_empty_state",
       "target": "qlabel",
@@ -42540,7 +42540,7 @@
       "relation": "inherits",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L63",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "ui_repo_page_rolebadge",
       "target": "qlabel",
@@ -43316,7 +43316,7 @@
       "context": "parameter_type",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L614",
+      "source_location": "L616",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_add_page",
       "target": "qwidget",
@@ -43327,7 +43327,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L587",
+      "source_location": "L589",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_init",
       "target": "qwidget",
@@ -43630,7 +43630,7 @@
       "relation": "inherits",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L132",
+      "source_location": "L133",
       "weight": 1.0,
       "source": "ui_repo_page_dropzone",
       "target": "qwidget",
@@ -43640,7 +43640,7 @@
       "relation": "inherits",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L445",
+      "source_location": "L446",
       "weight": 1.0,
       "source": "ui_repo_page_missingrepocard",
       "target": "qwidget",
@@ -43650,7 +43650,7 @@
       "relation": "inherits",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L207",
+      "source_location": "L208",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "qwidget",
@@ -43661,7 +43661,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L372",
+      "source_location": "L373",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_on_stats",
       "target": "qwidget",
@@ -43671,7 +43671,7 @@
       "relation": "inherits",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L537",
+      "source_location": "L538",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "qwidget",
@@ -43682,7 +43682,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L627",
+      "source_location": "L628",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_setup_ui",
       "target": "qwidget",
@@ -43693,7 +43693,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L907",
+      "source_location": "L906",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_show_empty_state",
       "target": "qwidget",
@@ -45996,7 +45996,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/repo_page.py",
-      "source_location": "L200",
+      "source_location": "L201",
       "weight": 1.0,
       "source": "ui_repo_page_dropzone_paintevent",
       "target": "qbrush"
@@ -49868,7 +49868,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/main_window.py",
-      "source_location": "L639",
+      "source_location": "L641",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_start_update_check",
       "target": "qthread"
@@ -53266,7 +53266,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_dialogs_clone_dialog",
@@ -53707,7 +53707,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_dialogs_clone_dialog_clonedialog",
@@ -53717,7 +53717,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 0.8,
       "source": "ui_repo_page_dropzone",
       "target": "ui_dialogs_clone_dialog_clonedialog",
@@ -53727,7 +53727,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 0.8,
       "source": "ui_repo_page_missingrepocard",
       "target": "ui_dialogs_clone_dialog_clonedialog",
@@ -53737,7 +53737,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 0.8,
       "source": "ui_repo_page_repocard",
       "target": "ui_dialogs_clone_dialog_clonedialog",
@@ -53747,7 +53747,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 0.8,
       "source": "ui_repo_page_repopage",
       "target": "ui_dialogs_clone_dialog_clonedialog",
@@ -53759,7 +53759,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/repo_page.py",
-      "source_location": "L803",
+      "source_location": "L804",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_open_clone_dialog",
       "target": "ui_dialogs_clone_dialog_clonedialog"
@@ -53768,7 +53768,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 0.8,
       "source": "ui_repo_page_rolebadge",
       "target": "ui_dialogs_clone_dialog_clonedialog",
@@ -54658,7 +54658,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_dialogs_confirm_dialog_alert",
@@ -54670,7 +54670,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/repo_page.py",
-      "source_location": "L854",
+      "source_location": "L855",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_locate_missing",
       "target": "ui_dialogs_confirm_dialog_alert"
@@ -54681,7 +54681,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/repo_page.py",
-      "source_location": "L775",
+      "source_location": "L776",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_on_access_check_done",
       "target": "ui_dialogs_confirm_dialog_alert"
@@ -56484,7 +56484,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L832",
+      "source_location": "L833",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_dialogs_init_dialog_initdialog",
@@ -56494,7 +56494,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L832",
+      "source_location": "L833",
       "weight": 0.8,
       "source": "ui_repo_page_dropzone",
       "target": "ui_dialogs_init_dialog_initdialog",
@@ -56504,7 +56504,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L832",
+      "source_location": "L833",
       "weight": 0.8,
       "source": "ui_repo_page_missingrepocard",
       "target": "ui_dialogs_init_dialog_initdialog",
@@ -56514,7 +56514,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L832",
+      "source_location": "L833",
       "weight": 0.8,
       "source": "ui_repo_page_repocard",
       "target": "ui_dialogs_init_dialog_initdialog",
@@ -56524,7 +56524,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L832",
+      "source_location": "L833",
       "weight": 0.8,
       "source": "ui_repo_page_repopage",
       "target": "ui_dialogs_init_dialog_initdialog",
@@ -56536,7 +56536,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/repo_page.py",
-      "source_location": "L833",
+      "source_location": "L834",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_prompt_init",
       "target": "ui_dialogs_init_dialog_initdialog"
@@ -56545,7 +56545,7 @@
       "relation": "uses",
       "confidence": "INFERRED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L832",
+      "source_location": "L833",
       "weight": 0.8,
       "source": "ui_repo_page_rolebadge",
       "target": "ui_dialogs_init_dialog_initdialog",
@@ -58461,7 +58461,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L799",
+      "source_location": "L800",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_dialogs_instructions_dialog_instructionsdialog",
@@ -58473,7 +58473,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/repo_page.py",
-      "source_location": "L800",
+      "source_location": "L801",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_open_instructions",
       "target": "ui_dialogs_instructions_dialog_instructionsdialog"
@@ -60113,7 +60113,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L636",
+      "source_location": "L638",
       "weight": 1.0,
       "source": "ui_main_window",
       "target": "ui_workers_update_worker_checkupdateworker",
@@ -60604,7 +60604,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L596",
+      "source_location": "L598",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_init",
       "target": "ui_main_window_topnav",
@@ -60798,7 +60798,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L655",
+      "source_location": "L657",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_on_update_check_done",
       "target": "ui_main_window_topnav_show_update_badge",
@@ -60853,7 +60853,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L624",
+      "source_location": "L626",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_show_page",
       "target": "ui_main_window_topnav_show_repos_state",
@@ -60864,7 +60864,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L626",
+      "source_location": "L628",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_show_page",
       "target": "ui_main_window_topnav_show_commits_state",
@@ -60884,7 +60884,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L614",
+      "source_location": "L616",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow",
       "target": "ui_main_window_mainwindow_add_page",
@@ -60904,7 +60904,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L664",
+      "source_location": "L666",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow",
       "target": "ui_main_window_mainwindow_on_back",
@@ -60914,7 +60914,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L670",
+      "source_location": "L672",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow",
       "target": "ui_main_window_mainwindow_on_logout",
@@ -60924,7 +60924,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L650",
+      "source_location": "L652",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow",
       "target": "ui_main_window_mainwindow_on_update_check_done",
@@ -60934,7 +60934,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L657",
+      "source_location": "L659",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow",
       "target": "ui_main_window_mainwindow_on_update_thread_done",
@@ -60944,7 +60944,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L661",
+      "source_location": "L663",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow",
       "target": "ui_main_window_mainwindow_set_repo_name",
@@ -60954,7 +60954,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L628",
+      "source_location": "L630",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow",
       "target": "ui_main_window_mainwindow_set_user",
@@ -60964,7 +60964,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L618",
+      "source_location": "L620",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow",
       "target": "ui_main_window_mainwindow_show_page",
@@ -60974,7 +60974,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L634",
+      "source_location": "L636",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow",
       "target": "ui_main_window_mainwindow_start_update_check",
@@ -60985,7 +60985,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L668",
+      "source_location": "L670",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_on_back",
       "target": "ui_main_window_mainwindow_show_page",
@@ -60996,7 +60996,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/main_window.py",
-      "source_location": "L632",
+      "source_location": "L634",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_set_user",
       "target": "ui_main_window_mainwindow_start_update_check",
@@ -61008,7 +61008,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/main_window.py",
-      "source_location": "L640",
+      "source_location": "L642",
       "weight": 1.0,
       "source": "ui_main_window_mainwindow_start_update_check",
       "target": "ui_workers_update_worker_checkupdateworker"
@@ -66630,7 +66630,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L132",
+      "source_location": "L133",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_repo_page_dropzone",
@@ -66640,7 +66640,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L445",
+      "source_location": "L446",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_repo_page_missingrepocard",
@@ -66650,7 +66650,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L533",
+      "source_location": "L534",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_repo_page_norm_path",
@@ -66660,7 +66660,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_repo_page_remote_owner",
@@ -66670,7 +66670,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L49",
+      "source_location": "L50",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_repo_page_remote_repo",
@@ -66680,7 +66680,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L39",
+      "source_location": "L40",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_repo_page_remote_url",
@@ -66690,7 +66690,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L207",
+      "source_location": "L208",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_repo_page_repocard",
@@ -66700,7 +66700,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L537",
+      "source_location": "L538",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_repo_page_repopage",
@@ -66710,10 +66710,21 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L63",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "ui_repo_page_rolebadge",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "ui_repo_page",
+      "target": "utils",
       "confidence_score": 1.0
     },
     {
@@ -66721,7 +66732,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L915",
+      "source_location": "L20",
       "weight": 1.0,
       "source": "ui_repo_page",
       "target": "utils_resource_path",
@@ -66731,52 +66742,10 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1.0,
-      "source": "ui_repo_page_rationale_26",
+      "source": "ui_repo_page_rationale_27",
       "target": "ui_repo_page_remote_owner",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L267",
-      "weight": 1.0,
-      "source": "ui_repo_page_repocard_init",
-      "target": "ui_repo_page_remote_owner",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L732",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_add_repo",
-      "target": "ui_repo_page_remote_owner",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L40",
-      "weight": 1.0,
-      "source": "ui_repo_page_rationale_40",
-      "target": "ui_repo_page_remote_url",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L50",
-      "weight": 1.0,
-      "source": "ui_repo_page_rationale_50",
-      "target": "ui_repo_page_remote_repo",
       "confidence_score": 1.0
     },
     {
@@ -66787,7 +66756,7 @@
       "source_location": "L268",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_init",
-      "target": "ui_repo_page_remote_repo",
+      "target": "ui_repo_page_remote_owner",
       "confidence_score": 1.0
     },
     {
@@ -66798,6 +66767,48 @@
       "source_location": "L733",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_add_repo",
+      "target": "ui_repo_page_remote_owner",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "ui_repo_page_rationale_41",
+      "target": "ui_repo_page_remote_url",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "ui_repo_page_rationale_51",
+      "target": "ui_repo_page_remote_repo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L269",
+      "weight": 1.0,
+      "source": "ui_repo_page_repocard_init",
+      "target": "ui_repo_page_remote_repo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L734",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_add_repo",
       "target": "ui_repo_page_remote_repo",
       "confidence_score": 1.0
     },
@@ -66805,9 +66816,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L64",
+      "source_location": "L65",
       "weight": 1.0,
-      "source": "ui_repo_page_rationale_64",
+      "source": "ui_repo_page_rationale_65",
       "target": "ui_repo_page_rolebadge",
       "confidence_score": 1.0
     },
@@ -66816,7 +66827,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L290",
+      "source_location": "L291",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_init",
       "target": "ui_repo_page_rolebadge",
@@ -66826,7 +66837,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L119",
+      "source_location": "L120",
       "weight": 1.0,
       "source": "ui_repo_page_rolebadge",
       "target": "ui_repo_page_rolebadge_apply",
@@ -66836,7 +66847,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L90",
+      "source_location": "L91",
       "weight": 1.0,
       "source": "ui_repo_page_rolebadge",
       "target": "ui_repo_page_rolebadge_fetch",
@@ -66846,7 +66857,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L76",
+      "source_location": "L77",
       "weight": 1.0,
       "source": "ui_repo_page_rolebadge",
       "target": "ui_repo_page_rolebadge_init",
@@ -66856,7 +66867,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L82",
+      "source_location": "L83",
       "weight": 1.0,
       "source": "ui_repo_page_rolebadge",
       "target": "ui_repo_page_rolebadge_start",
@@ -66867,7 +66878,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L77",
+      "source_location": "L78",
       "weight": 1.0,
       "source": "ui_repo_page_rolebadge_init",
       "target": "ui_repo_page_repopage_init",
@@ -66878,7 +66889,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L298",
+      "source_location": "L299",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_init",
       "target": "ui_repo_page_rolebadge_start",
@@ -66889,7 +66900,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L737",
+      "source_location": "L738",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_add_repo",
       "target": "ui_repo_page_rolebadge_start",
@@ -66900,7 +66911,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L563",
+      "source_location": "L564",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_set_user",
       "target": "ui_repo_page_rolebadge_start",
@@ -66911,7 +66922,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L693",
+      "source_location": "L694",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_showevent",
       "target": "ui_repo_page_rolebadge_start",
@@ -66922,7 +66933,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L678",
+      "source_location": "L679",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_validate_paths",
       "target": "ui_repo_page_rolebadge_start",
@@ -66933,7 +66944,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L84",
+      "source_location": "L85",
       "weight": 1.0,
       "source": "ui_repo_page_rolebadge_start",
       "target": "ui_repo_page_rolebadge_apply",
@@ -66943,7 +66954,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L135",
+      "source_location": "L136",
       "weight": 1.0,
       "source": "ui_repo_page_dropzone",
       "target": "ui_repo_page_dropzone_init",
@@ -66953,7 +66964,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L193",
+      "source_location": "L194",
       "weight": 1.0,
       "source": "ui_repo_page_dropzone",
       "target": "ui_repo_page_dropzone_paintevent",
@@ -66963,7 +66974,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L179",
+      "source_location": "L180",
       "weight": 1.0,
       "source": "ui_repo_page_dropzone",
       "target": "ui_repo_page_dropzone_set_active",
@@ -66974,7 +66985,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L136",
+      "source_location": "L137",
       "weight": 1.0,
       "source": "ui_repo_page_dropzone_init",
       "target": "ui_repo_page_repopage_init",
@@ -66984,7 +66995,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L417",
+      "source_location": "L418",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "ui_repo_page_repocard_apply_style",
@@ -66994,7 +67005,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L429",
+      "source_location": "L430",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "ui_repo_page_repocard_enterevent",
@@ -67004,7 +67015,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L307",
+      "source_location": "L308",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "ui_repo_page_repocard_fetch_stats",
@@ -67014,7 +67025,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L214",
+      "source_location": "L215",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "ui_repo_page_repocard_init",
@@ -67024,7 +67035,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L434",
+      "source_location": "L435",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "ui_repo_page_repocard_leaveevent",
@@ -67034,7 +67045,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L439",
+      "source_location": "L440",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "ui_repo_page_repocard_mousepressevent",
@@ -67044,7 +67055,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L387",
+      "source_location": "L388",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "ui_repo_page_repocard_on_remote_deleted",
@@ -67054,7 +67065,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L403",
+      "source_location": "L404",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "ui_repo_page_repocard_on_remote_private",
@@ -67064,7 +67075,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L352",
+      "source_location": "L353",
       "weight": 1.0,
       "source": "ui_repo_page_repocard",
       "target": "ui_repo_page_repocard_on_stats",
@@ -67075,7 +67086,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L895",
+      "source_location": "L896",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_refresh_cards",
       "target": "ui_repo_page_repocard",
@@ -67086,7 +67097,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L225",
+      "source_location": "L226",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_init",
       "target": "ui_repo_page_repocard_apply_style",
@@ -67097,7 +67108,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L215",
+      "source_location": "L216",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_init",
       "target": "ui_repo_page_repopage_init",
@@ -67108,7 +67119,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L432",
+      "source_location": "L433",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_enterevent",
       "target": "ui_repo_page_repocard_apply_style",
@@ -67119,7 +67130,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L437",
+      "source_location": "L438",
       "weight": 1.0,
       "source": "ui_repo_page_repocard_leaveevent",
       "target": "ui_repo_page_repocard_apply_style",
@@ -67129,7 +67140,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L451",
+      "source_location": "L452",
       "weight": 1.0,
       "source": "ui_repo_page_missingrepocard",
       "target": "ui_repo_page_missingrepocard_init",
@@ -67139,9 +67150,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L446",
+      "source_location": "L447",
       "weight": 1.0,
-      "source": "ui_repo_page_rationale_446",
+      "source": "ui_repo_page_rationale_447",
       "target": "ui_repo_page_missingrepocard",
       "confidence_score": 1.0
     },
@@ -67150,7 +67161,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L888",
+      "source_location": "L889",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_refresh_cards",
       "target": "ui_repo_page_missingrepocard",
@@ -67161,7 +67172,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L452",
+      "source_location": "L453",
       "weight": 1.0,
       "source": "ui_repo_page_missingrepocard_init",
       "target": "ui_repo_page_repopage_init",
@@ -67172,7 +67183,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L729",
+      "source_location": "L730",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_add_repo",
       "target": "ui_repo_page_norm_path",
@@ -67183,7 +67194,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L780",
+      "source_location": "L781",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_do_add_repo",
       "target": "ui_repo_page_norm_path",
@@ -67194,7 +67205,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L819",
+      "source_location": "L820",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_handle_path",
       "target": "ui_repo_page_norm_path",
@@ -67205,7 +67216,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L650",
+      "source_location": "L651",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_load_saved",
       "target": "ui_repo_page_norm_path",
@@ -67216,7 +67227,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L859",
+      "source_location": "L860",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_locate_missing",
       "target": "ui_repo_page_norm_path",
@@ -67227,7 +67238,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L790",
+      "source_location": "L791",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_remove_repo",
       "target": "ui_repo_page_norm_path",
@@ -67237,7 +67248,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L728",
+      "source_location": "L729",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_add_repo",
@@ -67247,7 +67258,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L747",
+      "source_location": "L748",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_check_repo_access",
@@ -67257,7 +67268,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L779",
+      "source_location": "L780",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_do_add_repo",
@@ -67267,7 +67278,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L706",
+      "source_location": "L707",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_dragenterevent",
@@ -67277,7 +67288,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L716",
+      "source_location": "L717",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_dragleaveevent",
@@ -67287,7 +67298,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L712",
+      "source_location": "L713",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_dragmoveevent",
@@ -67297,7 +67308,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L719",
+      "source_location": "L720",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_dropevent",
@@ -67307,7 +67318,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L817",
+      "source_location": "L818",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_handle_path",
@@ -67317,7 +67328,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L695",
+      "source_location": "L696",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_hideevent",
@@ -67327,7 +67338,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L542",
+      "source_location": "L543",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_init",
@@ -67337,7 +67348,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L643",
+      "source_location": "L644",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_load_saved",
@@ -67347,7 +67358,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L844",
+      "source_location": "L845",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_locate_missing",
@@ -67357,7 +67368,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L764",
+      "source_location": "L765",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_on_access_check_done",
@@ -67367,7 +67378,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L807",
+      "source_location": "L808",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_on_cloned",
@@ -67377,7 +67388,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L680",
+      "source_location": "L681",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_on_validate_done",
@@ -67387,7 +67398,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L802",
+      "source_location": "L803",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_open_clone_dialog",
@@ -67397,7 +67408,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L798",
+      "source_location": "L799",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_open_instructions",
@@ -67407,7 +67418,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L699",
+      "source_location": "L700",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_persist",
@@ -67417,7 +67428,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L810",
+      "source_location": "L811",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_pick_folder",
@@ -67427,7 +67438,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L831",
+      "source_location": "L832",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_prompt_init",
@@ -67437,7 +67448,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L867",
+      "source_location": "L868",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_refresh_cards",
@@ -67447,7 +67458,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L788",
+      "source_location": "L789",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_remove_repo",
@@ -67457,7 +67468,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L556",
+      "source_location": "L557",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_set_user",
@@ -67467,7 +67478,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L567",
+      "source_location": "L568",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_setup_ui",
@@ -67477,7 +67488,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L904",
+      "source_location": "L905",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_show_empty_state",
@@ -67487,7 +67498,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L690",
+      "source_location": "L691",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_showevent",
@@ -67497,7 +67508,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L661",
+      "source_location": "L662",
       "weight": 1.0,
       "source": "ui_repo_page_repopage",
       "target": "ui_repo_page_repopage_validate_paths",
@@ -67508,7 +67519,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L554",
+      "source_location": "L555",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_init",
       "target": "ui_repo_page_repopage_setup_ui",
@@ -67519,7 +67530,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L562",
+      "source_location": "L563",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_set_user",
       "target": "ui_repo_page_repopage_load_saved",
@@ -67530,7 +67541,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L659",
+      "source_location": "L660",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_load_saved",
       "target": "ui_repo_page_repopage_refresh_cards",
@@ -67541,7 +67552,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L692",
+      "source_location": "L693",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_showevent",
       "target": "ui_repo_page_repopage_validate_paths",
@@ -67552,109 +67563,21 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L687",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_on_validate_done",
-      "target": "ui_repo_page_repopage_persist",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
       "source_location": "L688",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_on_validate_done",
+      "target": "ui_repo_page_repopage_persist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L689",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_on_validate_done",
       "target": "ui_repo_page_repopage_refresh_cards",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L785",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_do_add_repo",
-      "target": "ui_repo_page_repopage_persist",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L863",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_locate_missing",
-      "target": "ui_repo_page_repopage_persist",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L793",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_remove_repo",
-      "target": "ui_repo_page_repopage_persist",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L723",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_dropevent",
-      "target": "ui_repo_page_repopage_handle_path",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L743",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_add_repo",
-      "target": "ui_repo_page_repopage_do_add_repo",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L827",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_handle_path",
-      "target": "ui_repo_page_repopage_add_repo",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L808",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_on_cloned",
-      "target": "ui_repo_page_repopage_add_repo",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L769",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_on_access_check_done",
-      "target": "ui_repo_page_repopage_do_add_repo",
       "confidence_score": 1.0
     },
     {
@@ -67665,60 +67588,7 @@
       "source_location": "L786",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_do_add_repo",
-      "target": "ui_repo_page_repopage_refresh_cards",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L794",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_remove_repo",
-      "target": "ui_repo_page_repopage_refresh_cards",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L815",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_pick_folder",
-      "target": "ui_repo_page_repopage_handle_path",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L818",
-      "weight": 1.0,
-      "source": "ui_repo_page_rationale_818",
-      "target": "ui_repo_page_repopage_handle_path",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L829",
-      "weight": 1.0,
-      "source": "ui_repo_page_repopage_handle_path",
-      "target": "ui_repo_page_repopage_prompt_init",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": "ui/repo_page.py",
-      "source_location": "L845",
-      "weight": 1.0,
-      "source": "ui_repo_page_rationale_845",
-      "target": "ui_repo_page_repopage_locate_missing",
+      "target": "ui_repo_page_repopage_persist",
       "confidence_score": 1.0
     },
     {
@@ -67729,6 +67599,83 @@
       "source_location": "L864",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_locate_missing",
+      "target": "ui_repo_page_repopage_persist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L794",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_remove_repo",
+      "target": "ui_repo_page_repopage_persist",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L724",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_dropevent",
+      "target": "ui_repo_page_repopage_handle_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L744",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_add_repo",
+      "target": "ui_repo_page_repopage_do_add_repo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L828",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_handle_path",
+      "target": "ui_repo_page_repopage_add_repo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L809",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_on_cloned",
+      "target": "ui_repo_page_repopage_add_repo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L770",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_on_access_check_done",
+      "target": "ui_repo_page_repopage_do_add_repo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L787",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_do_add_repo",
       "target": "ui_repo_page_repopage_refresh_cards",
       "confidence_score": 1.0
     },
@@ -67737,7 +67684,71 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/repo_page.py",
-      "source_location": "L881",
+      "source_location": "L795",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_remove_repo",
+      "target": "ui_repo_page_repopage_refresh_cards",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L816",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_pick_folder",
+      "target": "ui_repo_page_repopage_handle_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L819",
+      "weight": 1.0,
+      "source": "ui_repo_page_rationale_819",
+      "target": "ui_repo_page_repopage_handle_path",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L830",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_handle_path",
+      "target": "ui_repo_page_repopage_prompt_init",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L846",
+      "weight": 1.0,
+      "source": "ui_repo_page_rationale_846",
+      "target": "ui_repo_page_repopage_locate_missing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L865",
+      "weight": 1.0,
+      "source": "ui_repo_page_repopage_locate_missing",
+      "target": "ui_repo_page_repopage_refresh_cards",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/repo_page.py",
+      "source_location": "L882",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_refresh_cards",
       "target": "ui_repo_page_repopage_show_empty_state",
@@ -67749,7 +67760,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "ui/repo_page.py",
-      "source_location": "L916",
+      "source_location": "L914",
       "weight": 1.0,
       "source": "ui_repo_page_repopage_show_empty_state",
       "target": "utils_resource_path"
@@ -70128,7 +70139,7 @@
       "source_file": "requirements.txt",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
+      "source": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
       "target": "requirements_txt_gitpython"
     },
     {
@@ -70138,7 +70149,7 @@
       "source_file": "requirements.txt",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
+      "source": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
       "target": "requirements_txt_pyqt5"
     },
     {
@@ -70148,7 +70159,7 @@
       "source_file": "requirements.txt",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
+      "source": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
       "target": "requirements_txt_qtawesome"
     },
     {
@@ -70158,7 +70169,7 @@
       "source_file": "requirements.txt",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
+      "source": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
       "target": "requirements_txt_requests"
     },
     {
@@ -70168,8 +70179,8 @@
       "source_file": "logo/logo.png",
       "source_location": null,
       "weight": 1.0,
-      "source": "logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_png_gitdummy_logo",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit"
+      "source": "logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_png_gitdummy_logo",
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit"
     },
     {
       "relation": "references",
@@ -70179,7 +70190,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "agent_team_txt_code_quality_refactor",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitviewpage"
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitviewpage"
     },
     {
       "relation": "references",
@@ -70189,7 +70200,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "agent_team_txt_git_actions_debugger",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitviewpage"
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_commitviewpage"
     },
     {
       "relation": "references",
@@ -70199,7 +70210,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "agent_team_txt_git_actions_debugger",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_gittracker"
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_gittracker"
     },
     {
       "relation": "references",
@@ -70209,7 +70220,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "agent_team_txt_git_actions_debugger",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_core_ops"
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_core_ops"
     },
     {
       "relation": "references",
@@ -70219,7 +70230,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "agent_team_txt_ui_ux_polish",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_styles_theme"
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_styles_theme"
     },
     {
       "relation": "references",
@@ -70229,7 +70240,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "agent_team_txt_canvas_visualizer_debugger",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_spatialcanvas"
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_spatialcanvas"
     },
     {
       "relation": "references",
@@ -70239,7 +70250,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "agent_team_txt_canvas_visualizer_debugger",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_lane_algorithm"
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_lane_algorithm"
     },
     {
       "relation": "references",
@@ -70249,7 +70260,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "agent_team_txt_ui_ux_polish",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_detailpanel"
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_detailpanel"
     },
     {
       "relation": "implements",
@@ -70259,7 +70270,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "agent_team_txt_evo_git_polish_agent",
-      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evo_git_polish_initiative"
+      "target": "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evo_git_polish_initiative"
     },
     {
       "relation": "references",
@@ -70319,7 +70330,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "_github_workflows_release_yml_build_macos",
-      "target": "logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_png_gitdummy_logo"
+      "target": "logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_logo_png_gitdummy_logo"
     },
     {
       "relation": "references",
@@ -70337,7 +70348,7 @@
       "id": "hyperedge_evogit_dependency_stack",
       "label": "EvoGit Python dependency stack",
       "nodes": [
-        "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
+        "claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_claude_md_evogit",
         "requirements_txt_pyqt5",
         "requirements_txt_gitpython",
         "requirements_txt_requests",
@@ -70377,5 +70388,5 @@
       "source_file": ".github/workflows/release.yml"
     }
   ],
-  "built_at_commit": "1017b9c0490bb0bc62b1476a912efe827b44f90d"
+  "built_at_commit": "a5926cb6eb4b680b6b5a400ff8335bf939f16a71"
 }
