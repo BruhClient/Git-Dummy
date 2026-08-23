@@ -49,14 +49,21 @@ from styles.theme import make_global_style
 
 def _check_git_installed() -> bool:
     try:
+        # A timeout because this runs before the window exists: without one a wedged
+        # git (a stalled network drive, an antivirus hook) hangs the app on a blank
+        # screen with nothing to click. Every other subprocess call here has one.
         subprocess.run(
             ["git", "--version"],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15,
             creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
         )
         return True
     except FileNotFoundError:
         return False
+    except (subprocess.TimeoutExpired, OSError):
+        # Something is there but wouldn't answer. Treat it as present rather than
+        # blocking startup behind a "Git Not Found" box that isn't true.
+        return True
 
 
 # ── Crash reporting ───────────────────────────────────────────────────────────
@@ -244,6 +251,8 @@ class App(QStackedWidget):
 
         self._splash_active = True
         self._pending_page = None
+        self._toast = None
+        self._pending_warning = ""
         self._splash.finished.connect(self._on_splash_finished)
         self.setCurrentWidget(self._splash)
         QTimer.singleShot(0, self._splash.play)
@@ -261,15 +270,37 @@ class App(QStackedWidget):
         self._splash_active = False
         self.setCurrentWidget(self._pending_page or self._auth_page)
         self._pending_page = None
+        if self._pending_warning:
+            self._warn(self._pending_warning)
+            self._pending_warning = ""
+
+    def _warn(self, message: str):
+        """Show a warning on whatever the user is actually looking at.
+
+        Parented to this stack rather than to a page inside it: the pages take turns
+        being current, so a toast owned by one of them is invisible whenever another
+        is showing. Created lazily so nothing is built for a session that never
+        needs one.
+        """
+        if self._splash_active:
+            # Don't paint over the opening animation — hold it until it ends.
+            self._pending_warning = message
+            return
+        if self._toast is None:
+            from ui.components.toast import _Toast
+            self._toast = _Toast(self)
+        self._toast.show_message(message, kind="warning", duration_ms=9000)
 
     def _on_token_expiring(self, login: str, days: int, message: str):
         """
         Tell the user their token is about to expire while they can still do
         something about it, rather than letting them find out through a failed push.
         """
-        toast = getattr(self._commit_page, "_toast", None)
-        if toast is not None:
-            toast.show_message(message, kind="warning", duration_ms=9000)
+        # Not the commit page's toast: this fires right after sign-in, when
+        # _on_auth_success has just switched to the repo list, so a toast owned by
+        # CommitViewPage was drawn on a hidden page and dismissed itself before the
+        # user ever opened a repo. The warning existed but nobody could see it.
+        self._warn(message)
 
     def _on_auth_success(self, user: dict):
         self._main_window.set_user(user)

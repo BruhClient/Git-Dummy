@@ -68,6 +68,33 @@ def _auth_args(url: str, username: str, token: str) -> list:
     ]
 
 
+def origin_url(path: str) -> str:
+    """The URL git will really contact for `origin`, verbatim.
+
+    Deliberately *not* `GitTracker.remote_url()`, which looks equivalent but is a
+    display value: it rewrites SSH to HTTPS and strips the `.git` suffix. Feeding a
+    normalised URL to `_auth_env` silently disables authentication, because git
+    matches `http.<url>.*` config against the URL it actually requests and a path
+    matches only exactly, or as a prefix ending at a `/`. Config registered for
+    `https://github.com/o/r` therefore does not apply to a push to
+    `https://github.com/o/r.git` — which is the URL both `git clone` and the GitHub
+    API's `clone_url` hand out, i.e. very nearly every repo. With the header
+    dropped, the credential helper disabled and prompts suppressed, the push failed
+    with no credentials at all and the UI called it a connection problem.
+
+    Returns "" when origin can't be read; callers fall back to what they were given.
+    """
+    try:
+        r = subprocess.run(
+            ["git", "remote", "get-url", "origin"],
+            cwd=path, capture_output=True, text=True, timeout=15,
+            encoding="utf-8", errors="replace", creationflags=_POPEN_FLAGS,
+        )
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
 def purge_stored_credentials(path: str) -> tuple[bool, str]:
     """
     Remove any auth headers earlier versions wrote into this repo's config.
@@ -125,8 +152,13 @@ def push_branch(
     # an old token belonging to a signed-out account can't be the one git uses.
     purge_stored_credentials(path)
 
-    env_extra = _auth_env(remote_url, username, token)
-    pre_args  = [] if env_extra else _auth_args(remote_url, username, token)
+    # Authenticate against the URL git will really contact. `remote_url` reaches us
+    # from GitTracker.remote_url(), which strips `.git` for display — see origin_url
+    # for why that made every upload fail. The argument is kept only as a fallback
+    # for the odd case where origin can't be read.
+    auth_url  = origin_url(path) or remote_url
+    env_extra = _auth_env(auth_url, username, token)
+    pre_args  = [] if env_extra else _auth_args(auth_url, username, token)
     env = {**os.environ, **env_extra} if env_extra else None
 
     try:

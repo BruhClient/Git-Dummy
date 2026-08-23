@@ -10,9 +10,14 @@ from styles.theme import COLORS
 
 
 class _Toast(QWidget):
+    # Every `kind` any caller passes must have an entry here. "warning" was missing,
+    # so four call sites — including "your token expires today" and "save your
+    # changes before merging" — silently fell through to the grey "info" styling and
+    # read as neutral chatter.
     _STYLES = {
         "loading": (COLORS["warning"],    "fa5s.spinner"),
         "success": (COLORS["accent"],     "fa5s.check"),
+        "warning": (COLORS["warning"],    "fa5s.exclamation-triangle"),
         "error":   (COLORS["danger"],     "fa5s.times"),
         "info":    (COLORS["text_muted"], "fa5s.info-circle"),
     }

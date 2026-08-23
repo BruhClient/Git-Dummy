@@ -9,6 +9,13 @@ import shutil
 import tempfile
 from urllib.parse import urlparse
 
+# Module level, not inside each run(). Both workers used to `import requests`
+# inside the same `try` whose handler names `requests.exceptions.RequestException`
+# — so an ImportError there would raise NameError while being handled, the worker
+# would never emit `finished`, and its QThread would hang. requests is a hard
+# dependency (requirements.txt) and auth/github_auth.py already imports it this way.
+import requests
+
 from PyQt5.QtCore import QObject, pyqtSignal
 
 _RELEASES_URL = "https://api.github.com/repos/BruhClient/Git-Dummy/releases/latest"
@@ -159,7 +166,6 @@ class _CheckUpdateWorker(QObject):
 
     def run(self):
         try:
-            import requests
             resp = requests.get(
                 _RELEASES_URL,
                 headers={"Accept": "application/vnd.github+json"},
@@ -205,7 +211,7 @@ class _DownloadInstallWorker(QObject):
         self._version = version
         self._checksum_url = checksum_url
 
-    def _expected_sha(self, requests) -> str:
+    def _expected_sha(self) -> str:
         """
         Fetch the release's SHA256SUMS if it published one.
 
@@ -230,8 +236,6 @@ class _DownloadInstallWorker(QObject):
     def run(self):
         workdir = ""
         try:
-            import requests
-
             if not _is_allowed_url(self._url):
                 self.finished.emit(False, "This update came from an unexpected location.")
                 return
@@ -271,7 +275,7 @@ class _DownloadInstallWorker(QObject):
                 self.finished.emit(False, "The download didn't finish — try again.")
                 return
 
-            expected = self._expected_sha(requests)
+            expected = self._expected_sha()
             if expected and digest.hexdigest().lower() != expected:
                 shutil.rmtree(workdir, ignore_errors=True)
                 self.finished.emit(
