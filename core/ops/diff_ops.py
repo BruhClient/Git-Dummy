@@ -11,16 +11,26 @@ def _parse_patch_to_diff_by_path(patch_stdout: str) -> dict[str, list]:
     diff_by_path: dict[str, list] = {}
     current: list = []
     current_path = ""
+    # A deletion's header is `--- a/<path>` / `+++ /dev/null`: there is no `b/` side
+    # to read the name from, so keying only off `+++ b/` left current_path empty and
+    # every removed line was dropped. The panel then drew a file marked "deleted"
+    # with an empty diff underneath it.
+    old_path = ""
     for line in (patch_stdout or "").splitlines():
         if line.startswith("diff --git "):
             if current_path:
                 diff_by_path[current_path] = current
             current = []
             current_path = ""
+            old_path = ""
         elif line.startswith("+++ b/"):
             current_path = line[6:]
-        elif line.startswith("--- a/") or line.startswith("+++ /dev/null"):
-            pass
+        elif line.startswith("--- a/"):
+            old_path = line[6:]
+        elif line.startswith("+++ /dev/null"):
+            current_path = old_path          # deletion — name it by its old path
+        elif line.startswith("--- /dev/null"):
+            old_path = ""                    # addition — no old side to fall back to
         elif current_path:
             if line.startswith("+") and not line.startswith("+++"):
                 current.append(("added",   line[1:]))

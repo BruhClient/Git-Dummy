@@ -11,10 +11,15 @@ from __future__ import annotations
 import base64
 import os
 
+import subprocess
+
+import pytest
+
 from core.ops import parse_github_owner_repo, push_branch
+from core.ops import github_ops
 from core.ops.github_ops import (
     _auth_env, _auth_args, _auth_header, _git_version, purge_stored_credentials,
-    _GIT_CONFIG_ENV_MIN,
+    _GIT_CONFIG_ENV_MIN, origin_url,
 )
 
 from conftest import run_git, commit_file
@@ -69,6 +74,73 @@ def test_auth_args_fallback_carries_the_same_header():
     joined = " ".join(args)
     assert f"http.{URL}.extraHeader" in joined
     assert TOKEN not in joined, "the token should be base64'd, not in the clear"
+
+
+# ── The URL the header is registered under ────────────────────────────────────
+#
+# Regression guard for: Upload failing with "check your connection".
+#
+# The auth header is registered as `http.<url>.extraHeader`, and git applies that
+# only to URLs whose path matches exactly or as a prefix ending at a `/`. Callers
+# were passing GitTracker.remote_url(), which strips `.git` for display, so config
+# for `…/hello` never applied to a push to `…/hello.git` — the URL git clone and the
+# GitHub API's clone_url both hand out. The header was silently dropped, the
+# credential helper was disabled and prompts suppressed, so the push went out with
+# no credentials at all and the UI blamed the network.
+
+def test_origin_url_is_verbatim_not_display_normalised(tmp_repo):
+    run_git(tmp_repo, "remote", "add", "origin", URL)
+    assert origin_url(tmp_repo) == URL
+    assert origin_url(tmp_repo).endswith(".git")
+
+
+def test_origin_url_is_empty_when_there_is_no_remote(tmp_repo):
+    assert origin_url(tmp_repo) == ""
+
+
+def _urlmatch_applies(repo: str, config_url: str, request_url: str) -> bool:
+    """Does git apply auth config registered for `config_url` to `request_url`?"""
+    env = {**os.environ, **_auth_env(config_url, "octocat", TOKEN)}
+    r = subprocess.run(["git", "config", "--get-urlmatch", "http", request_url],
+                       cwd=repo, env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return "http.extraheader" in (r.stdout or "").lower()
+
+
+def test_auth_config_applies_to_the_url_git_actually_contacts(tmp_repo):
+    if _git_version() < _GIT_CONFIG_ENV_MIN:
+        pytest.skip("old git uses the -c fallback, which this probe can't see")
+    run_git(tmp_repo, "remote", "add", "origin", URL)
+    assert _urlmatch_applies(tmp_repo, origin_url(tmp_repo), URL)
+
+
+def test_the_display_normalised_url_does_not_match(tmp_repo):
+    """The failing case itself — kept so the guard above can't pass vacuously."""
+    if _git_version() < _GIT_CONFIG_ENV_MIN:
+        pytest.skip("old git uses the -c fallback, which this probe can't see")
+    stripped = URL.removesuffix(".git")          # what GitTracker.remote_url() returns
+    assert not _urlmatch_applies(tmp_repo, stripped, URL), (
+        "git's URL matching changed — if a stripped URL now matches, this guard "
+        "and origin_url's rationale can both relax"
+    )
+
+
+def test_push_authenticates_against_origin_not_the_argument(repo_with_remote, monkeypatch):
+    """push_branch must ignore a display-normalised URL handed in by the UI."""
+    local, _bare = repo_with_remote
+    seen: list = []
+    real = github_ops._auth_env
+
+    def spy(url, user, tok):
+        seen.append(url)
+        return real(url, user, tok)
+
+    monkeypatch.setattr(github_ops, "_auth_env", spy)
+    commit_file(local, "new.txt", "new\n", "something to push")
+
+    push_branch(local, "main", "octocat", TOKEN, "https://github.com/o/r")
+    assert seen, "push_branch never built an auth environment"
+    assert seen[0] == run_git(local, "remote", "get-url", "origin").stdout.strip()
 
 
 # ── purge_stored_credentials ──────────────────────────────────────────────────

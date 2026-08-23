@@ -223,6 +223,16 @@ class _UncommittedRefreshWorker(QObject):
     # click a different commit while it runs, and without this the panel would draw
     # one commit's changes under another one's heading.
     finished = pyqtSignal(bool, list, str, str, str, list, str)
+    # Emitted instead of `finished` when this tick has nothing truthful to report.
+    #
+    # The two bail-outs below deliberately do not emit `finished` — see the comments
+    # there. But the caller wires `thread.quit` to `finished` alone, so a silent
+    # bail-out left the QThread's event loop spinning forever, `_uncommitted_thread`
+    # never cleared, and `_poll_uncommitted`'s "already running" guard true for the
+    # rest of the session: the 2s poll died, silently, with no toast and no log.
+    # Both bail-outs are routinely reachable — an unborn HEAD (`git init`, no commits
+    # yet) and a repo folder that moved or is mid-sync.
+    aborted = pyqtSignal()
 
     def __init__(self, path: str, panel_sha: str = ""):
         super().__init__()
@@ -248,23 +258,35 @@ class _UncommittedRefreshWorker(QObject):
         # Resolve HEAD here (background thread) so the main thread never shells
         # out to `git rev-parse HEAD` on every 2s poll. Mirrors GitTracker.head_sha().
         try:
+            # A timeout matters here as much as anywhere else: without one a wedged
+            # git holds this worker thread open and the poll never ticks again.
             r = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
-                cwd=self._path, capture_output=True, text=True,
+                cwd=self._path, capture_output=True, text=True, timeout=15,
                 creationflags=_POPEN_FLAGS,
             )
             if r.returncode != 0:
-                return      # see below
+                # Non-zero here means an unborn HEAD — a repo with no commits yet.
+                self._abort()
+                return
             head_sha = r.stdout.strip()
         except Exception:
             # Emitting head_sha="" would be a claim about HEAD, and the handler
             # compares it against the open panel's SHA — a mismatch silently stops
             # the panel refreshing. Skipping this tick is honest; the poll runs
-            # again in 2s.
+            # again in 2s. `aborted` still has to fire so the thread can retire.
+            self._abort()
             return
         try:
             self.finished.emit(dirty, files, stash_id, head_sha,
                                stash_ref, stash_files, self._panel_sha)
+        except RuntimeError:
+            pass
+
+    def _abort(self):
+        """Report "nothing to say this tick" so the thread can still shut down."""
+        try:
+            self.aborted.emit()
         except RuntimeError:
             pass
 

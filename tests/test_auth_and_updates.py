@@ -284,3 +284,67 @@ def test_a_real_launch_failure_names_the_file(fake_shell_execute):
     assert err != uw.CANCELLED
     # The installer sits in a random temp dir; without the path there's no recovery.
     assert "GitDummy-Setup.exe" in err
+
+
+# ── One lock over the whole read-modify-write ─────────────────────────────────
+
+def test_concurrent_account_saves_do_not_lose_an_account(tmp_path, monkeypatch):
+    """
+    `_accounts_lock` exists to serialise the read-modify-write of the accounts
+    file, and every mutator brackets its own except `_save_account`, which called
+    `_load_accounts_file` and `_write_accounts_file` separately — each taking the
+    lock, neither holding it across the gap between them. It runs on daemon threads
+    (add_account, migrate_legacy) as well as the UI thread (load_saved_token,
+    switch_account), so two interleaved saves could each write back a stale
+    snapshot and quietly drop a sign-in.
+    """
+    import threading
+
+    import auth.github_auth as ga
+
+    monkeypatch.setattr(ga, "ACCOUNTS_FILE", str(tmp_path / "accounts.json"))
+    auth = ga.GitHubAuth()
+
+    logins = ["user%02d" % i for i in range(24)]
+    # Start them together — a staggered start would serialise by luck and pass
+    # against the unlocked version too.
+    barrier = threading.Barrier(len(logins))
+
+    def save(login):
+        barrier.wait()
+        auth._save_account({"login": login, "name": login}, "tok-" + login)
+
+    threads = [threading.Thread(target=save, args=(name,)) for name in logins]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    saved = auth._load_accounts_file().get("accounts", {})
+    assert sorted(saved) == sorted(logins), (
+        "lost " + str(sorted(set(logins) - set(saved)))
+    )
+
+
+def test_save_account_holds_the_lock_across_both_halves():
+    """
+    The race above is timing-dependent, so pin the structure too: both the read and
+    the write have to sit inside one `with _accounts_lock`.
+    """
+    import ast
+    import inspect
+    import textwrap
+
+    import auth.github_auth as ga
+
+    # dedent, not cleandoc: cleandoc strips the common indent from every line but
+    # the first, which leaves the `def` indented and the body flush.
+    fn = ast.parse(textwrap.dedent(
+        inspect.getsource(ga.GitHubAuth._save_account))).body[0]
+    withs = [n for n in ast.walk(fn) if isinstance(n, ast.With)]
+    assert withs, "_save_account must bracket its read-modify-write in the lock"
+    inside = [n for n in ast.walk(withs[0])
+              if isinstance(n, ast.Call)
+              and getattr(n.func, "attr", "") in
+              ("_load_accounts_file", "_write_accounts_file")]
+    assert len(inside) == 2, "both the read and the write must be inside the lock"

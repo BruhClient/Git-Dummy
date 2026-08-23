@@ -1816,7 +1816,16 @@ class CommitViewPage(_PRMixin, QWidget):
         else:
             self._panel_op_active = False
             self._navigating = False
-            msg = _git_err_msg(err, "Merge failed — try again or check for conflicting changes.")
+            if err.startswith("fetch_failed:"):
+                # Sync couldn't reach GitHub. Nothing was merged, so say that
+                # rather than blaming the merge.
+                raw = _git_err_msg(err.split(":", 1)[1].strip(), "")
+                msg = ("Couldn't reach GitHub to sync — nothing was changed. "
+                       "Check your connection and try again.")
+                if raw:
+                    msg += " (" + raw + ")"
+            else:
+                msg = _git_err_msg(err, "Merge failed — try again or check for conflicting changes.")
             self._toast.show_message(msg, kind="error", duration_ms=6000)
             self._panel.unlock_actions()
 
@@ -2099,7 +2108,17 @@ class CommitViewPage(_PRMixin, QWidget):
                     encoding="utf-8", errors="replace", timeout=5,
                     creationflags=_POPEN_FLAGS,
                 ).stdout.strip()
+                # A failed fetch used to fall straight through to merging whatever
+                # origin/<branch> happened to be cached, so an offline sync reported
+                # a push error (or "already up to date") instead of saying it never
+                # reached GitHub.
                 fetch_ok, fetch_err = git_run(path, ["git", "fetch", "origin"], timeout=30)
+                if not fetch_ok:
+                    if switched:
+                        checkout_branch(path, cur)
+                    done(False, "fetch_failed:" + (fetch_err or ""), [],
+                         f"origin/{branch}", branch, {})
+                    return
                 ok, err, files, content = merge_branch(path, f"origin/{branch}")
                 if ok:
                     push_ok, push_err = git_run(path, ["git", "push", "origin", branch], timeout=30)
@@ -2214,8 +2233,19 @@ class CommitViewPage(_PRMixin, QWidget):
                 msg = "Timed out."
             elif "non-fast-forward" in err or "rejected" in err or "diverge" in err.lower():
                 msg = "Can't pull — your branch has diverged from remote. Merge or force-push to resolve."
+            elif ("could not read username" in err.lower()
+                  or "authentication failed" in err.lower()
+                  or "terminal prompts disabled" in err.lower()):
+                msg = ("GitHub didn't accept your sign-in. Your token may have "
+                       "expired — update it in Settings.")
             else:
+                # Same reasoning as _on_push_done: an unrecognised failure reported
+                # as a connection problem sends people to check their wifi over an
+                # error git had already spelled out.
                 msg = "Couldn't pull — check your internet connection and try again."
+                detail = " ".join((err or "").split())[:200]
+                if detail:
+                    msg += "\n\nGit said: " + detail
             self._toast.show_message(msg, kind="error", duration_ms=6000)
             self._panel.unlock_actions()
 
@@ -2280,6 +2310,14 @@ class CommitViewPage(_PRMixin, QWidget):
             elif "scope" in err_lower or "refusing to allow" in err_lower:
                 msg = ("Your token doesn't have permission for this. Create a new token "
                        "with the 'repo' box ticked and update it in Settings.")
+            elif ("could not read username" in err_lower
+                  or "authentication failed" in err_lower
+                  or "terminal prompts disabled" in err_lower
+                  or "invalid username or password" in err_lower):
+                # git got as far as GitHub and was turned away — nothing to do with
+                # the network, which is what this used to be reported as.
+                msg = ("GitHub didn't accept your sign-in for this upload. "
+                       "Your token may have expired — update it in Settings.")
             elif "permission" in err_lower or "denied" in err_lower or "403" in err_lower:
                 msg = "You don't have push access to this repo."
             elif err == REPO_MISSING:
@@ -2287,7 +2325,13 @@ class CommitViewPage(_PRMixin, QWidget):
             elif err == "timed_out":
                 msg = "Timed out."
             else:
+                # Never swallow an unrecognised failure. This branch used to report
+                # every one of them as a connection problem, which sent people to
+                # check their wifi over an auth or ref error git had spelled out.
                 msg = "Couldn't push — check your connection and try again."
+                detail = " ".join((err or "").split())[:200]
+                if detail:
+                    msg += "\n\nGit said: " + detail
             self._toast.show_message(msg, kind="error", duration_ms=6000)
         self._panel.unlock_actions()
 
@@ -2838,6 +2882,11 @@ class CommitViewPage(_PRMixin, QWidget):
         thread.started.connect(worker.run)
         worker.finished.connect(self._on_uncommitted_done)
         worker.finished.connect(thread.quit)
+        # A tick with nothing truthful to report (unborn HEAD, folder moved) emits
+        # `aborted` instead of `finished`. Without this the thread would never quit,
+        # `_uncommitted_thread` would never clear, and the guard at the top of this
+        # method would kill the 2s poll for the rest of the session.
+        worker.aborted.connect(thread.quit)
         # Clear the thread ref once it stops so the next poll can proceed.
         # Do NOT call worker.deleteLater — Python owns the worker via
         # self._uncommitted_worker; mixing deleteLater with Python GC causes a

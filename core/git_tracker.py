@@ -98,7 +98,7 @@ class GitTracker:
         try:
             r = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
-                cwd=self._path, capture_output=True, text=True,
+                cwd=self._path, capture_output=True, text=True, timeout=10,
                 creationflags=_POPEN_FLAGS,
             )
             return r.stdout.strip() if r.returncode == 0 else ""
@@ -191,15 +191,24 @@ class GitTracker:
         remotes_map = {r.name: r for r in self._repo.remotes}
         chosen = remotes_map.get("origin") or next(iter(remotes_map.values()), None)
         if chosen:
-            _ref_r = subprocess.run(
-                ["git", "for-each-ref",
-                 f"refs/remotes/{chosen.name}/",
-                 "--format=%(refname:short) %(objectname)"],
-                cwd=self._path, capture_output=True, text=True, timeout=5,
-                creationflags=_POPEN_FLAGS,
-            )
+            # Guarded like the local-branch read below. This was the only call in
+            # the method without one, so a 5s timeout (or a folder that moved) threw
+            # straight out of graph_commits and collapsed the whole load into the
+            # generic "Couldn't read this repository" toast.
+            _ref_out = ""
+            try:
+                _ref_r = subprocess.run(
+                    ["git", "for-each-ref",
+                     f"refs/remotes/{chosen.name}/",
+                     "--format=%(refname:short) %(objectname)"],
+                    cwd=self._path, capture_output=True, text=True, timeout=5,
+                    creationflags=_POPEN_FLAGS,
+                )
+                _ref_out = _ref_r.stdout or ""
+            except Exception:
+                pass
             _prefix = chosen.name + "/"
-            for _line in (_ref_r.stdout or "").strip().splitlines():
+            for _line in _ref_out.strip().splitlines():
                 try:
                     _full, _sha = _line.strip().split()
                     _remote_head = _full[len(_prefix):]
@@ -352,7 +361,7 @@ class GitTracker:
             r = subprocess.run(
                 ["git", "rev-list", "--branches", "--not", "--remotes"],
                 cwd=self._path,
-                capture_output=True, text=True,
+                capture_output=True, text=True, timeout=30,
                 creationflags=_POPEN_FLAGS,
             )
             if r.returncode == 0:

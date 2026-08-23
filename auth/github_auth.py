@@ -325,18 +325,26 @@ class GitHubAuth(QObject):
         login = user.get("login", "")
         if not login:
             return
-        data = self._load_accounts_file()
-        accounts = data.get("accounts", {})
-        accounts[login] = {
-            "access_token": token,
-            "login": login,
-            "name": user.get("name") or login,
-            "avatar_url": user.get("avatar_url", ""),
-            "token_expires": user.get("token_expires", ""),
-        }
-        data["active"] = login
-        data["accounts"] = accounts
-        self._write_accounts_file(data)
+        # The lock has to span the whole read-modify-write, not just each half of
+        # it. _load_accounts_file and _write_accounts_file each take it separately,
+        # which leaves the gap between them open — and this method runs on daemon
+        # threads (add_account, migrate_legacy) as well as the UI thread
+        # (load_saved_token, switch_account), so two interleaved calls could write
+        # back a stale snapshot and drop a saved account. Every other mutator in
+        # this class already brackets its read-modify-write this way.
+        with _accounts_lock:
+            data = self._load_accounts_file()
+            accounts = data.get("accounts", {})
+            accounts[login] = {
+                "access_token": token,
+                "login": login,
+                "name": user.get("name") or login,
+                "avatar_url": user.get("avatar_url", ""),
+                "token_expires": user.get("token_expires", ""),
+            }
+            data["active"] = login
+            data["accounts"] = accounts
+            self._write_accounts_file(data)
 
     def _load_accounts_file(self) -> dict:
         with _accounts_lock:
