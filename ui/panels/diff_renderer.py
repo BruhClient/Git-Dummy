@@ -70,7 +70,7 @@ def _close_btn_style(colors) -> str:
     return f"""
         QPushButton {{
             background: transparent; border: 1px solid {colors['border']};
-            border-radius: 8px; color: {colors['text_muted']}; font-size: 13px;
+            border-radius: 8px; color: {colors['text_muted']}; font-size: 14px;
         }}
         QPushButton:hover {{
             background: {colors['bg_hover']}; color: {colors['text_primary']};
@@ -167,7 +167,7 @@ def _side_cell(entry, kind: str) -> QWidget:
         nl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         nl.setStyleSheet(
             f"background: {num_bg}; font-family: Consolas, monospace;"
-            f" font-size: 10px; color: {COLORS['text_muted']}; padding-right: 6px;"
+            f" font-size: 11px; color: {COLORS['text_muted']}; padding-right: 6px;"
         )
         cl.addWidget(nl)
         tl = QLabel(text or " ")
@@ -175,7 +175,7 @@ def _side_cell(entry, kind: str) -> QWidget:
         tl.setTextInteractionFlags(Qt.TextSelectableByMouse)
         tl.setStyleSheet(
             f"background: transparent; font-family: Consolas, monospace;"
-            f" font-size: 11px; color: {COLORS['text_primary']}; padding-left: 6px;"
+            f" font-size: 12px; color: {COLORS['text_primary']}; padding-left: 6px;"
         )
         cl.addWidget(tl, 1)
     return cell
@@ -205,7 +205,7 @@ def _side_gap() -> QWidget:
         lbl = QLabel("· · ·")
         lbl.setAlignment(Qt.AlignCenter)
         lbl.setStyleSheet(
-            f"background: transparent; color: {COLORS['text_muted']}; font-size: 11px; padding: 4px 0;"
+            f"background: transparent; color: {COLORS['text_muted']}; font-size: 12px; padding: 4px 0;"
         )
         rl.addWidget(lbl, 1)
         if i == 0:
@@ -235,7 +235,7 @@ def _side_header() -> QWidget:
         cl.setContentsMargins(40, 0, 12, 0)
         lbl = QLabel(label)
         lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 700;"
+            f"background: transparent; font-size: 11px; font-weight: 700;"
             f" color: {color};"
         )
         cl.addWidget(lbl)
@@ -273,7 +273,7 @@ def _render_hunks(hunks: list, layout: QVBoxLayout, limit: int = 100):
     if total > limit:
         more = QLabel(f"  … {total - limit} more lines")
         more.setStyleSheet(
-            f"background: transparent; font-size: 11px;"
+            f"background: transparent; font-size: 12px;"
             f" color: {COLORS['text_muted']}; padding: 6px 16px;"
         )
         layout.addWidget(more)
@@ -325,7 +325,7 @@ class _DiffLine(QWidget):
             num_lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
             num_lbl.setStyleSheet(
                 f"background: {self._NUM_BG.get(kind, 'transparent')};"
-                f" font-family: Consolas, monospace; font-size: 10px;"
+                f" font-family: Consolas, monospace; font-size: 11px;"
                 f" color: {COLORS['text_muted']}; padding-right: 8px;"
             )
             layout.addWidget(num_lbl)
@@ -335,7 +335,7 @@ class _DiffLine(QWidget):
         fg = COLORS["text_primary"] if kind in ("added", "removed") else COLORS["text_muted"]
         lbl.setStyleSheet(
             f"background: transparent; font-family: Consolas, monospace;"
-            f" font-size: 11px; color: {fg}; padding-left: 10px;"
+            f" font-size: 12px; color: {fg}; padding-left: 10px;"
         )
         layout.addWidget(lbl)
 
@@ -351,7 +351,7 @@ class _Row(QWidget):
 
         lbl = QLabel(label)
         lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 600;"
+            f"background: transparent; font-size: 11px; font-weight: 600;"
             f" color: {COLORS['text_muted']};"
         )
         layout.addWidget(lbl)
@@ -360,7 +360,7 @@ class _Row(QWidget):
         self._value.setWordWrap(True)
         self._value.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self._value.setStyleSheet(
-            f"background: transparent; font-size: 13px; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 14px; color: {COLORS['text_primary']};"
         )
         layout.addWidget(self._value)
 
@@ -368,7 +368,7 @@ class _Row(QWidget):
         col = color or COLORS["text_primary"]
         mono_css = "font-family: Consolas, 'Courier New', monospace;" if mono else ""
         self._value.setStyleSheet(
-            f"background: transparent; font-size: 13px; color: {col}; {mono_css}"
+            f"background: transparent; font-size: 14px; color: {col}; {mono_css}"
         )
         self._value.setText(text)
 
@@ -397,7 +397,10 @@ def _fade_out_and_remove(widget: QWidget, layout, duration: int = 250):
     anim.setEasingCurve(QEasingCurve.InCubic)
     def _remove():
         layout.removeWidget(widget)
+        widget.hide()
         widget.setParent(None)
+        widget.deleteLater()
+
     anim.finished.connect(_remove)
     anim.start()
     widget._fade_anim = anim

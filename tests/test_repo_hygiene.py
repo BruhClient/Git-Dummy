@@ -326,3 +326,23 @@ def test_never_raises_on_bad_input(empty_dir):
     assert unpublished_risky_files(empty_dir, "main") == []
     assert protect_files(empty_dir, []) == (True, "")
     assert protect_files(empty_dir, None) == (True, "")
+
+
+# ── This repository's own hygiene ─────────────────────────────────────────────
+#
+# .gitignore lists __pycache__/ and *.pyc, but gitignore has no say over files
+# that are already tracked. Four .pyc files got committed before it existed and
+# stayed, showing up as modified after every single run. Nothing about that is
+# visible in a diff of the source, so it needs a guard rather than a habit.
+
+def test_no_compiled_python_is_tracked_in_this_repository():
+    import subprocess
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    listing = subprocess.run(
+        ["git", "ls-files"], cwd=root, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=30,
+    ).stdout.splitlines()
+
+    junk = [f for f in listing if f.endswith(".pyc") or "__pycache__/" in f]
+    assert not junk, "compiled Python is tracked:\n  " + "\n  ".join(junk)

@@ -30,7 +30,7 @@ class _Worker(QObject):
 
 # ── step widgets ──────────────────────────────────────────────────────────────
 
-def _label(text, size=13, color=None, bold=False, wrap=False) -> QLabel:
+def _label(text, size=14, color=None, bold=False, wrap=False) -> QLabel:
     lbl = QLabel(text)
     weight = "font-weight: 600;" if bold else ""
     col = color or COLORS["text_primary"]
@@ -140,7 +140,7 @@ class _StepGitHub(QWidget):
         layout.addWidget(self._name_input)
 
         self._private_cb = QCheckBox("Make private")
-        self._private_cb.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']};")
+        self._private_cb.setStyleSheet(f"background: transparent; font-size: 14px; color: {COLORS['text_secondary']};")
         self._private_cb.setChecked(True)
         layout.addWidget(self._private_cb)
 
@@ -214,14 +214,14 @@ class _StepDone(QWidget):
         self._icon.setPixmap(qta.icon("fa5s.check", color=COLORS["accent"]).pixmap(40, 40))
         self._icon.setStyleSheet("background: transparent;")
         self._title.setText(title)
-        self._title.setStyleSheet(f"background: transparent; font-size: 18px; font-weight: 600; color: {COLORS['text_primary']};")
+        self._title.setStyleSheet(f"background: transparent; font-size: 19px; font-weight: 600; color: {COLORS['text_primary']};")
         self._body.setText(body)
 
     def show_error(self, title: str, body: str):
         self._icon.setPixmap(qta.icon("fa5s.times", color=COLORS["danger"]).pixmap(40, 40))
         self._icon.setStyleSheet("background: transparent;")
         self._title.setText(title)
-        self._title.setStyleSheet(f"background: transparent; font-size: 18px; font-weight: 600; color: {COLORS['danger']};")
+        self._title.setStyleSheet(f"background: transparent; font-size: 19px; font-weight: 600; color: {COLORS['danger']};")
         self._body.setText(body)
 
 

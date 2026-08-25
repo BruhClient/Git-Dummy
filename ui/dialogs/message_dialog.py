@@ -39,7 +39,7 @@ class CommitMessageDialog(QDialog):
 
         title_lbl = QLabel(title)
         title_lbl.setStyleSheet(
-            f"font-size: 15px; font-weight: 700; color: {COLORS['text_primary']};"
+            f"font-size: 16px; font-weight: 700; color: {COLORS['text_primary']};"
             f" background: transparent;"
         )
         vl.addWidget(title_lbl)
@@ -51,7 +51,7 @@ class CommitMessageDialog(QDialog):
             sub_lbl = QLabel(subtitle)
             sub_lbl.setWordWrap(True)
             sub_lbl.setStyleSheet(
-                f"font-size: 12px; color: {COLORS['text_muted']}; background: transparent;"
+                f"font-size: 13px; color: {COLORS['text_muted']}; background: transparent;"
             )
             vl.addWidget(sub_lbl)
 
@@ -63,7 +63,7 @@ class CommitMessageDialog(QDialog):
                 border: 1px solid {COLORS['border']};
                 border-radius: 8px;
                 color: {COLORS['text_primary']};
-                font-size: 13px;
+                font-size: 14px;
                 padding: 9px 12px;
             }}
             QLineEdit:focus {{ border-color: {COLORS['accent']}; }}
@@ -83,7 +83,7 @@ class CommitMessageDialog(QDialog):
                     border: 1px solid {COLORS['border']};
                     border-radius: 8px;
                     color: {COLORS['text_primary']};
-                    font-size: 12px;
+                    font-size: 13px;
                     padding: 8px 10px;
                 }}
                 QPlainTextEdit:focus {{ border-color: {COLORS['accent']}; }}
@@ -102,7 +102,7 @@ class CommitMessageDialog(QDialog):
                 border: 1px solid {COLORS['border']};
                 border-radius: 8px;
                 color: {COLORS['text_secondary']};
-                font-size: 12px; font-weight: 600;            }}
+                font-size: 13px; font-weight: 600;            }}
             QPushButton:hover {{ border-color: {COLORS['text_secondary']}; }}
         """)
         cancel_btn.clicked.connect(self.reject)
@@ -116,7 +116,7 @@ class CommitMessageDialog(QDialog):
                 border: none;
                 border-radius: 8px;
                 color: {COLORS['text_on_accent']};
-                font-size: 12px; font-weight: 700;            }}
+                font-size: 13px; font-weight: 700;            }}
             QPushButton:hover {{ background: {COLORS.get('accent_hover', COLORS['accent'])}; }}
             QPushButton:disabled {{ background: {COLORS['border']}; color: {COLORS['text_muted']}; }}
         """)

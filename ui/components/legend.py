@@ -38,7 +38,7 @@ class _Legend(QWidget):
 
         title = QLabel("Key")
         title.setStyleSheet(
-            f"background: transparent; font-size: 9px; font-weight: 700; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 10px; font-weight: 700; color: {COLORS['text_muted']};"
         )
         layout.addWidget(title)
 
@@ -52,9 +52,9 @@ class _Legend(QWidget):
                 sym_lbl.setStyleSheet("background: transparent;")
             else:
                 sym_lbl.setText(symbol)
-                sym_lbl.setStyleSheet(f"background: transparent; font-size: 11px; color: {COLORS['accent']};")
+                sym_lbl.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['accent']};")
             desc_lbl = QLabel(description)
-            desc_lbl.setStyleSheet(f"background: transparent; font-size: 10px; color: {COLORS['text_muted']};")
+            desc_lbl.setStyleSheet(f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};")
             row.addWidget(sym_lbl)
             row.addWidget(desc_lbl)
             layout.addLayout(row)

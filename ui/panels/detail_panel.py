@@ -145,7 +145,7 @@ class _FileCard(QWidget):
         color = _STATUS_COLOR.get(info["status"], COLORS["accent"])
         dot = QLabel("●")
         dot.setFixedWidth(12)
-        dot.setStyleSheet(f"background: transparent; font-size: 9px; color: {color};")
+        dot.setStyleSheet(f"background: transparent; font-size: 10px; color: {color};")
         hl.addWidget(dot)
 
         nb = QVBoxLayout()
@@ -155,7 +155,7 @@ class _FileCard(QWidget):
         name_lbl = QLabel(_trunc(info["name"], 36))
         name_lbl.setToolTip(info["name"])
         name_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600;"
+            f"background: transparent; font-size: 13px; font-weight: 600;"
             f" color: {COLORS['text_primary']};"
         )
         nb.addWidget(name_lbl)
@@ -166,7 +166,7 @@ class _FileCard(QWidget):
             dir_lbl = QLabel(_trunc(dir_text, 32))
             dir_lbl.setToolTip(dir_text)
             dir_lbl.setStyleSheet(
-                f"background: transparent; font-size: 10px; color: {COLORS['text_muted']};"
+                f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
             )
             nb.addWidget(dir_lbl)
 
@@ -175,19 +175,19 @@ class _FileCard(QWidget):
 
         if info["is_binary"]:
             bin_lbl = QLabel("binary")
-            bin_lbl.setStyleSheet(f"background: transparent; font-size: 10px; color: {COLORS['text_muted']};")
+            bin_lbl.setStyleSheet(f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};")
             hl.addWidget(bin_lbl)
         else:
             counts = QLabel(f"+{info['insertions']}  −{info['deletions']}")
             counts.setStyleSheet(
-                f"background: transparent; font-size: 11px;"
+                f"background: transparent; font-size: 12px;"
                 f" color: {COLORS['text_muted']}; font-family: monospace;"
             )
             hl.addWidget(counts)
             hl.addWidget(_MiniBar(info["insertions"], info["deletions"]))
 
         chevron = QLabel("›")
-        chevron.setStyleSheet(f"background: transparent; font-size: 16px; color: {COLORS['text_muted']};")
+        chevron.setStyleSheet(f"background: transparent; font-size: 17px; color: {COLORS['text_muted']};")
         hl.addWidget(chevron)
 
         root.addWidget(hdr)
@@ -314,11 +314,11 @@ class DetailPanel(QWidget):
 
         self._header_name = QLabel("—")
         self._header_name.setStyleSheet(
-            f"background: transparent; font-size: 14px; font-weight: 600; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 15px; font-weight: 600; color: {COLORS['text_primary']};"
         )
         self._header_branch = QLabel("—")
         self._header_branch.setStyleSheet(
-            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
         )
         _warn = COLORS.get("warning", "#f59e0b")
         self._protected_badge = QWidget()
@@ -330,7 +330,7 @@ class DetailPanel(QWidget):
         _badge_icon.setPixmap(qta.icon("ph.lock", color=_warn).pixmap(10, 10))
         _badge_icon.setStyleSheet("background: transparent;")
         _badge_text = QLabel("Protected")
-        _badge_text.setStyleSheet(f"background: transparent; font-size: 10px; color: {_warn};")
+        _badge_text.setStyleSheet(f"background: transparent; font-size: 11px; color: {_warn};")
         _badge_hl.addWidget(_badge_icon)
         _badge_hl.addWidget(_badge_text)
         self._protected_badge.hide()
@@ -383,14 +383,14 @@ class DetailPanel(QWidget):
 
         msg_label = QLabel("Description")
         msg_label.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 600; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 11px; font-weight: 600; color: {COLORS['text_muted']};"
         )
         content_layout.addWidget(msg_label)
 
         self._message = QLabel("—")
         self._message.setWordWrap(True)
         self._message.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self._message.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_primary']}; line-height: 1.5;")
+        self._message.setStyleSheet(f"background: transparent; font-size: 14px; color: {COLORS['text_primary']}; line-height: 1.5;")
         content_layout.addWidget(self._message)
 
         content_layout.addWidget(_divider())
@@ -401,7 +401,7 @@ class DetailPanel(QWidget):
         self._goto_btn.setStyleSheet(f"""
             QPushButton {{
                 background: {COLORS['accent']}; border: none; border-radius: 8px;
-                color: {COLORS['text_on_accent']}; font-size: 12px; font-weight: 600; padding: 9px 16px;
+                color: {COLORS['text_on_accent']}; font-size: 13px; font-weight: 600; padding: 9px 16px;
             }}
             QPushButton:hover {{ background: {COLORS['accent_dim']}; }}
         """)
@@ -417,7 +417,7 @@ class DetailPanel(QWidget):
                 border: 1px solid {COLORS['border']};
                 border-radius: 8px;
                 color: {COLORS['text_secondary']};
-                font-size: 12px; font-weight: 600; padding: 9px 16px;
+                font-size: 13px; font-weight: 600; padding: 9px 16px;
             }}
             QPushButton:hover {{
                 border-color: {COLORS['accent']};
@@ -436,7 +436,7 @@ class DetailPanel(QWidget):
                 border: 1px solid {COLORS['border']};
                 border-radius: 8px;
                 color: {COLORS['text_secondary']};
-                font-size: 12px; font-weight: 600; padding: 9px 16px;
+                font-size: 13px; font-weight: 600; padding: 9px 16px;
             }}
             QPushButton:hover {{
                 border-color: {COLORS['accent']};
@@ -456,7 +456,7 @@ class DetailPanel(QWidget):
                 border: 1px solid {COLORS['border']};
                 border-radius: 8px;
                 color: {COLORS['text_secondary']};
-                font-size: 12px; font-weight: 600; padding: 9px 16px;
+                font-size: 13px; font-weight: 600; padding: 9px 16px;
             }}
             QPushButton:hover {{
                 border-color: {COLORS['accent']};
@@ -476,7 +476,7 @@ class DetailPanel(QWidget):
                 border: 1px solid {COLORS['border']};
                 border-radius: 8px;
                 color: {COLORS['text_secondary']};
-                font-size: 12px; font-weight: 600; padding: 9px 16px;
+                font-size: 13px; font-weight: 600; padding: 9px 16px;
             }}
             QPushButton:hover {{
                 border-color: {COLORS['accent']};
@@ -491,7 +491,7 @@ class DetailPanel(QWidget):
         def _action_style(color: str) -> str:
             return (f"QPushButton {{ background: transparent;"
                     f" border: 1px solid {color}; border-radius: 8px;"
-                    f" color: {color}; font-size: 12px; font-weight: 600; padding: 9px 16px; }}"
+                    f" color: {color}; font-size: 13px; font-weight: 600; padding: 9px 16px; }}"
                     f"QPushButton:hover {{ background: {color}; color: {COLORS['text_on_accent']}; }}"
                     f"QPushButton:disabled {{ border-color: {COLORS['border']};"
                     f" color: {COLORS['text_muted']}; }}")
@@ -531,7 +531,7 @@ class DetailPanel(QWidget):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_secondary']};
-                font-size: 12px; font-weight: 600; padding: 9px 16px;
+                font-size: 13px; font-weight: 600; padding: 9px 16px;
             }}
             QPushButton:hover {{ border-color: {COLORS['accent']}; color: {COLORS['accent']}; }}
             QPushButton:disabled {{ color: {COLORS['text_muted']}; }}
@@ -574,7 +574,7 @@ class DetailPanel(QWidget):
 
         self._stash_label = QLabel("Unsaved")
         self._stash_label.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 600;"
+            f"background: transparent; font-size: 11px; font-weight: 600;"
             f" color: {COLORS['warning']};"
         )
         stash_hl.addWidget(self._stash_label)
@@ -585,7 +585,7 @@ class DetailPanel(QWidget):
         self._view_stash_btn.setStyleSheet(f"""
             QPushButton {{
                 background: transparent; border: none;
-                font-size: 10px; color: {COLORS['warning']};
+                font-size: 11px; color: {COLORS['warning']};
                 padding: 0;
             }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
@@ -614,7 +614,7 @@ class DetailPanel(QWidget):
 
         self._files_label = QLabel("Changes")
         self._files_label.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 600;"
+            f"background: transparent; font-size: 11px; font-weight: 600;"
             f" color: {COLORS['text_muted']};"
         )
         fhl.addWidget(self._files_label)
@@ -625,7 +625,7 @@ class DetailPanel(QWidget):
         self._view_all_btn.setStyleSheet(f"""
             QPushButton {{
                 background: transparent; border: none;
-                font-size: 10px; color: {COLORS['accent']};
+                font-size: 11px; color: {COLORS['accent']};
                 padding: 0;
             }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
@@ -655,7 +655,10 @@ class DetailPanel(QWidget):
             item = self._files_layout.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
         self._file_cards: list[_FileCard] = []
         self._selected_card: _FileCard | None = None
         n = len(files)
@@ -1016,7 +1019,7 @@ class DetailPanel(QWidget):
                 border: {'1px solid ' + COLORS['border'] if is_current else 'none'};
                 border-radius: 8px;
                 color: {COLORS['text_muted'] if is_current else COLORS['text_on_accent']};
-                font-size: 12px; font-weight: 600; padding: 9px 16px;
+                font-size: 13px; font-weight: 600; padding: 9px 16px;
             }}
             QPushButton:hover {{
                 background: {COLORS['bg_hover'] if is_current else COLORS['accent_dim']};
@@ -1068,7 +1071,10 @@ class DetailPanel(QWidget):
             item = self._stash_files_layout.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
         self._stash_cards_by_path: dict[str, _FileCard] = {}
 
         # `stash_ref`/`stash_files` arrive from the detail worker, which resolved them
@@ -1169,7 +1175,10 @@ class DetailPanel(QWidget):
             elif stats_changed:
                 old_card = old_cards[path]
                 idx = self._stash_files_layout.indexOf(old_card)
+                old_card.hide()
                 old_card.setParent(None)
+                old_card.deleteLater()
+
                 card = _FileCard(info, selectable=True)
                 card.include_changed.connect(self._on_include_changed)
                 if info["path"] in self._excluded_files:

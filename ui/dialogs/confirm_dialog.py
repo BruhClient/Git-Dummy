@@ -106,14 +106,14 @@ class ConfirmDialog(QDialog):
 
         title_lbl = QLabel(title)
         title_lbl.setStyleSheet(
-            f"font-size: 15px; font-weight: 700; color: {COLORS['text_primary']};"
+            f"font-size: 16px; font-weight: 700; color: {COLORS['text_primary']};"
             f" background: transparent;"
         )
         vl.addWidget(title_lbl)
 
         body_lbl = QLabel(body)
         body_lbl.setStyleSheet(
-            f"font-size: 13px; color: {COLORS['text_muted']}; background: transparent;"
+            f"font-size: 14px; color: {COLORS['text_muted']}; background: transparent;"
         )
         body_lbl.setWordWrap(True)
         vl.addWidget(body_lbl)
@@ -130,7 +130,7 @@ class ConfirmDialog(QDialog):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_secondary']};
-                font-size: 13px; font-weight: 600; padding: 0 16px;
+                font-size: 14px; font-weight: 600; padding: 0 16px;
             }}
             QPushButton:hover {{ border-color: {COLORS['text_secondary']}; }}
         """)
@@ -148,7 +148,7 @@ class ConfirmDialog(QDialog):
                 QPushButton {{
                     background: {COLORS['accent']}; border: none;
                     border-radius: 8px; color: {COLORS['text_on_accent']};
-                    font-size: 13px; font-weight: 700; padding: 0 16px;
+                    font-size: 14px; font-weight: 700; padding: 0 16px;
                 }}
                 QPushButton:hover {{
                     background: {COLORS.get('accent_hover', COLORS['accent'])};
@@ -167,7 +167,7 @@ class ConfirmDialog(QDialog):
             QPushButton {{
                 background: {confirm_bg}; border: none;
                 border-radius: 8px; color: {COLORS['text_on_accent']};
-                font-size: 13px; font-weight: 700; padding: 0 16px;
+                font-size: 14px; font-weight: 700; padding: 0 16px;
             }}
             QPushButton:hover {{ background: {confirm_hover}; }}
         """)
@@ -219,14 +219,14 @@ class AlertDialog(QDialog):
 
         title_lbl = QLabel(title)
         title_lbl.setStyleSheet(
-            f"font-size: 15px; font-weight: 700; color: {COLORS['text_primary']};"
+            f"font-size: 16px; font-weight: 700; color: {COLORS['text_primary']};"
             f" background: transparent;"
         )
         vl.addWidget(title_lbl)
 
         body_lbl = QLabel(body)
         body_lbl.setStyleSheet(
-            f"font-size: 13px; color: {COLORS['text_muted']}; background: transparent;"
+            f"font-size: 14px; color: {COLORS['text_muted']}; background: transparent;"
         )
         body_lbl.setWordWrap(True)
         vl.addWidget(body_lbl)
@@ -242,7 +242,7 @@ class AlertDialog(QDialog):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_secondary']};
-                font-size: 13px; font-weight: 600; padding: 0 16px;
+                font-size: 14px; font-weight: 600; padding: 0 16px;
             }}
             QPushButton:hover {{ border-color: {COLORS['text_secondary']}; }}
         """)
@@ -280,14 +280,14 @@ class MergeDialog(QDialog):
 
         title_lbl = QLabel("Merge Branch")
         title_lbl.setStyleSheet(
-            f"font-size: 15px; font-weight: 700; color: {COLORS['text_primary']};"
+            f"font-size: 16px; font-weight: 700; color: {COLORS['text_primary']};"
             f" background: transparent;"
         )
         vl.addWidget(title_lbl)
 
         body_lbl = QLabel(f"Merge <b>{source}</b> into:")
         body_lbl.setStyleSheet(
-            f"font-size: 13px; color: {COLORS['text_muted']}; background: transparent;"
+            f"font-size: 14px; color: {COLORS['text_muted']}; background: transparent;"
         )
         vl.addWidget(body_lbl)
 
@@ -306,13 +306,13 @@ class MergeDialog(QDialog):
             unsel = (
                 f"QPushButton {{ background: transparent; border: 1px solid {color};"
                 f" border-radius: 8px; color: {color};"
-                f" font-size: 13px; font-weight: 600; font-family: monospace; padding: 8px 16px; }}"
+                f" font-size: 14px; font-weight: 600; font-family: monospace; padding: 8px 16px; }}"
                 f"QPushButton:hover {{ background: {color}; color: {COLORS['text_on_accent']}; }}"
             )
             sel = (
                 f"QPushButton {{ background: {color}; border: none;"
                 f" border-radius: 8px; color: {COLORS['text_on_accent']};"
-                f" font-size: 13px; font-weight: 700; font-family: monospace; padding: 8px 16px; }}"
+                f" font-size: 14px; font-weight: 700; font-family: monospace; padding: 8px 16px; }}"
             )
             self._btn_styles[b] = (unsel, sel)
             btn = QPushButton(b)
@@ -350,7 +350,7 @@ class MergeDialog(QDialog):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_secondary']};
-                font-size: 13px; font-weight: 600; padding: 0 16px;
+                font-size: 14px; font-weight: 600; padding: 0 16px;
             }}
             QPushButton:hover {{ border-color: {COLORS['text_secondary']}; }}
         """)
@@ -365,7 +365,7 @@ class MergeDialog(QDialog):
             QPushButton {{
                 background: {COLORS['accent']}; border: none;
                 border-radius: 8px; color: {COLORS['text_on_accent']};
-                font-size: 13px; font-weight: 700; padding: 0 16px;
+                font-size: 14px; font-weight: 700; padding: 0 16px;
             }}
             QPushButton:hover {{ background: {COLORS.get('accent_hover', COLORS['accent'])}; }}
         """)

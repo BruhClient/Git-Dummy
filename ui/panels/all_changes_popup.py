@@ -64,14 +64,14 @@ class AllChangesPopup(QWidget):
 
         title = QLabel("All Changes")
         title.setStyleSheet(
-            f"background: transparent; font-size: 15px; font-weight: 700;"
+            f"background: transparent; font-size: 16px; font-weight: 700;"
             f" color: {COLORS['text_primary']};"
         )
         hl.addWidget(title)
 
         sub = QLabel(commit_label)
         sub.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};"
         )
         hl.addWidget(sub)
         hl.addStretch()
@@ -79,7 +79,7 @@ class AllChangesPopup(QWidget):
         n = len(files)
         count = QLabel(f"{n} file{'s' if n != 1 else ''}")
         count.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};"
         )
         hl.addWidget(count)
 
@@ -141,13 +141,13 @@ class AllChangesPopup(QWidget):
 
         color = _STATUS_COLOR.get(info["status"], COLORS["accent"])
         dot = QLabel("●")
-        dot.setStyleSheet(f"background: transparent; font-size: 9px; color: {color};")
+        dot.setStyleSheet(f"background: transparent; font-size: 10px; color: {color};")
         fhl.addWidget(dot)
 
         name = QLabel(_trunc(info["name"], 36))
         name.setToolTip(info["name"])
         name.setStyleSheet(
-            f"background: transparent; font-size: 13px; font-weight: 600;"
+            f"background: transparent; font-size: 14px; font-weight: 600;"
             f" color: {COLORS['text_primary']};"
         )
         fhl.addWidget(name)
@@ -157,7 +157,7 @@ class AllChangesPopup(QWidget):
             path_lbl = QLabel("  " + _trunc(path_parts, 32))
             path_lbl.setToolTip(path_parts)
             path_lbl.setStyleSheet(
-                f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
+                f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
             )
             fhl.addWidget(path_lbl)
 
@@ -166,7 +166,7 @@ class AllChangesPopup(QWidget):
         if not info["is_binary"]:
             counts = QLabel(f"+{info['insertions']}  −{info['deletions']}")
             counts.setStyleSheet(
-                f"background: transparent; font-size: 11px;"
+                f"background: transparent; font-size: 12px;"
                 f" color: {COLORS['text_muted']}; font-family: monospace;"
             )
             fhl.addWidget(counts)
@@ -176,7 +176,7 @@ class AllChangesPopup(QWidget):
         if info["is_binary"]:
             lbl = QLabel("Binary file")
             lbl.setStyleSheet(
-                f"background: transparent; font-size: 12px;"
+                f"background: transparent; font-size: 13px;"
                 f" color: {COLORS['text_muted']}; padding: 12px 16px;"
             )
             sl.addWidget(lbl)
@@ -187,7 +187,7 @@ class AllChangesPopup(QWidget):
                     gap.setAlignment(Qt.AlignCenter)
                     gap.setStyleSheet(
                         f"background: transparent; color: {COLORS['text_muted']};"
-                        f" font-size: 11px; padding: 6px 0;"
+                        f" font-size: 12px; padding: 6px 0;"
                     )
                     sl.addWidget(gap)
                 removed, added = hunk["removed"], hunk["added"]
@@ -223,13 +223,13 @@ class AllChangesPopup(QWidget):
         hhl.setContentsMargins(16, 0, 16, 0)
         lbl = QLabel(title)
         lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 700;"
+            f"background: transparent; font-size: 11px; font-weight: 700;"
             f" color: {color};"
         )
         hhl.addWidget(lbl)
         hhl.addStretch()
         c_lbl = QLabel(f"{len(lines)} line{'s' if len(lines) != 1 else ''}")
-        c_lbl.setStyleSheet(f"background: transparent; font-size: 10px; color: {color};")
+        c_lbl.setStyleSheet(f"background: transparent; font-size: 11px; color: {color};")
         hhl.addWidget(c_lbl)
         bl.addWidget(hdr)
 
@@ -242,7 +242,7 @@ class AllChangesPopup(QWidget):
                 gap.setAlignment(Qt.AlignCenter)
                 gap.setStyleSheet(
                     f"background: transparent; color: {COLORS['text_muted']};"
-                    f" font-size: 11px; padding: 4px 0;"
+                    f" font-size: 12px; padding: 4px 0;"
                 )
                 bl.addWidget(gap)
             for line_num, text in chunk:
@@ -251,7 +251,7 @@ class AllChangesPopup(QWidget):
         if len(lines) > limit:
             more = QLabel(f"  … {len(lines) - limit} more lines")
             more.setStyleSheet(
-                f"background: transparent; font-size: 11px;"
+                f"background: transparent; font-size: 12px;"
                 f" color: {COLORS['text_muted']}; padding: 6px 16px;"
             )
             bl.addWidget(more)

@@ -14,7 +14,7 @@ class ZoomBar(QWidget):
         QPushButton {{
             background: transparent; border: none;
             color: {COLORS['text_secondary']};
-            font-size: 16px; font-weight: 600; padding: 0 4px;
+            font-size: 17px; font-weight: 600; padding: 0 4px;
         }}
         QPushButton:hover {{ color: {COLORS['text_primary']}; }}
         QPushButton:disabled {{ color: {COLORS['text_muted']}; }}
@@ -23,7 +23,7 @@ class ZoomBar(QWidget):
         QPushButton {{
             background: transparent; border: none;
             color: {COLORS['text_muted']};
-            font-size: 12px; font-weight: 500; min-width: 46px;
+            font-size: 13px; font-weight: 500; min-width: 46px;
         }}
         QPushButton:hover {{ color: {COLORS['text_primary']}; }}
     """

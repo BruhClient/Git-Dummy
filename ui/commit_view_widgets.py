@@ -28,7 +28,7 @@ class _FilterPanel(QWidget):
     PANEL_W = 220
     _CB_STYLE = f"""
         QCheckBox {{
-            background: transparent; font-size: 12px;
+            background: transparent; font-size: 13px;
             color: {COLORS['text_primary']}; spacing: 6px;
         }}
         QCheckBox::indicator {{
@@ -73,7 +73,7 @@ class _FilterPanel(QWidget):
         hl.setContentsMargins(14, 0, 8, 0)
         title_lbl = QLabel("Filters")
         title_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600;"
+            f"background: transparent; font-size: 13px; font-weight: 600;"
             f" color: {COLORS['text_muted']};"
         )
         hl.addWidget(title_lbl)
@@ -82,7 +82,7 @@ class _FilterPanel(QWidget):
         reset_btn.setCursor(Qt.PointingHandCursor)
         reset_btn.setStyleSheet(f"""
             QPushButton {{ background: transparent; border: none;
-                font-size: 11px; color: {COLORS['accent']}; }}
+                font-size: 12px; color: {COLORS['accent']}; }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
         """)
         reset_btn.clicked.connect(self._reset)
@@ -97,7 +97,7 @@ class _FilterPanel(QWidget):
 
         bl = QLabel("Branches")
         bl.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 700;"
+            f"background: transparent; font-size: 11px; font-weight: 700;"
             f" color: {COLORS['text_muted']};"
         )
         body.addWidget(bl)
@@ -125,14 +125,14 @@ class _FilterPanel(QWidget):
 
         al = QLabel("Authors")
         al.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 700;"
+            f"background: transparent; font-size: 11px; font-weight: 700;"
             f" color: {COLORS['text_muted']};"
         )
         body.addWidget(al)
 
         self._collab_loading = QLabel("Loading…")
         self._collab_loading.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']}; padding: 6px 0;"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']}; padding: 6px 0;"
         )
         body.addWidget(self._collab_loading)
 
@@ -174,7 +174,10 @@ class _FilterPanel(QWidget):
         while layout.count():
             w = layout.takeAt(0).widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
         store.clear()
 
     def set_branches(self, names: list[str]):
@@ -223,13 +226,13 @@ class _OrientBar(QWidget):
     _ACTIVE = f"""
         QPushButton {{
             background: {COLORS['accent']}; border: none; border-radius: 6px;
-            color: white; font-size: 14px; font-weight: 600;
+            color: white; font-size: 15px; font-weight: 600;
         }}
     """
     _INACTIVE = f"""
         QPushButton {{
             background: transparent; border: none; border-radius: 6px;
-            color: {COLORS['text_muted']}; font-size: 14px;
+            color: {COLORS['text_muted']}; font-size: 15px;
         }}
         QPushButton:hover {{ color: {COLORS['text_primary']}; }}
     """
@@ -307,7 +310,7 @@ class _TabBar(QWidget):
         color  = COLORS["text_primary"] if active else COLORS["text_muted"]
         weight = "600" if active else "400"
         return (f"QPushButton {{ background: transparent; border: none;"
-                f" font-size: 13px; font-weight: {weight}; color: {color};"
+                f" font-size: 14px; font-weight: {weight}; color: {color};"
                 f" padding: 0 20px; }}"
                 f"QPushButton:hover {{ color: {COLORS['text_primary']}; }}")
 
@@ -384,7 +387,7 @@ class _CreateRemoteDialog(QWidget):
 
         self._title_lbl = QLabel()
         self._title_lbl.setStyleSheet(
-            f"background: transparent; border: none; font-size: 15px; font-weight: 700;"
+            f"background: transparent; border: none; font-size: 16px; font-weight: 700;"
             f" color: {COLORS['text_primary']};"
         )
         self._title_lbl.setWordWrap(True)
@@ -392,7 +395,7 @@ class _CreateRemoteDialog(QWidget):
 
         self._subtitle_lbl = QLabel()
         self._subtitle_lbl.setStyleSheet(
-            f"background: transparent; border: none; font-size: 13px;"
+            f"background: transparent; border: none; font-size: 14px;"
             f" color: {COLORS['text_secondary']};"
         )
         self._subtitle_lbl.setWordWrap(True)
@@ -402,7 +405,7 @@ class _CreateRemoteDialog(QWidget):
 
         name_lbl = QLabel("Repository name")
         name_lbl.setStyleSheet(
-            f"background: transparent; border: none; font-size: 12px;"
+            f"background: transparent; border: none; font-size: 13px;"
             f" font-weight: 600; color: {COLORS['text_muted']};"
         )
         inner.addWidget(name_lbl)
@@ -413,7 +416,7 @@ class _CreateRemoteDialog(QWidget):
             QLineEdit {{
                 background: {COLORS['bg_primary']}; border: 1px solid {COLORS['border']};
                 border-radius: 6px; color: {COLORS['text_primary']};
-                font-size: 13px; padding: 0 10px;
+                font-size: 14px; padding: 0 10px;
             }}
             QLineEdit:focus {{ border-color: {COLORS['accent']}; }}
         """)
@@ -442,7 +445,7 @@ class _CreateRemoteDialog(QWidget):
 
         self._status_lbl = QLabel("")
         self._status_lbl.setStyleSheet(
-            f"background: transparent; border: none; font-size: 12px; color: #ef4444;"
+            f"background: transparent; border: none; font-size: 13px; color: #ef4444;"
         )
         self._status_lbl.setWordWrap(True)
         self._status_lbl.hide()
@@ -458,7 +461,7 @@ class _CreateRemoteDialog(QWidget):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 6px; color: {COLORS['text_muted']};
-                font-size: 13px; padding: 0 16px;
+                font-size: 14px; padding: 0 16px;
             }}
             QPushButton:hover {{ border-color: {COLORS['text_muted']}; color: {COLORS['text_primary']}; }}
         """)
@@ -471,7 +474,7 @@ class _CreateRemoteDialog(QWidget):
             QPushButton {{
                 background: {COLORS['accent']}; border: none;
                 border-radius: 6px; color: #fff;
-                font-size: 13px; font-weight: 600; padding: 0 16px;
+                font-size: 14px; font-weight: 600; padding: 0 16px;
             }}
             QPushButton:hover {{ background: {COLORS['accent_hover']}; }}
             QPushButton:disabled {{ background: {COLORS['border']}; color: {COLORS['text_muted']}; }}
@@ -505,11 +508,11 @@ class _CreateRemoteDialog(QWidget):
         self._pub_btn.setIcon(qta.icon("fa5s.globe", color="#fff" if not priv else COLORS["text_muted"]))
         active = (
             f"QPushButton {{ background: {COLORS['accent']}; border: 1px solid {COLORS['accent']};"
-            f" border-radius: 6px; color: #fff; font-size: 12px; font-weight: 600; padding: 4px 14px; }}"
+            f" border-radius: 6px; color: #fff; font-size: 13px; font-weight: 600; padding: 4px 14px; }}"
         )
         inactive = (
             f"QPushButton {{ background: transparent; border: 1px solid {COLORS['border']};"
-            f" border-radius: 6px; color: {COLORS['text_muted']}; font-size: 12px; padding: 4px 14px; }}"
+            f" border-radius: 6px; color: {COLORS['text_muted']}; font-size: 13px; padding: 4px 14px; }}"
             f"QPushButton:hover {{ border-color: {COLORS['accent']}; color: {COLORS['text_secondary']}; }}"
         )
         self._priv_btn.setStyleSheet(active if priv else inactive)

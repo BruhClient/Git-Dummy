@@ -25,6 +25,7 @@ def get_stash_files(path: str, stash_id: str = "") -> list[str]:
         if ref:
             args.append(ref)
         r = subprocess.run(args, cwd=path, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace",
                            timeout=15, creationflags=_POPEN_FLAGS)
         if r.returncode != 0:
             return []
@@ -45,8 +46,9 @@ def create_auto_stash(path: str) -> tuple[list[str], str]:
             ["git", "stash", "push", "-m", stash_id],
         ]:
             r = subprocess.run(cmd, cwd=path, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace",
                                timeout=30, creationflags=_POPEN_FLAGS)
-            output = r.stdout + r.stderr
+            output = (r.stdout or "") + (r.stderr or "")
             if r.returncode == 0 and "No local changes" not in output:
                 return get_stash_files(path), stash_id
     except (subprocess.TimeoutExpired, OSError):

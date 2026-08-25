@@ -58,7 +58,7 @@ class AddAccountDialog(QDialog):
         title_text = f"Change token for @{self._change_token_login}" if self._change_token_login else "Add account"
         title = QLabel(title_text)
         title.setStyleSheet(
-            f"font-size: 17px; font-weight: 700; "
+            f"font-size: 18px; font-weight: 700; "
             f"color: {COLORS['text_primary']}; background: transparent;"
         )
         title_row.addWidget(title)
@@ -80,7 +80,7 @@ class AddAccountDialog(QDialog):
         desc_text = "Paste a new token to replace the current one." if self._change_token_login else "Paste a GitHub Personal Access Token."
         desc = QLabel(desc_text)
         desc.setStyleSheet(
-            f"font-size: 13px; color: {COLORS['text_secondary']}; background: transparent;"
+            f"font-size: 14px; color: {COLORS['text_secondary']}; background: transparent;"
         )
         cl.addWidget(desc)
 
@@ -93,7 +93,7 @@ class AddAccountDialog(QDialog):
         link_btn.setStyleSheet(f"""
             QPushButton {{
                 background: transparent; border: none; color: {COLORS['accent']};
-                font-size: 12px; font-weight: 600; text-decoration: underline;
+                font-size: 13px; font-weight: 600; text-decoration: underline;
                 padding: 0; text-align: left;
             }}
             QPushButton:hover {{ color: {COLORS.get('accent_hover', COLORS['accent'])}; }}
@@ -122,7 +122,7 @@ class AddAccountDialog(QDialog):
 
         acc_label = QLabel("Your accounts")
         acc_label.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600; "
+            f"background: transparent; font-size: 13px; font-weight: 600; "
             f"color: {COLORS['text_secondary']};"
         )
         acc_layout.addWidget(acc_label)
@@ -143,7 +143,7 @@ class AddAccountDialog(QDialog):
         # Token input label
         token_label = QLabel("Personal Access Token")
         token_label.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600; "
+            f"background: transparent; font-size: 13px; font-weight: 600; "
             f"color: {COLORS['text_secondary']};"
         )
         cl.addWidget(token_label)
@@ -156,7 +156,7 @@ class AddAccountDialog(QDialog):
             QLineEdit {{
                 background: {COLORS['bg_secondary']}; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_primary']};
-                font-size: 13px; font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 14px; font-family: 'Consolas', 'Courier New', monospace;
                 padding: 10px 40px 10px 12px;
             }}
             QLineEdit:focus {{ border-color: {COLORS['accent']}; }}
@@ -186,7 +186,7 @@ class AddAccountDialog(QDialog):
         # Status
         self._status = QLabel("")
         self._status.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};"
         )
         self._status.setAlignment(Qt.AlignCenter)
         self._status.setWordWrap(True)
@@ -195,7 +195,7 @@ class AddAccountDialog(QDialog):
         # Error
         self._error = QLabel("")
         self._error.setStyleSheet(
-            f"font-size: 12px; color: {COLORS['danger']}; "
+            f"font-size: 13px; color: {COLORS['danger']}; "
             f"background: {COLORS['danger_dim']}; border-radius: 6px; padding: 8px 12px;"
         )
         self._error.setWordWrap(True)
@@ -208,7 +208,7 @@ class AddAccountDialog(QDialog):
             "communicate with GitHub on your behalf."
         )
         note.setStyleSheet(
-            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
         )
         note.setWordWrap(True)
         note.setAlignment(Qt.AlignCenter)
@@ -239,7 +239,7 @@ class AddAccountDialog(QDialog):
                 QPushButton {{
                     background: {COLORS['bg_secondary']}; border: 1px solid {COLORS['border']};
                     border-radius: 8px; color: {COLORS['text_primary']};
-                    font-size: 12px; text-align: left; padding: 0 12px;
+                    font-size: 13px; text-align: left; padding: 0 12px;
                 }}
                 QPushButton:hover {{ border-color: {COLORS['accent']}; background: {COLORS['bg_hover']}; }}
             """)

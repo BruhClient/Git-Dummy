@@ -613,3 +613,67 @@ def test_a_deletion_beside_an_addition_keeps_them_apart(tmp_repo):
     by_path = {f["path"]: f for f in get_working_dir_diff_files(tmp_repo)}
     assert [t for k, t in by_path["gone.txt"]["lines"] if k == "removed"] == ["bye"]
     assert [t for k, t in by_path["fresh.txt"]["lines"] if k == "added"] == ["hi"]
+
+
+# ── Decoding git's output (audit) ─────────────────────────────────────────────
+#
+# `subprocess.run(text=True)` with no `encoding=` decodes in the OS codepage.
+# On a Western Windows box that is cp1252, which has five *undefined* bytes —
+# and 0x81 is one of them. "Ё" (U+0401, ordinary Russian) is UTF-8 D0 81, so a
+# branch named with it made git's output undecodable.
+#
+# The failure was silent: subprocess decodes on a reader thread, so the error
+# was printed there and the caller got `stdout = None` back instead of an
+# exception. These tests use a real branch name rather than a mocked stream,
+# because a mock would have passed against the bug.
+
+YO = "\u0401"
+
+
+def test_a_branch_git_names_in_cyrillic_still_appears_in_the_graph(repo_with_remote):
+    """One undecodable name used to empty the whole local-branch read."""
+    path, _bare = repo_with_remote
+    commit_file(path, "b.txt", "b\n", "not pushed yet")
+    run_git(path, "branch", f"fix-{YO}")
+
+    tracker = GitTracker(path)
+    tracker.open()
+    commits, tip_map, _local_only, _remote, _total = tracker.graph_commits()
+
+    labels = {n for names in tip_map.values() for n in names}
+    assert f"fix-{YO}" in labels, f"the branch is missing from {sorted(labels)}"
+    assert "main" in labels, "the other branches went with it"
+
+
+def test_an_unpushed_commit_survives_an_oddly_named_branch(repo_with_remote):
+    """
+    The worst of it: local refs vanishing took the unpushed commits with them,
+    so the graph told the user their work was already safely uploaded.
+    """
+    path, _bare = repo_with_remote
+    commit_file(path, "b.txt", "b\n", "not pushed yet")
+    run_git(path, "branch", f"fix-{YO}")
+
+    tracker = GitTracker(path)
+    tracker.open()
+    commits, _tips, local_only, _remote, _total = tracker.graph_commits()
+
+    assert "not pushed yet" in [c.message for c in commits]
+    assert local_only, "nothing was reported as local-only"
+
+
+def test_auto_stash_survives_an_oddly_named_branch(tmp_repo):
+    """
+    This one raised rather than returning ([], ""), so it escaped
+    _NavigateWorker.run(): `finished` never fired and _panel_op_active stayed
+    True, leaving the detail panel refusing every action for the session.
+    """
+    from core.ops import create_auto_stash
+
+    run_git(tmp_repo, "checkout", "-q", "-b", f"fix-{YO}")
+    with open(os.path.join(tmp_repo, "README.md"), "a", encoding="utf-8") as f:
+        f.write("dirty\n")
+
+    files, stash_id = create_auto_stash(tmp_repo)
+    assert stash_id, "the stash was not created"
+    assert "README.md" in files

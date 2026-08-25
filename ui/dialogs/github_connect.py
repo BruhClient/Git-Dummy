@@ -50,14 +50,14 @@ class _GitHubConnectDialog(QWidget):
 
         title = QLabel("Connect to GitHub")
         title.setStyleSheet(
-            f"background: transparent; font-size: 15px; font-weight: 700;"
+            f"background: transparent; font-size: 16px; font-weight: 700;"
             f" color: {COLORS['text_primary']};"
         )
         vl.addWidget(title)
 
         sub = QLabel("Create a GitHub repository and upload this project.")
         sub.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};"
         )
         vl.addWidget(sub)
 
@@ -68,7 +68,7 @@ class _GitHubConnectDialog(QWidget):
             QLineEdit {{
                 background: {COLORS['bg_primary']}; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_primary']};
-                font-size: 13px; padding: 0 12px;
+                font-size: 14px; padding: 0 12px;
             }}
             QLineEdit:focus {{ border-color: {COLORS['accent']}; }}
         """)
@@ -76,10 +76,10 @@ class _GitHubConnectDialog(QWidget):
         vl.addWidget(self._name_input)
 
         _ON  = (f"QPushButton {{ background: {COLORS['accent']}; border: 1px solid {COLORS['accent']};"
-                f" border-radius: 6px; color: {COLORS['text_on_accent']}; font-size: 12px;"
+                f" border-radius: 6px; color: {COLORS['text_on_accent']}; font-size: 13px;"
                 f" font-weight: 600; padding: 4px 16px; }}")
         _OFF = (f"QPushButton {{ background: transparent; border: 1px solid {COLORS['border']};"
-                f" border-radius: 6px; color: {COLORS['text_muted']}; font-size: 12px;"
+                f" border-radius: 6px; color: {COLORS['text_muted']}; font-size: 13px;"
                 f" padding: 4px 16px; }}"
                 f"QPushButton:hover {{ border-color: {COLORS['accent']}; color: {COLORS['accent']}; }}")
         self._priv_btn = QPushButton("Private")
@@ -111,7 +111,7 @@ class _GitHubConnectDialog(QWidget):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_secondary']};
-                font-size: 12px; font-weight: 600;            }}
+                font-size: 13px; font-weight: 600;            }}
             QPushButton:hover {{ border-color: {COLORS['text_secondary']}; }}
         """)
         cancel_btn.clicked.connect(self.hide)
@@ -125,7 +125,7 @@ class _GitHubConnectDialog(QWidget):
             QPushButton {{
                 background: {COLORS['accent']}; border: none;
                 border-radius: 8px; color: {COLORS['text_on_accent']};
-                font-size: 12px; font-weight: 700;            }}
+                font-size: 13px; font-weight: 700;            }}
             QPushButton:hover {{ background: {COLORS.get('accent_hover', COLORS['accent'])}; }}
         """)
         upload_btn.clicked.connect(self._submit)

@@ -15,7 +15,7 @@ class _LoadingOverlay(QWidget):
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignCenter)
         lbl = QLabel("Loading commits…")
-        lbl.setStyleSheet(f"background: transparent; font-size: 15px; color: {COLORS['text_muted']};")
+        lbl.setStyleSheet(f"background: transparent; font-size: 16px; color: {COLORS['text_muted']};")
         layout.addWidget(lbl)
 
     def resizeEvent(self, event):

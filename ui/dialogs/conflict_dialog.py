@@ -59,7 +59,7 @@ class _ConflictDialog(QWidget):
         top_row.setContentsMargins(0, 0, 0, 0)
         self._type_lbl = QLabel("Push conflict")
         self._type_lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 700;"
+            f"background: transparent; font-size: 11px; font-weight: 700;"
             f" color: {COLORS['warning']};"
         )
         top_row.addWidget(self._type_lbl)
@@ -70,7 +70,7 @@ class _ConflictDialog(QWidget):
         # Branches: "local/main  ↔  origin/main"
         self._branch_lbl = QLabel("")
         self._branch_lbl.setStyleSheet(
-            f"background: transparent; font-size: 13px; font-weight: 600;"
+            f"background: transparent; font-size: 14px; font-weight: 600;"
             f" color: {COLORS['text_primary']}; font-family: monospace;"
         )
         vl.addWidget(self._branch_lbl)
@@ -80,7 +80,7 @@ class _ConflictDialog(QWidget):
         self._files_lbl = QLabel("")
         self._files_lbl.setWordWrap(True)
         self._files_lbl.setStyleSheet(
-            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
         )
         vl.addWidget(self._files_lbl)
 
@@ -100,7 +100,7 @@ class _ConflictDialog(QWidget):
 
         self._diff_file_lbl = QLabel("")
         self._diff_file_lbl.setStyleSheet(
-            f"background: transparent; font-size: 11px; font-weight: 600;"
+            f"background: transparent; font-size: 12px; font-weight: 600;"
             f" color: {COLORS['text_primary']}; font-family: monospace;"
         )
         code_vl.addWidget(self._diff_file_lbl)
@@ -110,11 +110,11 @@ class _ConflictDialog(QWidget):
         cols_lbl.setContentsMargins(0, 0, 0, 0)
         self._orig_role_lbl = QLabel("")
         self._orig_role_lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
         )
         self._inc_role_lbl = QLabel("")
         self._inc_role_lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; color: {COLORS['warning']};"
+            f"background: transparent; font-size: 11px; color: {COLORS['warning']};"
         )
         cols_lbl.addWidget(self._orig_role_lbl, 1)
         cols_lbl.addWidget(self._inc_role_lbl, 1)
@@ -124,7 +124,7 @@ class _ConflictDialog(QWidget):
             QPlainTextEdit {{
                 background: {COLORS['bg_secondary']}; border: none;
                 border-radius: 6px; color: {COLORS['text_secondary']};
-                font-family: monospace; font-size: 11px; padding: 6px;
+                font-family: monospace; font-size: 12px; padding: 6px;
             }}
         """ + scrollbar_style()
         cols_code = QHBoxLayout()
@@ -165,7 +165,7 @@ class _ConflictDialog(QWidget):
                 QPushButton {{
                     background: transparent; border: 1px solid {color};
                     border-radius: 8px; color: {color};
-                    font-size: 11px; font-weight: 600;
+                    font-size: 12px; font-weight: 600;
                 }}
                 QPushButton:hover {{ background: {color}; color: {COLORS['text_on_accent']}; }}
             """)
@@ -185,7 +185,7 @@ class _ConflictDialog(QWidget):
         cancel.setStyleSheet(f"""
             QPushButton {{
                 background: transparent; border: none;
-                color: {COLORS['text_muted']}; font-size: 11px;
+                color: {COLORS['text_muted']}; font-size: 12px;
             }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
         """)
@@ -311,14 +311,14 @@ class _PullDirtyDialog(QWidget):
 
         badge = QLabel("Pull with unsaved changes")
         badge.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 700;"
+            f"background: transparent; font-size: 11px; font-weight: 700;"
             f" color: {COLORS['warning']};"
         )
         hdr_vl.addWidget(badge)
 
         self._flow_lbl = QLabel("")
         self._flow_lbl.setStyleSheet(
-            f"background: transparent; font-size: 13px; font-weight: 600;"
+            f"background: transparent; font-size: 14px; font-weight: 600;"
             f" color: {COLORS['text_primary']}; font-family: monospace;"
         )
         hdr_vl.addWidget(self._flow_lbl)
@@ -333,7 +333,7 @@ class _PullDirtyDialog(QWidget):
         desc = QLabel("You have unsaved changes. Choose how to handle them before pulling:")
         desc.setWordWrap(True)
         desc.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_secondary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']};"
         )
         body_vl.addWidget(desc)
         body_vl.addSpacing(4)
@@ -346,7 +346,7 @@ class _PullDirtyDialog(QWidget):
                 QPushButton {{
                     background: transparent; border: 1px solid {color};
                     border-radius: 8px; color: {color};
-                    font-size: 12px; font-weight: 600;
+                    font-size: 13px; font-weight: 600;
                 }}
                 QPushButton:hover {{ background: {color}; color: {COLORS['text_on_accent']}; }}
             """)
@@ -449,7 +449,7 @@ class _NavigateDirtyDialog(QWidget):
 
         badge = QLabel("Navigate with unsaved changes")
         badge.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 700;"
+            f"background: transparent; font-size: 11px; font-weight: 700;"
             f" color: {COLORS['warning']};"
         )
         hdr_vl.addWidget(badge)
@@ -467,7 +467,7 @@ class _NavigateDirtyDialog(QWidget):
         )
         desc.setWordWrap(True)
         desc.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_secondary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']};"
         )
         body_vl.addWidget(desc)
         body_vl.addSpacing(4)
@@ -480,7 +480,7 @@ class _NavigateDirtyDialog(QWidget):
                 QPushButton {{
                     background: transparent; border: 1px solid {color};
                     border-radius: 8px; color: {color};
-                    font-size: 12px; font-weight: 600;
+                    font-size: 13px; font-weight: 600;
                 }}
                 QPushButton:hover {{ background: {color}; color: {COLORS['text_on_accent']}; }}
             """)
@@ -578,14 +578,14 @@ class _MergeConflictDialog(QWidget):
         top.setContentsMargins(0, 0, 0, 0)
         badge = QLabel("Merge conflict")
         badge.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 700;"
+            f"background: transparent; font-size: 11px; font-weight: 700;"
             f" color: {COLORS['warning']};"
         )
         top.addWidget(badge)
         top.addStretch()
         self._progress_lbl = QLabel("")
         self._progress_lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
         )
         top.addWidget(self._progress_lbl)
         vl.addLayout(top)
@@ -593,7 +593,7 @@ class _MergeConflictDialog(QWidget):
 
         self._branch_lbl2 = QLabel("")
         self._branch_lbl2.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600;"
+            f"background: transparent; font-size: 13px; font-weight: 600;"
             f" color: {COLORS['text_primary']}; font-family: monospace;"
         )
         vl.addWidget(self._branch_lbl2)
@@ -610,7 +610,7 @@ class _MergeConflictDialog(QWidget):
         # ── File name ─────────────────────────────────────────────────────────
         self._file_lbl2 = QLabel("")
         self._file_lbl2.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 700;"
+            f"background: transparent; font-size: 13px; font-weight: 700;"
             f" color: {COLORS['text_primary']}; font-family: monospace;"
         )
         vl.addWidget(self._file_lbl2)
@@ -620,9 +620,9 @@ class _MergeConflictDialog(QWidget):
         lbl_row = QHBoxLayout()
         lbl_row.setSpacing(8); lbl_row.setContentsMargins(0, 0, 0, 0)
         self._orig_lbl2 = QLabel("")
-        self._orig_lbl2.setStyleSheet(f"background: transparent; font-size: 10px; color: {COLORS['text_muted']};")
+        self._orig_lbl2.setStyleSheet(f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};")
         self._inc_lbl2  = QLabel("")
-        self._inc_lbl2.setStyleSheet(f"background: transparent; font-size: 10px; color: {COLORS['warning']};")
+        self._inc_lbl2.setStyleSheet(f"background: transparent; font-size: 11px; color: {COLORS['warning']};")
         lbl_row.addWidget(self._orig_lbl2, 1)
         lbl_row.addWidget(self._inc_lbl2, 1)
         vl.addLayout(lbl_row)
@@ -633,7 +633,7 @@ class _MergeConflictDialog(QWidget):
             QPlainTextEdit {{
                 background: {COLORS['bg_secondary']}; border: none;
                 border-radius: 6px; color: {COLORS['text_secondary']};
-                font-family: monospace; font-size: 11px; padding: 6px;
+                font-family: monospace; font-size: 12px; padding: 6px;
             }}
         """ + scrollbar_style()
         code_row = QHBoxLayout()
@@ -651,7 +651,7 @@ class _MergeConflictDialog(QWidget):
         #    different things in the same place can both keep their work. ─────────
         self._result_lbl = QLabel("Result — this is what gets saved (you can edit it)")
         self._result_lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 600;"
+            f"background: transparent; font-size: 11px; font-weight: 600;"
             f" color: {COLORS['accent']};"
         )
         vl.addWidget(self._result_lbl)
@@ -662,7 +662,7 @@ class _MergeConflictDialog(QWidget):
             QPlainTextEdit {{
                 background: {COLORS['bg_primary']}; border: 1px solid {COLORS['accent']};
                 border-radius: 6px; color: {COLORS['text_primary']};
-                font-family: monospace; font-size: 11px; padding: 6px;
+                font-family: monospace; font-size: 12px; padding: 6px;
             }}
         """ + scrollbar_style())
         self._result_te.textChanged.connect(self._on_result_edited)
@@ -681,7 +681,7 @@ class _MergeConflictDialog(QWidget):
                 QPushButton {{
                     background: transparent; border: 1px solid {color};
                     border-radius: 8px; color: {color};
-                    font-size: 11px; font-weight: 600;
+                    font-size: 12px; font-weight: 600;
                 }}
                 QPushButton:hover {{ background: {color}; color: {COLORS['text_on_accent']}; }}
                 QPushButton:disabled {{ border-color: {COLORS['border']}; color: {COLORS['text_muted']}; }}
@@ -697,7 +697,7 @@ class _MergeConflictDialog(QWidget):
                 QPushButton {{
                     background: transparent; border: 1px solid {COLORS['border']};
                     border-radius: 8px; color: {COLORS['text_muted']};
-                    font-size: 14px; font-weight: 600;
+                    font-size: 15px; font-weight: 600;
                 }}
                 QPushButton:hover {{ border-color: {COLORS['accent']}; color: {COLORS['accent']}; }}
                 QPushButton:disabled {{ color: {COLORS['border']}; border-color: {COLORS['border']}; }}
@@ -731,7 +731,7 @@ class _MergeConflictDialog(QWidget):
             QPushButton {{
                 background: {COLORS['accent']}; border: none;
                 border-radius: 8px; color: {COLORS['text_on_accent']};
-                font-size: 12px; font-weight: 700;
+                font-size: 13px; font-weight: 700;
             }}
             QPushButton:hover {{ background: {COLORS['accent_hover']}; }}
             QPushButton:disabled {{ background: {COLORS['bg_secondary']}; color: {COLORS['text_muted']}; }}
@@ -745,7 +745,7 @@ class _MergeConflictDialog(QWidget):
         cancel.setFixedHeight(28); cancel.setCursor(Qt.PointingHandCursor)
         cancel.setStyleSheet(f"""
             QPushButton {{ background: transparent; border: none;
-                color: {COLORS['text_muted']}; font-size: 11px; }}
+                color: {COLORS['text_muted']}; font-size: 12px; }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
         """)
         cancel.clicked.connect(self._cancel)
@@ -883,26 +883,26 @@ class _MergeConflictDialog(QWidget):
         if decision == "ours":
             self._acc_orig_btn.setStyleSheet(f"""
                 QPushButton {{ background: {COLORS['text_secondary']}; border: 1px solid {COLORS['text_secondary']};
-                    border-radius: 8px; color: {COLORS['text_on_accent']}; font-size: 11px; font-weight: 600; }}
+                    border-radius: 8px; color: {COLORS['text_on_accent']}; font-size: 12px; font-weight: 600; }}
                 QPushButton:hover {{ background: {COLORS['text_primary']}; border-color: {COLORS['text_primary']}; }}
             """)
         else:
             self._acc_orig_btn.setStyleSheet(f"""
                 QPushButton {{ background: transparent; border: 1px solid {COLORS['text_secondary']};
-                    border-radius: 8px; color: {COLORS['text_secondary']}; font-size: 11px; font-weight: 600; }}
+                    border-radius: 8px; color: {COLORS['text_secondary']}; font-size: 12px; font-weight: 600; }}
                 QPushButton:hover {{ background: {COLORS['text_secondary']}; color: {COLORS['text_on_accent']}; }}
             """)
         # Incoming button
         if decision == "theirs":
             self._acc_inc_btn.setStyleSheet(f"""
                 QPushButton {{ background: {COLORS['accent']}; border: 1px solid {COLORS['accent']};
-                    border-radius: 8px; color: {COLORS['text_on_accent']}; font-size: 11px; font-weight: 600; }}
+                    border-radius: 8px; color: {COLORS['text_on_accent']}; font-size: 12px; font-weight: 600; }}
                 QPushButton:hover {{ background: {COLORS['accent_hover']}; }}
             """)
         else:
             self._acc_inc_btn.setStyleSheet(f"""
                 QPushButton {{ background: transparent; border: 1px solid {COLORS['accent']};
-                    border-radius: 8px; color: {COLORS['accent']}; font-size: 11px; font-weight: 600; }}
+                    border-radius: 8px; color: {COLORS['accent']}; font-size: 12px; font-weight: 600; }}
                 QPushButton:hover {{ background: {COLORS['accent']}; color: {COLORS['text_on_accent']}; }}
             """)
 

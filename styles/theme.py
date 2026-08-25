@@ -132,7 +132,7 @@ QToolTip {{
     border: 1px solid {COLORS['border']};
     border-radius: 6px;
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: 13px;
 }}
 
 QPushButton {{
@@ -165,7 +165,7 @@ QPushButton {{
     border: none;
     border-radius: 8px;
     padding: 11px 22px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
 }}
 QPushButton:hover {{
@@ -188,7 +188,7 @@ QPushButton {{
     border: 1px solid {COLORS['border']};
     border-radius: 8px;
     padding: 11px 22px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
 }}
 QPushButton:hover {{
@@ -207,7 +207,7 @@ QPushButton {{
     border: none;
     border-radius: 6px;
     padding: 8px 12px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     text-align: left;
 }}
@@ -228,7 +228,7 @@ QLineEdit {{
     border: 1px solid {COLORS['border']};
     border-radius: 8px;
     padding: 11px 16px;
-    font-size: 14px;
+    font-size: 15px;
 }}
 QLineEdit:focus {{
     border-color: {COLORS['border_focus']};
@@ -251,7 +251,7 @@ QTableWidget::item {{
     padding: 12px 16px;
     border-bottom: 1px solid {COLORS['border']};
     color: {COLORS['text_primary']};
-    font-size: 13px;
+    font-size: 14px;
 }}
 QTableWidget::item:selected {{
     background-color: {COLORS['accent_dim']};
@@ -266,7 +266,7 @@ QHeaderView::section {{
     border: none;
     border-bottom: 1px solid {COLORS['border']};
     padding: 10px 16px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
 }}
 QHeaderView::section:first {{

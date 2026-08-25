@@ -26,7 +26,7 @@ def _btn(text: str, accent: bool = True) -> QPushButton:
         b.setStyleSheet(f"""
             QPushButton {{
                 background: {COLORS['accent']}; border: none;
-                border-radius: 8px; font-size: 13px; font-weight: 600;                color: {COLORS['text_on_accent']}; padding: 0 20px;
+                border-radius: 8px; font-size: 14px; font-weight: 600;                color: {COLORS['text_on_accent']}; padding: 0 20px;
             }}
             QPushButton:hover {{ background: {COLORS['accent_hover'] if 'accent_hover' in COLORS else COLORS['accent']}; }}
             QPushButton:disabled {{ background: {COLORS['bg_hover']}; color: {COLORS['text_muted']}; }}
@@ -35,7 +35,7 @@ def _btn(text: str, accent: bool = True) -> QPushButton:
         b.setStyleSheet(f"""
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
-                border-radius: 8px; font-size: 13px; font-weight: 500;
+                border-radius: 8px; font-size: 14px; font-weight: 500;
                 color: {COLORS['text_muted']}; padding: 0 20px;
             }}
             QPushButton:hover {{ border-color: {COLORS['text_secondary']}; color: {COLORS['text_primary']}; }}
@@ -98,7 +98,7 @@ class PROpenWizard(QWidget):
         # Step indicator
         self._step_lbl = QLabel("")
         self._step_lbl.setStyleSheet(
-            f"background: transparent; font-size: 11px; font-weight: 600;"
+            f"background: transparent; font-size: 12px; font-weight: 600;"
             f" color: {COLORS['text_muted']};"
         )
         card_vl.addWidget(self._step_lbl)
@@ -106,7 +106,7 @@ class PROpenWizard(QWidget):
         # Step title
         self._title_lbl = QLabel("")
         self._title_lbl.setStyleSheet(
-            f"background: transparent; font-size: 18px; font-weight: 700;"
+            f"background: transparent; font-size: 19px; font-weight: 700;"
             f" color: {COLORS['text_primary']};"
         )
         card_vl.addWidget(self._title_lbl)
@@ -122,14 +122,14 @@ class PROpenWizard(QWidget):
 
         self._push_desc = QLabel("")
         self._push_desc.setStyleSheet(
-            f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']};"
+            f"background: transparent; font-size: 14px; color: {COLORS['text_secondary']};"
         )
         s1.addWidget(self._push_desc)
 
         self._push_status = QLabel("Uploading…")
         self._push_status.setAlignment(Qt.AlignCenter)
         self._push_status.setStyleSheet(
-            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 14px; color: {COLORS['text_muted']};"
         )
         s1.addWidget(self._push_status)
 
@@ -150,7 +150,7 @@ class PROpenWizard(QWidget):
 
         title_label = QLabel("Title")
         title_label.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600;"
+            f"background: transparent; font-size: 13px; font-weight: 600;"
             f" color: {COLORS['text_secondary']};"
         )
         s2.addWidget(title_label)
@@ -160,7 +160,7 @@ class PROpenWizard(QWidget):
         self._pr_title.setStyleSheet(f"""
             QLineEdit {{
                 background: {COLORS['bg_secondary']}; border: 1px solid {COLORS['border']};
-                border-radius: 6px; font-size: 13px; color: {COLORS['text_primary']};
+                border-radius: 6px; font-size: 14px; color: {COLORS['text_primary']};
                 padding: 0 10px;
             }}
             QLineEdit:focus {{ border-color: {COLORS['accent']}; }}
@@ -169,7 +169,7 @@ class PROpenWizard(QWidget):
 
         desc_label = QLabel("Description  (optional)")
         desc_label.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600;"
+            f"background: transparent; font-size: 13px; font-weight: 600;"
             f" color: {COLORS['text_secondary']};"
         )
         s2.addWidget(desc_label)
@@ -180,7 +180,7 @@ class PROpenWizard(QWidget):
         self._pr_body.setStyleSheet(f"""
             QTextEdit {{
                 background: {COLORS['bg_secondary']}; border: 1px solid {COLORS['border']};
-                border-radius: 6px; font-size: 13px; color: {COLORS['text_primary']};
+                border-radius: 6px; font-size: 14px; color: {COLORS['text_primary']};
                 padding: 8px 10px;
             }}
             QTextEdit:focus {{ border-color: {COLORS['accent']}; }}
@@ -189,14 +189,14 @@ class PROpenWizard(QWidget):
 
         self._flow_lbl = QLabel("")
         self._flow_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};"
             f" font-family: monospace;"
         )
         s2.addWidget(self._flow_lbl)
 
         self._submit_status = QLabel("")
         self._submit_status.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};"
         )
         self._submit_status.hide()
         s2.addWidget(self._submit_status)

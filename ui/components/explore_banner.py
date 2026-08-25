@@ -32,7 +32,7 @@ class _ExploreBanner(QWidget):
 
         msg = QLabel("You're exploring the past — your current work is safe.")
         msg.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_primary']};"
         )
         layout.addWidget(msg)
         layout.addStretch()
@@ -42,7 +42,7 @@ class _ExploreBanner(QWidget):
         btn.setStyleSheet(f"""
             QPushButton {{
                 background: {COLORS['accent']}; border: none; border-radius: 6px;
-                color: {COLORS['text_on_accent']}; font-size: 12px; font-weight: 600; padding: 5px 14px;
+                color: {COLORS['text_on_accent']}; font-size: 13px; font-weight: 600; padding: 5px 14px;
             }}
             QPushButton:hover {{ background: {COLORS['accent_dim']}; }}
         """)
