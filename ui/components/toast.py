@@ -54,13 +54,13 @@ class _Toast(QWidget):
         layout.setSpacing(10)
 
         self._icon_lbl = QLabel("")
-        self._icon_lbl.setStyleSheet("background: transparent; font-size: 14px;")
+        self._icon_lbl.setStyleSheet("background: transparent; font-size: 15px;")
         layout.addWidget(self._icon_lbl)
 
         self._msg = QLabel("")
         self._msg.setWordWrap(True)
         self._msg.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_primary']};"
         )
         layout.addWidget(self._msg)
 

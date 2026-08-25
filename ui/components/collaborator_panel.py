@@ -139,7 +139,7 @@ class _CollabRow(QWidget):
         name_lbl = QLabel(raw_name if len(raw_name) <= 18 else raw_name[:17] + "…")
         name_lbl.setToolTip(raw_name)
         name_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 13px; font-weight: 600; color: {COLORS['text_primary']};"
         )
         name_row.addWidget(name_lbl)
 
@@ -153,7 +153,7 @@ class _CollabRow(QWidget):
         info.addLayout(name_row)
 
         commits_lbl = QLabel(f"{contributions} commit{'s' if contributions != 1 else ''}")
-        commits_lbl.setStyleSheet(f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};")
+        commits_lbl.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};")
 
         info.addWidget(commits_lbl)
         layout.addLayout(info)
@@ -230,7 +230,7 @@ class CollaboratorPanel(QWidget):
         hdr_layout.setContentsMargins(14, 0, 8, 0)
         title = QLabel("Contributors")
         title.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 13px; font-weight: 600; color: {COLORS['text_muted']};"
         )
         hdr_layout.addWidget(title)
 
@@ -239,7 +239,7 @@ class CollaboratorPanel(QWidget):
         self._count_lbl.setAlignment(Qt.AlignCenter)
         self._count_lbl.setStyleSheet(
             f"background: {COLORS['bg_primary']}; border-radius: 9px;"
-            f" font-size: 10px; font-weight: 600; color: {COLORS['text_muted']};"
+            f" font-size: 11px; font-weight: 600; color: {COLORS['text_muted']};"
             f" padding: 0 8px;"
         )
         self._count_lbl.hide()
@@ -252,7 +252,7 @@ class CollaboratorPanel(QWidget):
         self._toggle_btn.setStyleSheet(f"""
             QPushButton {{
                 background: transparent; border: none;
-                color: {COLORS['text_muted']}; font-size: 11px;
+                color: {COLORS['text_muted']}; font-size: 12px;
             }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
         """)
@@ -284,7 +284,10 @@ class CollaboratorPanel(QWidget):
             item = self._list.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
 
     def show_loading(self, rows: int = 3):
         self._clear()
@@ -308,7 +311,7 @@ class CollaboratorPanel(QWidget):
             lbl = QLabel("No contributors yet")
             lbl.setAlignment(Qt.AlignCenter)
             lbl.setStyleSheet(
-                f"background: transparent; font-size: 12px; color: {COLORS['text_muted']}; padding: 12px 0;"
+                f"background: transparent; font-size: 13px; color: {COLORS['text_muted']}; padding: 12px 0;"
             )
             self._list.insertWidget(0, lbl)
             self._scroll.show()

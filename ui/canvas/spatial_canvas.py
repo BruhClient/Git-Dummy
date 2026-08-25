@@ -471,7 +471,7 @@ class SpatialCanvas(QGraphicsView):
 
 
     def _draw_text_labels(self, commits, positions, orientation):
-        author_font = QFont("Urbanist", 8)
+        author_font = QFont("Urbanist", 9)
         author_color = QBrush(QColor(COLORS["text_muted"]))
 
         for commit in commits:

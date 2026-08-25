@@ -159,7 +159,7 @@ class _SCollabRow(QWidget):
         nm = QLabel(raw if len(raw) <= 20 else raw[:19] + "…")
         nm.setToolTip(raw)
         nm.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600;"
+            f"background: transparent; font-size: 13px; font-weight: 600;"
             f" color: {COLORS['text_primary']};"
         )
         name_row.addWidget(nm)
@@ -184,7 +184,7 @@ class _SCollabRow(QWidget):
         role_label = self._ROLE_LABELS.get(role, "Collaborator")
         role_lbl = QLabel(role_label)
         role_lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 500;"
+            f"background: transparent; font-size: 11px; font-weight: 500;"
             f" color: {COLORS['text_muted']};"
         )
         name_row.addWidget(role_lbl)
@@ -192,7 +192,7 @@ class _SCollabRow(QWidget):
 
         sub = QLabel(f"{contributions} commit{'s' if contributions != 1 else ''}")
         sub.setStyleSheet(
-            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
         )
         info.addWidget(sub)
         hl.addLayout(info)
@@ -245,7 +245,7 @@ class _Skeleton(QWidget):
 def _section_lbl(text: str) -> QLabel:
     lbl = QLabel(text)
     lbl.setStyleSheet(
-        f"background: transparent; font-size: 10px; font-weight: 600;"
+        f"background: transparent; font-size: 11px; font-weight: 600;"
         f" color: {COLORS['text_muted']};"
     )
     return lbl
@@ -285,7 +285,7 @@ class _IconStat(QWidget):
         lay.addWidget(icon_lbl)
         self._count_lbl = QLabel("—")
         self._count_lbl.setStyleSheet(
-            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
         )
         lay.addWidget(self._count_lbl)
 
@@ -361,7 +361,7 @@ class SettingsPanel(QWidget):
         name_row.setSpacing(8)
         self._repo_name_lbl = QLabel("—")
         self._repo_name_lbl.setStyleSheet(
-            f"background: transparent; font-size: 15px; font-weight: 700;"
+            f"background: transparent; font-size: 16px; font-weight: 700;"
             f" color: {COLORS['text_primary']};"
         )
         name_row.addWidget(self._repo_name_lbl)
@@ -371,7 +371,7 @@ class SettingsPanel(QWidget):
         self._vis_badge.setAlignment(Qt.AlignCenter)
         self._vis_badge.setStyleSheet(
             f"background: {COLORS['bg_secondary']}; border: 1px solid {COLORS['border']};"
-            f" border-radius: 9px; font-size: 10px; color: {COLORS['text_muted']};"
+            f" border-radius: 9px; font-size: 11px; color: {COLORS['text_muted']};"
             f" padding: 0 8px;"
         )
         name_row.addWidget(self._vis_badge)
@@ -388,7 +388,7 @@ class SettingsPanel(QWidget):
         self._repo_desc = QLabel("")
         self._repo_desc.setWordWrap(True)
         self._repo_desc.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_secondary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']};"
         )
         self._repo_desc.hide()
         rc_layout.addWidget(self._repo_desc)
@@ -409,7 +409,7 @@ class SettingsPanel(QWidget):
         self._repo_loading_lbl = QLabel("Loading…")
         self._repo_loading_lbl.setAlignment(Qt.AlignCenter)
         self._repo_loading_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};"
             f" padding: 8px 0;"
         )
         self._repo_loading_lbl.hide()
@@ -424,7 +424,7 @@ class SettingsPanel(QWidget):
         self._upstream_btn.setStyleSheet(
             f"QPushButton {{ background: transparent; border: 1px solid {COLORS['border']};"
             f" border-radius: 8px; color: {COLORS['text_secondary']};"
-            f" font-size: 12px; font-weight: 600; }}"
+            f" font-size: 13px; font-weight: 600; }}"
             f"QPushButton:hover {{ border-color: {COLORS['accent']}; color: {COLORS['accent']}; }}"
             f"QPushButton:disabled {{ color: {COLORS['text_muted']}; }}"
         )
@@ -466,7 +466,7 @@ class SettingsPanel(QWidget):
         ch_layout.setSpacing(8)
         ch_lbl = QLabel("Contributors")
         ch_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600;"
+            f"background: transparent; font-size: 13px; font-weight: 600;"
             f" color: {COLORS['text_muted']};"
         )
         ch_layout.addWidget(ch_lbl)
@@ -475,7 +475,7 @@ class SettingsPanel(QWidget):
         self._collab_count.setAlignment(Qt.AlignCenter)
         self._collab_count.setStyleSheet(
             f"background: {COLORS['bg_primary']}; border-radius: 9px;"
-            f" font-size: 10px; font-weight: 600; color: {COLORS['text_muted']};"
+            f" font-size: 11px; font-weight: 600; color: {COLORS['text_muted']};"
             f" padding: 0 8px;"
         )
         self._collab_count.setText("")
@@ -513,7 +513,7 @@ class SettingsPanel(QWidget):
         self._collab_toggle.setCursor(Qt.PointingHandCursor)
         self._collab_toggle.setStyleSheet(f"""
             QPushButton {{ background: transparent; border: none;
-                color: {COLORS['text_muted']}; font-size: 11px; }}
+                color: {COLORS['text_muted']}; font-size: 12px; }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
         """)
         self._collab_toggle.clicked.connect(self._toggle_collabs)
@@ -568,7 +568,7 @@ class SettingsPanel(QWidget):
         rh_layout.setSpacing(8)
         rh_lbl = QLabel("Branch rules")
         rh_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600;"
+            f"background: transparent; font-size: 13px; font-weight: 600;"
             f" color: {COLORS['text_muted']};"
         )
         rh_layout.addWidget(rh_lbl)
@@ -578,7 +578,7 @@ class SettingsPanel(QWidget):
         self._rules_toggle.setCursor(Qt.PointingHandCursor)
         self._rules_toggle.setStyleSheet(f"""
             QPushButton {{ background: transparent; border: none;
-                color: {COLORS['text_muted']}; font-size: 11px; }}
+                color: {COLORS['text_muted']}; font-size: 12px; }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
         """)
         self._rules_toggle.clicked.connect(self._toggle_rules)
@@ -599,7 +599,7 @@ class SettingsPanel(QWidget):
         _loading = QLabel("Loading…")
         _loading.setAlignment(Qt.AlignCenter)
         _loading.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']}; padding: 8px 0;"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']}; padding: 8px 0;"
         )
         self._rules_list.addWidget(_loading)
         rules_card_vl.addWidget(self._rules_body)
@@ -630,7 +630,7 @@ class SettingsPanel(QWidget):
         from version import __version__ as _app_version
         version_lbl = QLabel(f"Git Dummy v{_app_version}")
         version_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_secondary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']};"
         )
         about_h.addWidget(version_lbl)
         about_h.addStretch()
@@ -643,7 +643,7 @@ class SettingsPanel(QWidget):
                 border: 1px solid {COLORS['border']};
                 border-radius: 6px;
                 color: {COLORS['text_primary']};
-                font-size: 12px;
+                font-size: 13px;
                 padding: 6px 12px;
             }}
             QPushButton:hover {{
@@ -689,8 +689,12 @@ class SettingsPanel(QWidget):
         # Collaborators — clear old rows, show skeleton placeholders
         while self._collab_list.count():
             item = self._collab_list.takeAt(0)
-            if item.widget():
-                item.widget().setParent(None)
+            w = item.widget()
+            if w:
+                w.hide()
+                w.setParent(None)
+                w.deleteLater()
+
         self._collab_count.setText("")
         for _ in range(3):
             self._collab_list.addWidget(_Skeleton())
@@ -698,12 +702,16 @@ class SettingsPanel(QWidget):
         # Branch rules — clear old rows, show loading placeholder
         while self._rules_list.count():
             item = self._rules_list.takeAt(0)
-            if item.widget():
-                item.widget().setParent(None)
+            w = item.widget()
+            if w:
+                w.hide()
+                w.setParent(None)
+                w.deleteLater()
+
         _rl = QLabel("Loading…")
         _rl.setAlignment(Qt.AlignCenter)
         _rl.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']}; padding: 8px 0;"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']}; padding: 8px 0;"
         )
         self._rules_list.addWidget(_rl)
 
@@ -729,7 +737,7 @@ class SettingsPanel(QWidget):
         self._role_badge.setText(role)
         self._role_badge.setStyleSheet(
             f"background: transparent; border: 1px solid {border};"
-            f" border-radius: 9px; font-size: 10px; color: {color};"
+            f" border-radius: 9px; font-size: 11px; color: {color};"
             f" padding: 0 8px;"
         )
         self._role_badge.show()
@@ -748,7 +756,10 @@ class SettingsPanel(QWidget):
             item = self._collab_list.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
 
         n = len(collabs)
         self._collab_count.setText(str(n) if n else "")
@@ -767,7 +778,7 @@ class SettingsPanel(QWidget):
             empty = QLabel("No contributors yet")
             empty.setAlignment(Qt.AlignCenter)
             empty.setStyleSheet(
-                f"background: transparent; font-size: 12px;"
+                f"background: transparent; font-size: 13px;"
                 f" color: {COLORS['text_muted']}; padding: 12px 0;"
             )
             self._collab_list.addWidget(empty)
@@ -1020,7 +1031,7 @@ class SettingsPanel(QWidget):
         color  = COLORS.get("warning", "#f59e0b") if protected else COLORS["text_muted"]
         text_lbl = QLabel(f"{branch}  ·  {status}")
         text_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {color};"
+            f"background: transparent; font-size: 13px; color: {color};"
         )
         hl.addWidget(text_lbl, 1)
 
@@ -1039,7 +1050,10 @@ class SettingsPanel(QWidget):
             item = self._rules_list.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
 
         active = []
         if status == "pro_required":
@@ -1047,7 +1061,7 @@ class SettingsPanel(QWidget):
             msg.setAlignment(Qt.AlignCenter)
             msg.setWordWrap(True)
             msg.setStyleSheet(
-                f"background: transparent; font-size: 12px; font-style: italic;"
+                f"background: transparent; font-size: 13px; font-style: italic;"
                 f" color: {COLORS['text_muted']}; padding: 8px 0;"
             )
             self._rules_list.addWidget(msg)
@@ -1066,7 +1080,7 @@ class SettingsPanel(QWidget):
                 empty = QLabel("No rules configured")
                 empty.setAlignment(Qt.AlignCenter)
                 empty.setStyleSheet(
-                    f"background: transparent; font-size: 12px; font-style: italic;"
+                    f"background: transparent; font-size: 13px; font-style: italic;"
                     f" color: {COLORS['text_muted']}; padding: 8px 0;"
                 )
                 self._rules_list.addWidget(empty)
@@ -1086,7 +1100,7 @@ class SettingsPanel(QWidget):
             if prot:
                 grp = QLabel("Protected")
                 grp.setStyleSheet(
-                    f"background: transparent; font-size: 10px; font-weight: 700;"
+                    f"background: transparent; font-size: 11px; font-weight: 700;"
                     f" color: {COLORS.get('warning', '#f59e0b')};"
                 )
                 self._rules_list.addWidget(grp)
@@ -1095,7 +1109,7 @@ class SettingsPanel(QWidget):
             if unprot:
                 grp2 = QLabel("Unprotected")
                 grp2.setStyleSheet(
-                    f"background: transparent; font-size: 10px; font-weight: 700;"
+                    f"background: transparent; font-size: 11px; font-weight: 700;"
                     f" color: {COLORS['text_muted']};"
                     + (f" padding-top: 8px;" if prot else "")
                 )
@@ -1119,7 +1133,7 @@ class SettingsPanel(QWidget):
         suffix = f"  ·  {rule_count} rule{'s' if rule_count != 1 else ''}" if rule_count else ""
         header = QLabel(f"• {name}{suffix}")
         header.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_secondary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']};"
         )
         vl.addWidget(header)
 
@@ -1135,7 +1149,7 @@ class SettingsPanel(QWidget):
                     label += f"  ·  {cnt} approval{'s' if cnt != 1 else ''}"
             rl = QLabel(f"    {label}")
             rl.setStyleSheet(
-                f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
+                f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
             )
             vl.addWidget(rl)
 

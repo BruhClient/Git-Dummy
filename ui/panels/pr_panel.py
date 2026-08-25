@@ -110,7 +110,7 @@ def _pill_style(color: str, fill: bool = False) -> str:
         return f"""
             QPushButton {{
                 background: {color}; border: none; border-radius: 12px;
-                font-size: 11px; font-weight: 600;
+                font-size: 12px; font-weight: 600;
                 color: {COLORS['text_on_accent']}; padding: 0 14px;
             }}
             QPushButton:hover {{ opacity: 0.85; }}
@@ -118,7 +118,7 @@ def _pill_style(color: str, fill: bool = False) -> str:
     return f"""
         QPushButton {{
             background: transparent; border: 1px solid {color}; border-radius: 12px;
-            font-size: 11px; font-weight: 600;
+            font-size: 12px; font-weight: 600;
             color: {color}; padding: 0 14px;
         }}
         QPushButton:hover {{ background: {color}; color: {COLORS['text_on_accent']}; }}
@@ -197,7 +197,7 @@ def _file_widget(f: dict) -> QWidget:
     name_lbl = QLabel(name + (f"  ({status})" if status else ""))
     name_lbl.setStyleSheet(
         "background: transparent; border: none; font-family: Consolas, monospace;"
-        f" font-size: 11px; color: {COLORS['text_primary']};"
+        f" font-size: 12px; color: {COLORS['text_primary']};"
     )
     hl.addWidget(name_lbl)
 
@@ -205,7 +205,7 @@ def _file_widget(f: dict) -> QWidget:
     hl.addWidget(_MiniBar(adds, dels))
     counts = QLabel(f"+{adds} −{dels}")
     counts.setStyleSheet(
-        f"background: transparent; border: none; font-size: 10px; color: {COLORS['text_muted']};"
+        f"background: transparent; border: none; font-size: 11px; color: {COLORS['text_muted']};"
     )
     hl.addWidget(counts)
     hl.addStretch()
@@ -215,7 +215,7 @@ def _file_widget(f: dict) -> QWidget:
     if not lines:
         note = QLabel("   Binary file or too large to show.")
         note.setStyleSheet(
-            f"background: transparent; border: none; font-size: 11px;"
+            f"background: transparent; border: none; font-size: 12px;"
             f" color: {COLORS['text_muted']}; font-style: italic;"
         )
         lay.addWidget(note)
@@ -226,7 +226,7 @@ def _file_widget(f: dict) -> QWidget:
     if len(lines) > _MAX_DIFF_LINES:
         more = QLabel(f"  … {len(lines) - _MAX_DIFF_LINES} more lines")
         more.setStyleSheet(
-            f"background: transparent; border: none; font-size: 11px;"
+            f"background: transparent; border: none; font-size: 12px;"
             f" color: {COLORS['text_muted']}; padding: 4px 12px;"
         )
         lay.addWidget(more)
@@ -263,7 +263,7 @@ def _comment_widget(entry: dict) -> QWidget:
     when = _relative_date(entry.get("at", ""))
     head = QLabel(f"@{entry.get('login', 'someone')}{verdict}" + (f"  ·  {when}" if when else ""))
     head.setStyleSheet(
-        f"background: transparent; border: none; font-size: 11px;"
+        f"background: transparent; border: none; font-size: 12px;"
         f" font-weight: 600; color: {accent};"
     )
     lay.addWidget(head)
@@ -277,7 +277,7 @@ def _comment_widget(entry: dict) -> QWidget:
         b.setWordWrap(True)
         b.setTextInteractionFlags(Qt.TextSelectableByMouse)
         b.setStyleSheet(
-            "background: transparent; border: none; font-size: 12px;"
+            "background: transparent; border: none; font-size: 13px;"
             f" color: {COLORS['text_secondary']};"
         )
         lay.addWidget(b)
@@ -331,7 +331,7 @@ class _PRRow(QWidget):
 
         title = QLabel(pr.get("title", "(untitled)"))
         title.setStyleSheet(
-            f"{_lbl_base} font-size: 13px; font-weight: 600;"
+            f"{_lbl_base} font-size: 14px; font-weight: 600;"
             f" color: {COLORS['text_primary']};"
         )
         title.setWordWrap(True)
@@ -340,7 +340,7 @@ class _PRRow(QWidget):
 
         date_str = pr.get("updated_at") or pr.get("created_at", "")
         meta_lbl = QLabel(f"#{self._number}  ·  {_relative_date(date_str)}")
-        meta_lbl.setStyleSheet(f"{_lbl_base} font-size: 11px; color: {COLORS['text_muted']};")
+        meta_lbl.setStyleSheet(f"{_lbl_base} font-size: 12px; color: {COLORS['text_muted']};")
         top.addWidget(meta_lbl)
         root.addLayout(top)
 
@@ -351,7 +351,7 @@ class _PRRow(QWidget):
 
         author = (pr.get("user") or {}).get("login", "?")
         author_lbl = QLabel(f"@{author}")
-        author_lbl.setStyleSheet(f"{_lbl_base} font-size: 11px; color: {COLORS['text_muted']};")
+        author_lbl.setStyleSheet(f"{_lbl_base} font-size: 12px; color: {COLORS['text_muted']};")
         bottom.addWidget(author_lbl)
 
         base_ref = (pr.get("base") or {}).get("ref", "main")
@@ -361,18 +361,18 @@ class _PRRow(QWidget):
             branch_text = branch_text[:35] + "…"
         branch_lbl = QLabel(branch_text)
         branch_lbl.setStyleSheet(
-            f"{_lbl_base} font-size: 11px; color: {COLORS['accent']}; font-family: monospace;"
+            f"{_lbl_base} font-size: 12px; color: {COLORS['accent']}; font-family: monospace;"
         )
         bottom.addWidget(branch_lbl)
 
-        _loading_style = f"{_lbl_base} font-size: 11px; color: {COLORS['text_muted']}; font-style: italic;"
+        _loading_style = f"{_lbl_base} font-size: 12px; color: {COLORS['text_muted']}; font-style: italic;"
 
         self._conflict_badge = QLabel()
-        self._conflict_badge.setStyleSheet(f"{_lbl_base} font-size: 11px;")
+        self._conflict_badge.setStyleSheet(f"{_lbl_base} font-size: 12px;")
         bottom.addWidget(self._conflict_badge)
 
         self._meta_lbl = QLabel()
-        self._meta_lbl.setStyleSheet(f"{_lbl_base} font-size: 11px;")
+        self._meta_lbl.setStyleSheet(f"{_lbl_base} font-size: 12px;")
         bottom.addWidget(self._meta_lbl)
 
         if state == "open":
@@ -383,7 +383,7 @@ class _PRRow(QWidget):
             self._meta_lbl.setStyleSheet(_loading_style)
 
         self._approval_status_lbl = QLabel()
-        self._approval_status_lbl.setStyleSheet(f"{_lbl_base} font-size: 11px; color: {COLORS['text_muted']};")
+        self._approval_status_lbl.setStyleSheet(f"{_lbl_base} font-size: 12px; color: {COLORS['text_muted']};")
         bottom.addWidget(self._approval_status_lbl)
 
         bottom.addStretch()
@@ -447,7 +447,7 @@ class _PRRow(QWidget):
         self._desc_lbl = QLabel()
         self._desc_lbl.setWordWrap(True)
         self._desc_lbl.setStyleSheet(
-            f"{_lbl_base} font-size: 12px; color: {COLORS['text_secondary']}; padding: 2px 0;"
+            f"{_lbl_base} font-size: 13px; color: {COLORS['text_secondary']}; padding: 2px 0;"
         )
         dl.addWidget(self._desc_lbl)
 
@@ -456,11 +456,11 @@ class _PRRow(QWidget):
         self._status_row.setContentsMargins(0, 0, 0, 0)
 
         self._files_lbl = QLabel()
-        self._files_lbl.setStyleSheet(f"{_lbl_base} font-size: 11px; color: {COLORS['text_muted']};")
+        self._files_lbl.setStyleSheet(f"{_lbl_base} font-size: 12px; color: {COLORS['text_muted']};")
         self._status_row.addWidget(self._files_lbl)
 
         self._reviewers_lbl = QLabel()
-        self._reviewers_lbl.setStyleSheet(f"{_lbl_base} font-size: 11px; color: {COLORS['text_muted']};")
+        self._reviewers_lbl.setStyleSheet(f"{_lbl_base} font-size: 12px; color: {COLORS['text_muted']};")
         self._status_row.addWidget(self._reviewers_lbl)
         self._status_row.addStretch()
         dl.addLayout(self._status_row)
@@ -468,7 +468,7 @@ class _PRRow(QWidget):
         # ── Files changed ────────────────────────────────────────────────────
         self._files_hdr = QLabel("Files changed")
         self._files_hdr.setStyleSheet(
-            f"{_lbl_base} font-size: 11px; font-weight: 600; color: {COLORS['text_muted']};"
+            f"{_lbl_base} font-size: 12px; font-weight: 600; color: {COLORS['text_muted']};"
         )
         self._files_hdr.hide()
         dl.addWidget(self._files_hdr)
@@ -486,7 +486,7 @@ class _PRRow(QWidget):
         # the reviewer actually wanted changed.
         self._convo_lbl = QLabel("Conversation")
         self._convo_lbl.setStyleSheet(
-            f"{_lbl_base} font-size: 11px; font-weight: 600; color: {COLORS['text_muted']};"
+            f"{_lbl_base} font-size: 12px; font-weight: 600; color: {COLORS['text_muted']};"
         )
         self._convo_lbl.hide()
         dl.addWidget(self._convo_lbl)
@@ -506,7 +506,7 @@ class _PRRow(QWidget):
                 background: {COLORS['bg_primary']};
                 border: 1px solid {COLORS['border']};
                 border-radius: 6px; padding: 6px 8px;
-                font-size: 12px; color: {COLORS['text_primary']};
+                font-size: 13px; color: {COLORS['text_primary']};
             }}
             QPlainTextEdit:focus {{ border: 1px solid {COLORS['accent']}; }}
         """)
@@ -610,7 +610,7 @@ class _PRRow(QWidget):
     def _apply_detail(self, data: dict):
         self._detail_fetched = True
         self._detail_data = data
-        _base = "background: transparent; border: none; font-size: 11px;"
+        _base = "background: transparent; border: none; font-size: 12px;"
         mergeable = data.get("mergeable")
         if mergeable is True:
             self._conflict_badge.setText("No conflicts")
@@ -754,14 +754,17 @@ class _PRRow(QWidget):
             item = self._files_layout.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
 
     def _set_files_placeholder(self, text: str):
         self._clear_files()
         lbl = QLabel(text)
         lbl.setWordWrap(True)
         lbl.setStyleSheet(
-            "background: transparent; border: none; font-size: 12px;"
+            "background: transparent; border: none; font-size: 13px;"
             f" color: {COLORS['text_muted']}; font-style: italic;"
         )
         self._files_layout.addWidget(lbl)
@@ -782,7 +785,7 @@ class _PRRow(QWidget):
         if total > _MAX_DIFF_FILES:
             more = QLabel(f"  … and {total - _MAX_DIFF_FILES} more files")
             more.setStyleSheet(
-                f"background: transparent; border: none; font-size: 11px;"
+                f"background: transparent; border: none; font-size: 12px;"
                 f" color: {COLORS['text_muted']}; padding: 4px 0;"
             )
             self._files_layout.addWidget(more)
@@ -852,14 +855,17 @@ class _PRRow(QWidget):
             item = self._convo_layout.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
 
     def _set_convo_placeholder(self, text: str):
         self._clear_convo()
         lbl = QLabel(text)
         lbl.setWordWrap(True)
         lbl.setStyleSheet(
-            "background: transparent; border: none; font-size: 12px;"
+            "background: transparent; border: none; font-size: 13px;"
             f" color: {COLORS['text_muted']}; font-style: italic;"
         )
         self._convo_layout.addWidget(lbl)
@@ -1077,7 +1083,7 @@ class PullRequestsPanel(QWidget):
         self._approval_icon.setStyleSheet("background: transparent; border: none;")
         ahl.addWidget(self._approval_icon)
         self._approval_lbl = QLabel()
-        self._approval_lbl.setStyleSheet(f"background: transparent; border: none; font-size: 11px; color: {COLORS['text_muted']};")
+        self._approval_lbl.setStyleSheet(f"background: transparent; border: none; font-size: 12px; color: {COLORS['text_muted']};")
         ahl.addWidget(self._approval_lbl, 1)
         self._approval_row.hide()
         root.addWidget(self._approval_row)
@@ -1088,7 +1094,7 @@ class PullRequestsPanel(QWidget):
         self._status_lbl.setWordWrap(True)
         self._status_lbl.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self._status_lbl.setStyleSheet(
-            f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 14px; color: {COLORS['text_muted']};"
         )
         root.addWidget(self._status_lbl)
 
@@ -1125,14 +1131,14 @@ class PullRequestsPanel(QWidget):
                 qta.icon("ph.git-pull-request", color=color).pixmap(11, 11))
             self._approval_lbl.setText(f"Each PR requires {count} approval{s} to merge")
             self._approval_lbl.setStyleSheet(
-                f"background: transparent; font-size: 11px; font-weight: 600; color: {color};")
+                f"background: transparent; font-size: 12px; font-weight: 600; color: {color};")
         else:
             color = COLORS["text_muted"]
             self._approval_icon.setPixmap(
                 qta.icon("ph.git-pull-request", color=color).pixmap(11, 11))
             self._approval_lbl.setText("No approval required to merge")
             self._approval_lbl.setStyleSheet(
-                f"background: transparent; font-size: 11px; color: {color};")
+                f"background: transparent; font-size: 12px; color: {color};")
         self._approval_row.show()
 
         # Rows may already be on screen holding the old count — push it into them
@@ -1190,14 +1196,14 @@ class PullRequestsPanel(QWidget):
             return f"""
                 QPushButton {{
                     background: {COLORS['accent_dim']}; border: 1px solid {COLORS['accent']};
-                    border-radius: 5px; font-size: 11px; font-weight: 600;
+                    border-radius: 5px; font-size: 12px; font-weight: 600;
                     color: {COLORS['accent']}; padding: 0 12px;
                 }}
             """
         return f"""
             QPushButton {{
                 background: transparent; border: none;
-                border-radius: 5px; font-size: 11px;
+                border-radius: 5px; font-size: 12px;
                 color: {COLORS['text_muted']}; padding: 0 12px;
             }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
@@ -1265,7 +1271,10 @@ class PullRequestsPanel(QWidget):
             item = self._list_layout.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
 
     # ── GitHub actions ────────────────────────────────────────────────────────
 

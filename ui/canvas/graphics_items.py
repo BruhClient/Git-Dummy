@@ -30,7 +30,7 @@ class BranchLabel(QGraphicsItem):
         self._name = name if len(name) <= 22 else name[:19] + "…"
         self._color = QColor(color)
 
-        self._font = QFont("Urbanist", 10)
+        self._font = QFont("Urbanist", 11)
         self._font.setWeight(QFont.Medium)
         fm = QFontMetrics(self._font)
 

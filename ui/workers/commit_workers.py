@@ -262,7 +262,8 @@ class _UncommittedRefreshWorker(QObject):
             # git holds this worker thread open and the poll never ticks again.
             r = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
-                cwd=self._path, capture_output=True, text=True, timeout=15,
+                cwd=self._path, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=15,
                 creationflags=_POPEN_FLAGS,
             )
             if r.returncode != 0:

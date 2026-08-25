@@ -98,7 +98,8 @@ class GitTracker:
         try:
             r = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
-                cwd=self._path, capture_output=True, text=True, timeout=10,
+                cwd=self._path, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=10,
                 creationflags=_POPEN_FLAGS,
             )
             return r.stdout.strip() if r.returncode == 0 else ""
@@ -158,7 +159,8 @@ class GitTracker:
         try:
             r = subprocess.run(
                 ["git", "rev-list", "--count", "--all"],
-                cwd=self._path, capture_output=True, text=True, timeout=15,
+                cwd=self._path, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=15,
                 creationflags=_POPEN_FLAGS,
             )
             if r.returncode == 0:
@@ -201,7 +203,8 @@ class GitTracker:
                     ["git", "for-each-ref",
                      f"refs/remotes/{chosen.name}/",
                      "--format=%(refname:short) %(objectname)"],
-                    cwd=self._path, capture_output=True, text=True, timeout=5,
+                    cwd=self._path, capture_output=True, text=True,
+                    encoding="utf-8", errors="replace", timeout=5,
                     creationflags=_POPEN_FLAGS,
                 )
                 _ref_out = _ref_r.stdout or ""
@@ -229,7 +232,8 @@ class GitTracker:
             _local_r = subprocess.run(
                 ["git", "for-each-ref",
                  "--format=%(refname:short) %(objectname)", "refs/heads/"],
-                cwd=self._path, capture_output=True, text=True, timeout=5,
+                cwd=self._path, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=5,
                 creationflags=_POPEN_FLAGS,
             )
             for _ln in (_local_r.stdout or "").strip().splitlines():
@@ -361,7 +365,8 @@ class GitTracker:
             r = subprocess.run(
                 ["git", "rev-list", "--branches", "--not", "--remotes"],
                 cwd=self._path,
-                capture_output=True, text=True, timeout=30,
+                capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=30,
                 creationflags=_POPEN_FLAGS,
             )
             if r.returncode == 0:

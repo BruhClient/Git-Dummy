@@ -71,12 +71,12 @@ class ChangesPanel(QWidget):
 
         self._title = QLabel("—")
         self._title.setStyleSheet(
-            f"background: transparent; font-size: 13px; font-weight: 600;"
+            f"background: transparent; font-size: 14px; font-weight: 600;"
             f" color: {COLORS['text_primary']};"
         )
         self._subtitle = QLabel("")
         self._subtitle.setStyleSheet(
-            f"background: transparent; font-size: 10px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
         )
         info_block.addWidget(self._title)
         info_block.addWidget(self._subtitle)
@@ -127,7 +127,7 @@ class ChangesPanel(QWidget):
         self._source_badge.setText(badge_text)
         self._source_badge.setStyleSheet(
             f"background: {badge_bg}; color: {badge_color};"
-            f" font-size: 9px; font-weight: 700;"
+            f" font-size: 10px; font-weight: 700;"
             f" border-radius: 4px; padding: 0 7px;"
         )
         self._source_badge.show()
@@ -145,12 +145,15 @@ class ChangesPanel(QWidget):
             item = self._content_layout.takeAt(0)
             w = item.widget()
             if w:
+                w.hide()
                 w.setParent(None)
+                w.deleteLater()
+
 
         if info["is_binary"]:
             lbl = QLabel("Binary file — no preview available")
             lbl.setStyleSheet(
-                f"background: transparent; font-size: 12px;"
+                f"background: transparent; font-size: 13px;"
                 f" color: {COLORS['text_muted']}; padding: 20px;"
             )
             lbl.setAlignment(Qt.AlignCenter)
@@ -158,7 +161,7 @@ class ChangesPanel(QWidget):
         elif not info["lines"]:
             lbl = QLabel("No changes to show")
             lbl.setStyleSheet(
-                f"background: transparent; font-size: 12px;"
+                f"background: transparent; font-size: 13px;"
                 f" color: {COLORS['text_muted']}; padding: 20px;"
             )
             lbl.setAlignment(Qt.AlignCenter)
@@ -170,7 +173,7 @@ class ChangesPanel(QWidget):
                     gap.setAlignment(Qt.AlignCenter)
                     gap.setStyleSheet(
                         f"background: transparent; color: {COLORS['text_muted']};"
-                        f" font-size: 11px; padding: 6px 0;"
+                        f" font-size: 12px; padding: 6px 0;"
                     )
                     self._content_layout.addWidget(gap)
                 self._add_hunk(hunk)
@@ -195,14 +198,14 @@ class ChangesPanel(QWidget):
         hl.setContentsMargins(12, 0, 12, 0)
         lbl = QLabel(title)
         lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; font-weight: 700;"
+            f"background: transparent; font-size: 11px; font-weight: 700;"
             f" color: {color};"
         )
         hl.addWidget(lbl)
         hl.addStretch()
         count_lbl = QLabel(f"{len(lines)} line{'s' if len(lines) != 1 else ''}")
         count_lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; color: {color};"
+            f"background: transparent; font-size: 11px; color: {color};"
         )
         hl.addWidget(count_lbl)
         self._content_layout.addWidget(hdr)
@@ -215,7 +218,7 @@ class ChangesPanel(QWidget):
                 gap.setAlignment(Qt.AlignCenter)
                 gap.setStyleSheet(
                     f"background: transparent; color: {COLORS['text_muted']};"
-                    f" font-size: 11px; padding: 4px 0;"
+                    f" font-size: 12px; padding: 4px 0;"
                 )
                 self._content_layout.addWidget(gap)
             for line_num, text in chunk:
@@ -224,7 +227,7 @@ class ChangesPanel(QWidget):
         if len(lines) > limit:
             more = QLabel(f"  … {len(lines) - limit} more lines")
             more.setStyleSheet(
-                f"background: transparent; font-size: 11px;"
+                f"background: transparent; font-size: 12px;"
                 f" color: {COLORS['text_muted']}; padding: 4px 12px;"
             )
             self._content_layout.addWidget(more)

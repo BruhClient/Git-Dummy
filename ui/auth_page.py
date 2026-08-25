@@ -78,7 +78,7 @@ class AuthPage(QWidget):
         logo_row.setSpacing(12)
         logo_row.addWidget(LogoMark())
         app_name = QLabel("Git Dummy")
-        app_name.setStyleSheet(f"background: transparent; font-size: 20px; font-weight: 700; font-family: {LOGO_FONT}; color: {COLORS['text_primary']};")
+        app_name.setStyleSheet(f"background: transparent; font-size: 22px; font-weight: 700; font-family: {LOGO_FONT}; color: {COLORS['text_primary']};")
         logo_row.addWidget(app_name)
         logo_row.addStretch()
         left_layout.addLayout(logo_row)
@@ -86,7 +86,7 @@ class AuthPage(QWidget):
         left_layout.addSpacerItem(QSpacerItem(0, 48, QSizePolicy.Minimum, QSizePolicy.Fixed))
 
         tagline = QLabel("Every change you've made,\nbeautifully visualised.")
-        tagline.setStyleSheet(f"background: transparent; font-size: 28px; font-weight: 700; color: {COLORS['text_primary']}; line-height: 1.3;")
+        tagline.setStyleSheet(f"background: transparent; font-size: 30px; font-weight: 700; color: {COLORS['text_primary']}; line-height: 1.3;")
         tagline.setWordWrap(True)
         left_layout.addWidget(tagline)
 
@@ -96,7 +96,7 @@ class AuthPage(QWidget):
             "See every commit your team has made, explore your project's\n"
             "full history, and understand changes at a glance."
         )
-        sub.setStyleSheet(f"background: transparent; font-size: 14px; color: {COLORS['text_secondary']}; line-height: 1.6;")
+        sub.setStyleSheet(f"background: transparent; font-size: 15px; color: {COLORS['text_secondary']}; line-height: 1.6;")
         sub.setWordWrap(True)
         left_layout.addWidget(sub)
 
@@ -113,7 +113,7 @@ class AuthPage(QWidget):
             check_lbl.setStyleSheet("background: transparent;")
             pill_layout.addWidget(check_lbl)
             text_lbl = QLabel(text)
-            text_lbl.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['accent']};")
+            text_lbl.setStyleSheet(f"background: transparent; font-size: 14px; color: {COLORS['accent']};")
             pill_layout.addWidget(text_lbl)
             pill_layout.addStretch()
             left_layout.addWidget(pill_row)
@@ -121,7 +121,7 @@ class AuthPage(QWidget):
         left_layout.addSpacerItem(QSpacerItem(0, 32, QSizePolicy.Minimum, QSizePolicy.Fixed))
 
         footer = QLabel("© 2026 Git Dummy")
-        footer.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};")
+        footer.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};")
         left_layout.addWidget(footer)
 
         root.addWidget(left)
@@ -155,11 +155,11 @@ class AuthPage(QWidget):
         sb_layout.setSpacing(14)
 
         title = QLabel("Sign in")
-        title.setStyleSheet(f"background: transparent; font-size: 22px; font-weight: 700; color: {COLORS['text_primary']};")
+        title.setStyleSheet(f"background: transparent; font-size: 24px; font-weight: 700; color: {COLORS['text_primary']};")
         sb_layout.addWidget(title)
 
         desc = QLabel("Paste a GitHub Personal Access Token\nto get started.")
-        desc.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']}; line-height: 1.5;")
+        desc.setStyleSheet(f"background: transparent; font-size: 14px; color: {COLORS['text_secondary']}; line-height: 1.5;")
         sb_layout.addWidget(desc)
 
         # "Create a token" link
@@ -171,7 +171,7 @@ class AuthPage(QWidget):
         link_btn.setStyleSheet(f"""
             QPushButton {{
                 background: transparent; border: none; color: {COLORS['accent']};
-                font-size: 12px; font-weight: 600; text-decoration: underline;
+                font-size: 13px; font-weight: 600; text-decoration: underline;
                 padding: 0; text-align: left;
             }}
             QPushButton:hover {{ color: {COLORS.get('accent_hover', COLORS['accent'])}; }}
@@ -198,7 +198,7 @@ class AuthPage(QWidget):
         acc_layout.setSpacing(6)
 
         acc_label = QLabel("Your accounts")
-        acc_label.setStyleSheet(f"background: transparent; font-size: 12px; font-weight: 600; color: {COLORS['text_secondary']};")
+        acc_label.setStyleSheet(f"background: transparent; font-size: 13px; font-weight: 600; color: {COLORS['text_secondary']};")
         acc_layout.addWidget(acc_label)
 
         self._accounts_list = QVBoxLayout()
@@ -216,7 +216,7 @@ class AuthPage(QWidget):
 
         # Token input
         token_label = QLabel("Personal Access Token")
-        token_label.setStyleSheet(f"background: transparent; font-size: 12px; font-weight: 600; color: {COLORS['text_secondary']};")
+        token_label.setStyleSheet(f"background: transparent; font-size: 13px; font-weight: 600; color: {COLORS['text_secondary']};")
         sb_layout.addWidget(token_label)
 
         input_row = QHBoxLayout()
@@ -230,7 +230,7 @@ class AuthPage(QWidget):
             QLineEdit {{
                 background: {COLORS['bg_secondary']}; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_primary']};
-                font-size: 13px; font-family: 'Consolas', 'Courier New', monospace;
+                font-size: 14px; font-family: 'Consolas', 'Courier New', monospace;
                 padding: 10px 40px 10px 12px;
             }}
             QLineEdit:focus {{ border-color: {COLORS['accent']}; }}
@@ -264,7 +264,7 @@ class AuthPage(QWidget):
 
         # Status
         self._status = QLabel("")
-        self._status.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['text_muted']}; text-align: center;")
+        self._status.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_muted']}; text-align: center;")
         self._status.setAlignment(Qt.AlignCenter)
         self._status.setWordWrap(True)
         sb_layout.addWidget(self._status)
@@ -272,7 +272,7 @@ class AuthPage(QWidget):
         # Error
         self._error = QLabel("")
         self._error.setStyleSheet(
-            f"font-size: 12px; color: {COLORS['danger']}; "
+            f"font-size: 13px; color: {COLORS['danger']}; "
             f"background: {COLORS['danger_dim']}; border-radius: 6px; padding: 8px 12px;"
         )
         self._error.setWordWrap(True)
@@ -285,7 +285,7 @@ class AuthPage(QWidget):
             "Your token is stored locally and only used to\n"
             "communicate with GitHub on your behalf."
         )
-        note.setStyleSheet(f"background: transparent; font-size: 11px; color: {COLORS['text_muted']}; line-height: 1.5;")
+        note.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['text_muted']}; line-height: 1.5;")
         note.setWordWrap(True)
         note.setAlignment(Qt.AlignCenter)
         sb_layout.addWidget(note)
@@ -371,7 +371,7 @@ class AuthPage(QWidget):
                 QPushButton {{
                     background: {COLORS['bg_secondary']}; border: 1px solid {COLORS['border']};
                     border-radius: 8px; color: {COLORS['text_primary']};
-                    font-size: 12px; text-align: left; padding: 0 12px;
+                    font-size: 13px; text-align: left; padding: 0 12px;
                 }}
                 QPushButton:hover {{ border-color: {COLORS['accent']}; background: {COLORS['bg_hover']}; }}
             """)

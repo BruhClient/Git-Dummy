@@ -172,17 +172,17 @@ class _AccountPopup(QFrame):
         text_col.setSpacing(1)
         name_lbl = QLabel(name)
         name_lbl.setStyleSheet(
-            f"font-size: 12px; font-weight: 600; color: {COLORS['text_primary']}; background: transparent;"
+            f"font-size: 13px; font-weight: 600; color: {COLORS['text_primary']}; background: transparent;"
         )
         text_col.addWidget(name_lbl)
         login_lbl = QLabel(f"@{login}")
         login_lbl.setStyleSheet(
-            f"font-size: 10px; color: {COLORS['text_muted']}; background: transparent;"
+            f"font-size: 11px; color: {COLORS['text_muted']}; background: transparent;"
         )
         text_col.addWidget(login_lbl)
         token_lbl = QLabel(expiry_text)
         token_lbl.setStyleSheet(
-            f"font-size: 9px; color: {expiry_color}; background: transparent;"
+            f"font-size: 10px; color: {expiry_color}; background: transparent;"
         )
         text_col.addWidget(token_lbl)
         h.addLayout(text_col)
@@ -262,7 +262,7 @@ class _AccountPopup(QFrame):
                 border-radius: 6px;
                 text-align: left;
                 padding: 0 12px;
-                font-size: 13px;
+                font-size: 14px;
                 color: {color};
             }}
             QPushButton:hover {{
@@ -323,7 +323,7 @@ class TopNav(QWidget):
                 background: transparent;
                 border: none;
                 color: {COLORS['text_muted']};
-                font-size: 13px;
+                font-size: 14px;
                 padding: 4px 0;
             }}
             QPushButton:hover {{
@@ -336,13 +336,13 @@ class TopNav(QWidget):
 
         # Breadcrumb separator + repo name (hidden on repos page)
         self._sep = QLabel("›")
-        self._sep.setStyleSheet(f"color: {COLORS['text_muted']}; font-size: 13px;")
+        self._sep.setStyleSheet(f"color: {COLORS['text_muted']}; font-size: 14px;")
         self._sep.hide()
         layout.addWidget(self._sep)
 
         self._page_label = QLabel("")
         self._page_label.setStyleSheet(
-            f"font-size: 13px; font-weight: 600; color: {COLORS['text_primary']};"
+            f"font-size: 14px; font-weight: 600; color: {COLORS['text_primary']};"
         )
         self._page_label.hide()
         layout.addWidget(self._page_label)
@@ -359,7 +359,7 @@ class TopNav(QWidget):
                 border: 1px solid {COLORS['accent']};
                 border-radius: 14px;
                 color: {COLORS['accent']};
-                font-size: 12px;
+                font-size: 13px;
                 font-weight: 600;
                 padding: 4px 12px;
             }}

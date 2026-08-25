@@ -117,7 +117,7 @@ class WelcomeSplash(QWidget):
         wordmark = QLabel("Git Dummy")
         wordmark.setAlignment(Qt.AlignCenter)
         wordmark.setStyleSheet(
-            f"background: transparent; font-size: 32px; font-weight: 700; "
+            f"background: transparent; font-size: 34px; font-weight: 700; "
             f"font-family: {LOGO_FONT}; color: {COLORS['text_primary']};"
         )
         text_layout.addWidget(wordmark)
@@ -125,7 +125,7 @@ class WelcomeSplash(QWidget):
         tagline = QLabel("Every change you've made, beautifully visualised.")
         tagline.setAlignment(Qt.AlignCenter)
         tagline.setStyleSheet(
-            f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']};"
+            f"background: transparent; font-size: 14px; color: {COLORS['text_secondary']};"
         )
         text_layout.addWidget(tagline)
 

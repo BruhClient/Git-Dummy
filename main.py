@@ -231,14 +231,24 @@ class App(QStackedWidget):
         self._main_window.add_page(MainWindow.PAGE_REPOS, self._repo_page)
         self._main_window.add_page(MainWindow.PAGE_COMMITS, self._commit_page)
 
+        # The guided simulation lives in this stack rather than inside
+        # MainWindow so it covers the whole window, TopNav included.
+        from ui.simulation import SimulationPage
+        self._sim_page = SimulationPage()
+        self._sim_return = None
+
         self.addWidget(self._splash)
         self.addWidget(self._auth_page)
         self.addWidget(self._main_window)
+        self.addWidget(self._sim_page)
 
         self._auth.auth_success.connect(self._on_auth_success)
         self._auth.auth_failed.connect(self._on_auth_failed)
         self._auth.token_expiring.connect(self._on_token_expiring)
         self._repo_page.repo_selected.connect(self._on_repo_selected)
+        self._repo_page.simulation_requested.connect(self._open_simulation)
+        self._commit_page.simulation_requested.connect(self._open_simulation)
+        self._sim_page.exited.connect(self._close_simulation)
         self._commit_page.access_denied.connect(self._on_access_denied)
         self._commit_page.repo_forked.connect(self._repo_page._refresh_cards)
         self._main_window.logout_requested.connect(self._on_logout)
@@ -251,6 +261,7 @@ class App(QStackedWidget):
 
         self._splash_active = True
         self._pending_page = None
+        self._pending_tour = False
         self._toast = None
         self._pending_warning = ""
         self._splash.finished.connect(self._on_splash_finished)
@@ -270,6 +281,9 @@ class App(QStackedWidget):
         self._splash_active = False
         self.setCurrentWidget(self._pending_page or self._auth_page)
         self._pending_page = None
+        if self._pending_tour:
+            self._pending_tour = False
+            self._start_first_run_tour()
         if self._pending_warning:
             self._warn(self._pending_warning)
             self._pending_warning = ""
@@ -307,10 +321,14 @@ class App(QStackedWidget):
         self._repo_page.set_user(user)
         self._commit_page.set_user(user)
         self._main_window.show_page(MainWindow.PAGE_REPOS)
+        first_run = self._is_first_run(user.get("login", ""))
         if self._splash_active:
             self._pending_page = self._main_window
+            self._pending_tour = first_run
             return
         self.setCurrentWidget(self._main_window)
+        if first_run:
+            self._start_first_run_tour()
 
     def _on_auth_failed(self, message: str):
         if self._splash_active:
@@ -319,6 +337,72 @@ class App(QStackedWidget):
             return
         self.setCurrentWidget(self._auth_page)
         self._auth_page.show_error(message)
+
+    # ── Guided simulation ─────────────────────────────────────────────────
+
+    def _is_first_run(self, login: str) -> bool:
+        """
+        Should this account be shown the tour without being asked?
+
+        Only for someone who has genuinely never used the app: a login we have
+        not shown it to *and* who has no tracked projects. Without the second
+        test, everyone already using the app would be handed the tour once on
+        the update that introduced it.
+        """
+        if not login:
+            return False
+        try:
+            from core.storage import repo_store, settings_store
+            seen = settings_store.get("tour_seen", []) or []
+            if not isinstance(seen, list) or login in seen:
+                return False
+            return not repo_store.load(login)
+        except Exception:
+            # A first-run nicety must never be able to block signing in.
+            return False
+
+    def _start_first_run_tour(self):
+        """
+        Open the tour a beat after the repo list lands, so the new user sees
+        where they are before the screen changes under them.
+        """
+        login = self._repo_page._user.get("login", "") if self._repo_page._user else ""
+        self._mark_tour_seen(login)
+        QTimer.singleShot(500, lambda: self._open_simulation("getting_started"))
+
+    @staticmethod
+    def _mark_tour_seen(login: str):
+        """
+        Recorded when the tour opens, not when it finishes — someone who quits
+        halfway has still seen it, and being handed it again every launch would
+        be worse than missing the end.
+        """
+        if not login:
+            return
+        try:
+            from core.storage import settings_store
+            seen = list(settings_store.get("tour_seen", []) or [])
+            if login not in seen:
+                seen.append(login)
+                settings_store.save({"tour_seen": seen})
+        except Exception:
+            pass
+
+    def _open_simulation(self, chapter: str):
+        if self.currentWidget() is self._sim_page:
+            # Already in the tour. The first-run timer fires 500 ms after the
+            # repo list lands, so pressing ? inside that window arrived here
+            # twice — and the second call recorded the tour itself as the page
+            # to return to, so leaving it went back into it.
+            self._sim_page.start(chapter)
+            return
+        self._sim_return = self.currentWidget()
+        self.setCurrentWidget(self._sim_page)
+        self._sim_page.start(chapter)
+
+    def _close_simulation(self):
+        self.setCurrentWidget(self._sim_return or self._main_window)
+        self._sim_return = None
 
     def _on_logout(self):
         self._commit_page.reset()

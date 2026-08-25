@@ -38,7 +38,7 @@ class _TruncationBanner(QWidget):
 
         self._msg = QLabel()
         self._msg.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_secondary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_secondary']};"
         )
         layout.addWidget(self._msg)
         layout.addStretch()
@@ -49,7 +49,7 @@ class _TruncationBanner(QWidget):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 6px; color: {COLORS['text_secondary']};
-                font-size: 12px; font-weight: 600; padding: 5px 14px;
+                font-size: 13px; font-weight: 600; padding: 5px 14px;
             }}
             QPushButton:hover {{
                 border-color: {COLORS['accent']}; color: {COLORS['accent']};

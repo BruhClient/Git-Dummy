@@ -19,7 +19,17 @@ from ui.commit_view import CommitViewPage
 @pytest.fixture
 def page(qapp):
     """A real page. Both bugs were confirmed this way — no mocking involved."""
-    return CommitViewPage()
+    p = CommitViewPage()
+    yield p
+    # The done-handlers exercised below end in `_start_load()`, which puts a real
+    # loader on a QThread. `_stop_all_threads()` only asks it to quit — it cannot
+    # interrupt a git read already running — so without the wait those threads
+    # outlive the test, and once four have piled up the interpreter goes down at
+    # shutdown with STATUS_STACK_BUFFER_OVERRUN and no traceback.
+    p._stop_all_threads()
+    for thread, _worker in list(p._inflight):
+        thread.wait(5000)
+    qapp.processEvents()
 
 
 class _StubTracker:

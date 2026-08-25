@@ -123,7 +123,7 @@ class _RoleBadge(QLabel):
         self.setText(self._LABELS[role])
         color = COLORS.get("warning", "#f59e0b") if role == "viewer" else COLORS["text_muted"]
         self.setStyleSheet(
-            f"background: transparent; color: {color}; font-size: 12px;"
+            f"background: transparent; color: {color}; font-size: 13px;"
         )
         self.show()
 
@@ -153,7 +153,7 @@ class DropZone(QWidget):
         self._title = QLabel("Drop a project folder here")
         self._title.setAlignment(Qt.AlignCenter)
         self._title.setStyleSheet(
-            f"background: transparent; font-size: 15px; font-weight: 600; color: {COLORS['text_secondary']};"
+            f"background: transparent; font-size: 16px; font-weight: 600; color: {COLORS['text_secondary']};"
         )
         layout.addWidget(self._title)
 
@@ -161,7 +161,7 @@ class DropZone(QWidget):
         sub_row.setAlignment(Qt.AlignCenter)
         sub_row.setSpacing(6)
         sub = QLabel("or")
-        sub.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};")
+        sub.setStyleSheet(f"background: transparent; font-size: 14px; color: {COLORS['text_muted']};")
         sub_row.addWidget(sub)
 
         browse = QPushButton("browse folder")
@@ -169,7 +169,7 @@ class DropZone(QWidget):
         browse.setStyleSheet(f"""
             QPushButton {{
                 background: transparent; border: none;
-                color: {COLORS['accent']}; font-size: 13px; padding: 0;
+                color: {COLORS['accent']}; font-size: 14px; padding: 0;
             }}
             QPushButton:hover {{ color: {COLORS['accent_hover']}; }}
         """)
@@ -183,10 +183,10 @@ class DropZone(QWidget):
         muted = COLORS["text_muted"]
         secondary = COLORS["text_secondary"]
         self._icon.setStyleSheet(
-            f"background: transparent; font-size: 32px; color: {accent if active else muted};"
+            f"background: transparent; font-size: 34px; color: {accent if active else muted};"
         )
         self._title.setStyleSheet(
-            f"background: transparent; font-size: 15px; font-weight: 600; "
+            f"background: transparent; font-size: 16px; font-weight: 600; "
             f"color: {accent if active else secondary};"
         )
         self.update()
@@ -212,8 +212,13 @@ class RepoCard(QWidget):
     _remote_deleted  = pyqtSignal()
     _remote_private  = pyqtSignal()
 
-    def __init__(self, repo_path: str, user: dict = None, parent=None):
+    def __init__(self, repo_path: str, user: dict = None, parent=None,
+                 demo: bool = False):
         super().__init__(parent)
+        # `demo` is set by the guided simulation (ui/simulation): the card is
+        # built for a repo that does not exist, so every git subprocess and
+        # GitHub request must be skipped. The tour feeds stats in via _on_stats.
+        self._demo = demo
         self._path = repo_path
         self._login = (user or {}).get("login", "")
         self._is_deleted = False
@@ -235,7 +240,7 @@ class RepoCard(QWidget):
         top_row.setContentsMargins(0, 0, 0, 0)
         name_label = QLabel(os.path.basename(self._path))
         name_label.setStyleSheet(
-            f"font-size: 15px; font-weight: 700;"
+            f"font-size: 16px; font-weight: 700;"
             f" color: {COLORS['text_primary']};"
         )
         name_label.setAttribute(Qt.WA_TransparentForMouseEvents, True)
@@ -265,11 +270,15 @@ class RepoCard(QWidget):
         top_row.addWidget(self._rm_btn)
         layout.addLayout(top_row)
 
-        owner = _remote_owner(repo_path)
-        repo  = _remote_repo(repo_path)
+        if demo:
+            owner = (user or {}).get("login", "you")
+            repo  = os.path.basename(repo_path)
+        else:
+            owner = _remote_owner(repo_path)
+            repo  = _remote_repo(repo_path)
         owner_label = QLabel(f"owned by {owner}" if owner else "local project")
         owner_label.setStyleSheet(
-            f"font-size: 11px; color: {COLORS['text_muted']};"
+            f"font-size: 12px; color: {COLORS['text_muted']};"
         )
         owner_label.setAttribute(Qt.WA_TransparentForMouseEvents, True)
         layout.addWidget(owner_label)
@@ -293,7 +302,7 @@ class RepoCard(QWidget):
         bottom_row.addWidget(self._role_badge)
         layout.addLayout(bottom_row)
 
-        if owner and repo:
+        if owner and repo and not demo:
             token = (user or {}).get("access_token", "")
             login = (user or {}).get("login", "")
             self._role_badge.start(owner, repo, login, token)
@@ -301,15 +310,17 @@ class RepoCard(QWidget):
         self._stats_ready.connect(self._on_stats)
         self._remote_deleted.connect(self._on_remote_deleted)
         self._remote_private.connect(self._on_remote_private)
-        threading.Thread(target=self._fetch_stats,
-                         args=(repo_path, owner, repo, (user or {}).get("access_token", "")),
-                         daemon=True).start()
+        if not demo:
+            threading.Thread(target=self._fetch_stats,
+                             args=(repo_path, owner, repo, (user or {}).get("access_token", "")),
+                             daemon=True).start()
 
     def _fetch_stats(self, path: str, owner: str, repo: str, token: str):
         commits = 0
         try:
             r = subprocess.run(["git", "rev-list", "--count", "HEAD"],
-                               cwd=path, capture_output=True, text=True, timeout=5,
+                               cwd=path, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=5,
                                creationflags=_POPEN_FLAGS)
             if r.returncode == 0:
                 commits = int(r.stdout.strip())
@@ -380,7 +391,7 @@ class RepoCard(QWidget):
             ic.setFixedSize(12, 12)
             h.addWidget(ic)
             lbl = QLabel(text)
-            lbl.setStyleSheet(f"font-size: 11px; color: {COLORS['text_muted']};")
+            lbl.setStyleSheet(f"font-size: 12px; color: {COLORS['text_muted']};")
             h.addWidget(lbl)
             self._stats_row.insertWidget(pos, w)
             pos += 1
@@ -391,7 +402,7 @@ class RepoCard(QWidget):
         self._is_deleted = True
         self._vis_badge.setText(" repo deleted ")
         self._vis_badge.setStyleSheet(
-            f"font-size: 11px; font-weight: 600; color: {COLORS['danger']};"
+            f"font-size: 12px; font-weight: 600; color: {COLORS['danger']};"
             f" background: {COLORS['danger_dim']}; border-radius: 4px; padding: 2px 8px;"
         )
         self._vis_badge.setFixedHeight(22)
@@ -409,7 +420,7 @@ class RepoCard(QWidget):
             return
         self._vis_badge.setText(" Private ")
         self._vis_badge.setStyleSheet(
-            f"font-size: 11px; font-weight: 600; color: {COLORS['warning']};"
+            f"font-size: 12px; font-weight: 600; color: {COLORS['warning']};"
             f" background: {COLORS['warning_dim']}; border-radius: 4px; padding: 2px 8px;"
         )
         self._vis_badge.setFixedHeight(22)
@@ -424,7 +435,7 @@ class RepoCard(QWidget):
             f"#repoCard {{ background: {bg}; border: 1px solid {border}; border-radius: 12px; }}"
             f"#repoCard * {{ background: transparent; border: none; }}"
             f"#visBadge {{ background: {COLORS['bg_secondary']}; border: 1px solid {COLORS['border']};"
-            f" border-radius: 9px; font-size: 10px; color: {COLORS['text_muted']}; padding: 0 8px; }}"
+            f" border-radius: 9px; font-size: 11px; color: {COLORS['text_muted']}; padding: 0 8px; }}"
         )
 
     def enterEvent(self, _):
@@ -475,10 +486,10 @@ class MissingRepoCard(QWidget):
         info.setSpacing(2)
         name_label = QLabel(os.path.basename(self._path))
         name_label.setStyleSheet(
-            f"background: transparent; font-size: 14px; font-weight: 600; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 15px; font-weight: 600; color: {COLORS['text_muted']};"
         )
         path_label = QLabel(self._path)
-        path_label.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};")
+        path_label.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};")
         path_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         info.addWidget(name_label)
         info.addWidget(path_label)
@@ -487,7 +498,7 @@ class MissingRepoCard(QWidget):
 
         missing_badge = QLabel(" repo deleted ")
         missing_badge.setStyleSheet(f"""
-            font-size: 11px; font-weight: 600;            color: {COLORS['danger']}; background: {COLORS['danger_dim']};
+            font-size: 12px; font-weight: 600;            color: {COLORS['danger']}; background: {COLORS['danger_dim']};
             border-radius: 4px; padding: 2px 8px;
         """)
         layout.addWidget(missing_badge)
@@ -499,7 +510,7 @@ class MissingRepoCard(QWidget):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 6px; color: {COLORS['text_secondary']};
-                font-size: 13px; font-weight: 500;
+                font-size: 14px; font-weight: 500;
             }}
             QPushButton:hover {{
                 background: {COLORS['bg_hover']}; color: {COLORS['text_primary']};
@@ -517,7 +528,7 @@ class MissingRepoCard(QWidget):
         rm_btn.setStyleSheet(f"""
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
-                border-radius: 6px; color: {COLORS['text_muted']}; font-size: 13px;
+                border-radius: 6px; color: {COLORS['text_muted']}; font-size: 14px;
             }}
             QPushButton:hover {{
                 background: {COLORS['danger_dim']}; border-color: {COLORS['danger']};
@@ -537,6 +548,7 @@ def _norm_path(p: str) -> str:
 
 class RepoPage(QWidget):
     repo_selected = pyqtSignal(str)
+    simulation_requested = pyqtSignal(str)   # chapter key for the guided tour
     _validate_done = pyqtSignal(list, list, int)
     _access_check_done = pyqtSignal(str, bool, str, int)  # path, accessible, owner, epoch
 
@@ -576,7 +588,7 @@ class RepoPage(QWidget):
 
         title = QLabel("Your Projects")
         title.setStyleSheet(
-            f"background: transparent; font-size: 22px; font-weight: 700; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 24px; font-weight: 700; color: {COLORS['text_primary']};"
         )
         header_row.addWidget(title)
         header_row.addStretch()
@@ -590,7 +602,7 @@ class RepoPage(QWidget):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_secondary']};
-                font-size: 13px; font-weight: 600; padding: 0 14px;
+                font-size: 14px; font-weight: 600; padding: 0 14px;
             }}
             QPushButton:hover {{ border-color: {COLORS['accent']}; color: {COLORS['accent']}; }}
         """)
@@ -797,13 +809,15 @@ class RepoPage(QWidget):
     # ── internals ────────────────────────────────────────────────────────────
 
     def _open_instructions(self):
-        from ui.dialogs import InstructionsDialog
-        InstructionsDialog(self).exec_()
+        self.simulation_requested.emit("getting_started")
 
     def _open_clone_dialog(self):
         dlg = CloneDialog(self, user=self._user, existing_repos=self._repos)
         dlg.cloned.connect(self._on_cloned)
         dlg.exec_()
+        # Parented, so it would otherwise stay alive as a child of this page —
+        # still wired to _on_cloned — for every dialog ever opened.
+        dlg.dispose()
 
     def _on_cloned(self, path: str):
         self.add_repo(path, navigate=True)
@@ -922,7 +936,7 @@ class RepoPage(QWidget):
         title = QLabel("No projects yet")
         title.setAlignment(Qt.AlignCenter)
         title.setStyleSheet(
-            f"background: transparent; font-size: 16px; font-weight: 700;"
+            f"background: transparent; font-size: 17px; font-weight: 700;"
             f" color: {COLORS['text_primary']};"
         )
         vl.addWidget(title)
@@ -931,7 +945,7 @@ class RepoPage(QWidget):
         desc.setAlignment(Qt.AlignCenter)
         desc.setWordWrap(True)
         desc.setStyleSheet(
-            f"background: transparent; font-size: 13px;"
+            f"background: transparent; font-size: 14px;"
             f" color: {COLORS['text_muted']};"
         )
         vl.addWidget(desc)
@@ -946,7 +960,7 @@ class RepoPage(QWidget):
             QPushButton {{
                 background: {COLORS['accent']}; border: none;
                 border-radius: 8px; color: {COLORS['text_on_accent']};
-                font-size: 13px; font-weight: 700; padding: 0 16px;
+                font-size: 14px; font-weight: 700; padding: 0 16px;
             }}
             QPushButton:hover {{ background: {COLORS.get('accent_hover', COLORS['accent'])}; }}
         """)

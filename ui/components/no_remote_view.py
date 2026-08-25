@@ -30,13 +30,13 @@ class _NoRemoteView(QWidget):
 
         title = QLabel("Not on GitHub yet")
         title.setStyleSheet(
-            f"background: transparent; font-size: 17px; font-weight: 700; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 18px; font-weight: 700; color: {COLORS['text_primary']};"
         )
         title.setAlignment(Qt.AlignCenter)
         layout.addWidget(title)
 
         sub = QLabel("Create a GitHub repository to back up your commits to the cloud.")
-        sub.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};")
+        sub.setStyleSheet(f"background: transparent; font-size: 14px; color: {COLORS['text_muted']};")
         sub.setAlignment(Qt.AlignCenter)
         sub.setWordWrap(True)
         layout.addWidget(sub)
@@ -49,7 +49,7 @@ class _NoRemoteView(QWidget):
         self._btn.setStyleSheet(f"""
             QPushButton {{
                 background: {COLORS['accent']}; border: none; border-radius: 8px;
-                color: {COLORS['text_on_accent']}; font-size: 13px; font-weight: 600; padding: 0 28px;
+                color: {COLORS['text_on_accent']}; font-size: 14px; font-weight: 600; padding: 0 28px;
             }}
             QPushButton:hover {{ background: {COLORS['accent_dim']}; }}
             QPushButton:disabled {{ background: {COLORS['border']}; color: {COLORS['text_muted']}; }}
@@ -58,7 +58,7 @@ class _NoRemoteView(QWidget):
         layout.addWidget(self._btn, 0, Qt.AlignCenter)
 
         self._status = QLabel("")
-        self._status.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};")
+        self._status.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};")
         self._status.setAlignment(Qt.AlignCenter)
         layout.addWidget(self._status)
 
@@ -70,7 +70,7 @@ class _NoRemoteView(QWidget):
     def set_error(self, msg: str):
         self._btn.setEnabled(True)
         self._btn.setText("Try again →")
-        self._status.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['danger']};")
+        self._status.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['danger']};")
         self._status.setText(msg)
 
     def resizeEvent(self, event):
@@ -86,7 +86,7 @@ class _NoRemoteBanner(QWidget):
         QPushButton {{
             background: {bg}; border: 1px solid {border};
             border-radius: 5px; color: {fg};
-            font-size: 11px; font-weight: 600; padding: 3px 12px;
+            font-size: 12px; font-weight: 600; padding: 3px 12px;
         }}
     """
 
@@ -107,7 +107,7 @@ class _NoRemoteBanner(QWidget):
         layout.addWidget(icon)
 
         self._msg_lbl = QLabel("Not on GitHub yet —")
-        self._msg_lbl.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};")
+        self._msg_lbl.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};")
         layout.addWidget(self._msg_lbl)
 
         self._name_input = QLineEdit()
@@ -117,7 +117,7 @@ class _NoRemoteBanner(QWidget):
             QLineEdit {{
                 background: {COLORS['bg_card']}; border: 1px solid {COLORS['border']};
                 border-radius: 6px; color: {COLORS['text_primary']};
-                font-size: 12px; padding: 0 10px;
+                font-size: 13px; padding: 0 10px;
             }}
             QLineEdit:focus {{ border-color: {COLORS['accent']}; }}
         """)
@@ -142,7 +142,7 @@ class _NoRemoteBanner(QWidget):
         self._btn.setStyleSheet(f"""
             QPushButton {{
                 background: {COLORS['accent']}; border: none; border-radius: 6px;
-                color: {COLORS['text_on_accent']}; font-size: 12px; font-weight: 600; padding: 0 16px;
+                color: {COLORS['text_on_accent']}; font-size: 13px; font-weight: 600; padding: 0 16px;
             }}
             QPushButton:hover {{ background: {COLORS['accent_dim']}; }}
             QPushButton:disabled {{ background: {COLORS['border']}; color: {COLORS['text_muted']}; }}
@@ -187,4 +187,4 @@ class _NoRemoteBanner(QWidget):
         self._btn.show()
         self._btn.setText("Recreate →")
         self._msg_lbl.setText("Remote repository was deleted —")
-        self._msg_lbl.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['danger']};")
+        self._msg_lbl.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['danger']};")

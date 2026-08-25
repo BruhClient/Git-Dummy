@@ -119,12 +119,12 @@ class PositionPanel(QWidget):
         hl.setContentsMargins(14, 0, 12, 0)
 
         self._dot = QLabel("●")
-        self._dot.setStyleSheet(f"background: transparent; font-size: 8px; color: {COLORS['accent']};")
+        self._dot.setStyleSheet(f"background: transparent; font-size: 9px; color: {COLORS['accent']};")
         hl.addWidget(self._dot)
 
         self._title = QLabel("Where you are now")
         self._title.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 600;"
+            f"background: transparent; font-size: 13px; font-weight: 600;"
             f" color: {COLORS['text_muted']};"
         )
         hl.addWidget(self._title)
@@ -136,7 +136,7 @@ class PositionPanel(QWidget):
             border: 1px solid {COLORS['warning']}80;
             border-radius: 4px;
             color: {COLORS['warning']};
-            font-size: 9px; font-weight: 700;
+            font-size: 10px; font-weight: 700;
             padding: 2px 6px;
         """)
         self._explore_badge.hide()
@@ -165,14 +165,14 @@ class PositionPanel(QWidget):
 
         made_by_lbl = QLabel("Made by")
         made_by_lbl.setStyleSheet(
-            f"background: transparent; font-size: 9px; font-weight: 400;"
+            f"background: transparent; font-size: 10px; font-weight: 400;"
             f" color: {COLORS['text_muted']};"
         )
         author_block.addWidget(made_by_lbl)
 
         self._author_lbl = QLabel("—")
         self._author_lbl.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_primary']};"
         )
         author_block.addWidget(self._author_lbl)
         author_row.addLayout(author_block)
@@ -199,7 +199,7 @@ class PositionPanel(QWidget):
         self._jump_btn.setStyleSheet(f"""
             QPushButton {{
                 background: {COLORS['accent']}; border: none; border-radius: 8px;
-                color: {COLORS['text_on_accent']}; font-size: 12px; font-weight: 600;
+                color: {COLORS['text_on_accent']}; font-size: 13px; font-weight: 600;
                 padding: 8px 16px;
             }}
             QPushButton:hover {{ background: {COLORS['accent_dim']}; }}
@@ -212,7 +212,7 @@ class PositionPanel(QWidget):
         self._pull_btn.setStyleSheet(f"""
             QPushButton {{
                 background: {COLORS['accent']}; border: none; border-radius: 8px;
-                color: {COLORS['text_on_accent']}; font-size: 12px; font-weight: 600;
+                color: {COLORS['text_on_accent']}; font-size: 13px; font-weight: 600;
                 padding: 8px 16px;
             }}
             QPushButton:hover {{ background: {COLORS['accent_dim']}; }}
@@ -229,7 +229,7 @@ class PositionPanel(QWidget):
                 border: 1px solid {COLORS['warning']}80;
                 border-radius: 8px;
                 color: {COLORS['warning']};
-                font-size: 12px; font-weight: 600;
+                font-size: 13px; font-weight: 600;
                 padding: 8px 16px;
             }}
             QPushButton:hover {{ background: {COLORS['warning']}33; }}
@@ -240,7 +240,7 @@ class PositionPanel(QWidget):
 
         self._stash_lbl = QLabel("")
         self._stash_lbl.setStyleSheet(
-            f"background: transparent; font-size: 11px; font-weight: 600; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 12px; font-weight: 600; color: {COLORS['text_muted']};"
         )
         self._stash_lbl.hide()
         bl.addWidget(self._stash_lbl)
@@ -248,7 +248,7 @@ class PositionPanel(QWidget):
         self._stash_files_lbl = QLabel("")
         self._stash_files_lbl.setWordWrap(True)
         self._stash_files_lbl.setStyleSheet(
-            f"background: transparent; font-size: 10px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
         )
         self._stash_files_lbl.hide()
         bl.addWidget(self._stash_files_lbl)
@@ -273,7 +273,7 @@ class PositionPanel(QWidget):
             self._pull_btn.hide()
             self._title.setText("Exploring the past")
             self._dot.setStyleSheet(
-                f"background: transparent; font-size: 8px; color: {COLORS['warning']};"
+                f"background: transparent; font-size: 9px; color: {COLORS['warning']};"
             )
             if stashed_files:
                 self._stash_lbl.setText("Saved changes")
@@ -285,7 +285,7 @@ class PositionPanel(QWidget):
         else:
             self._title.setText("Where you are now")
             self._dot.setStyleSheet(
-                f"background: transparent; font-size: 8px; color: {COLORS['accent']};"
+                f"background: transparent; font-size: 9px; color: {COLORS['accent']};"
             )
             self._stash_lbl.hide()
             self._stash_files_lbl.hide()
@@ -337,7 +337,7 @@ class _Field(QWidget):
 
         lbl = QLabel(label)
         lbl.setStyleSheet(
-            f"background: transparent; font-size: 9px; font-weight: 400;"
+            f"background: transparent; font-size: 10px; font-weight: 400;"
             f" color: {COLORS['text_muted']};"
         )
         layout.addWidget(lbl)
@@ -346,7 +346,7 @@ class _Field(QWidget):
         self._val.setWordWrap(True)
         self._val.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self._val.setStyleSheet(
-            f"background: transparent; font-size: 12px; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 13px; color: {COLORS['text_primary']};"
         )
         layout.addWidget(self._val)
 

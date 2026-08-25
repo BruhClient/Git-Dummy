@@ -40,7 +40,7 @@ class CrashDialog(QDialog):
 
         title = QLabel("Something went wrong")
         title.setStyleSheet(
-            f"font-size: 15px; font-weight: 700; color: {COLORS['text_primary']};"
+            f"font-size: 16px; font-weight: 700; color: {COLORS['text_primary']};"
             f" background: transparent;"
         )
         vl.addWidget(title)
@@ -53,7 +53,7 @@ class CrashDialog(QDialog):
         )
         body.setWordWrap(True)
         body.setStyleSheet(
-            f"font-size: 13px; color: {COLORS['text_muted']}; background: transparent;"
+            f"font-size: 14px; color: {COLORS['text_muted']}; background: transparent;"
         )
         vl.addWidget(body)
 
@@ -64,7 +64,7 @@ class CrashDialog(QDialog):
                 background: {COLORS['danger_dim']};
                 border: 1px solid {COLORS['danger_border']};
                 border-radius: 8px; padding: 8px 10px;
-                font-size: 12px; color: {COLORS['danger']};
+                font-size: 13px; color: {COLORS['danger']};
             """)
             vl.addWidget(head)
 
@@ -78,7 +78,7 @@ class CrashDialog(QDialog):
                 border: 1px solid {COLORS['border']};
                 border-radius: 8px; padding: 8px;
                 color: {COLORS['text_secondary']};
-                font-family: Consolas, monospace; font-size: 11px;
+                font-family: Consolas, monospace; font-size: 12px;
             }}
         """ + scrollbar_style())
         vl.addWidget(self._detail_box)
@@ -87,7 +87,7 @@ class CrashDialog(QDialog):
             path_lbl = QLabel(f"Saved to {log_path}")
             path_lbl.setWordWrap(True)
             path_lbl.setStyleSheet(
-                f"font-size: 11px; color: {COLORS['text_muted']}; background: transparent;"
+                f"font-size: 12px; color: {COLORS['text_muted']}; background: transparent;"
             )
             vl.addWidget(path_lbl)
 
@@ -103,7 +103,7 @@ class CrashDialog(QDialog):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_secondary']};
-                font-size: 13px; font-weight: 600; padding: 0 16px;
+                font-size: 14px; font-weight: 600; padding: 0 16px;
             }}
             QPushButton:hover {{ border-color: {COLORS['text_secondary']}; }}
         """)
@@ -118,7 +118,7 @@ class CrashDialog(QDialog):
             QPushButton {{
                 background: {COLORS['accent']}; border: none;
                 border-radius: 8px; color: {COLORS['text_on_accent']};
-                font-size: 13px; font-weight: 700; padding: 0 16px;
+                font-size: 14px; font-weight: 700; padding: 0 16px;
             }}
             QPushButton:hover {{ background: {COLORS['accent_hover']}; }}
         """)

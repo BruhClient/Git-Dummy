@@ -140,6 +140,7 @@ class CommitViewPage(_PRMixin, QWidget):
     # Emitted when repo access is denied (private / inaccessible) — carries repo path
     access_denied           = pyqtSignal(str)
     repo_forked             = pyqtSignal()        # emitted after fork so projects page can refresh
+    simulation_requested    = pyqtSignal(str)     # chapter key for the guided tour
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -214,7 +215,7 @@ class CommitViewPage(_PRMixin, QWidget):
             QPushButton {{
                 background: {COLORS['bg_card']}; border: 1px solid {COLORS['border']};
                 border-radius: 8px; color: {COLORS['text_muted']};
-                font-size: 12px; padding: 0 12px;
+                font-size: 13px; padding: 0 12px;
             }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; background: {COLORS['bg_hover']}; }}
             QPushButton:checked {{ color: {COLORS['accent']}; border-color: {COLORS['accent']}; }}
@@ -779,7 +780,7 @@ class CommitViewPage(_PRMixin, QWidget):
         top.addWidget(warn_icon)
         title = QLabel("Viewing this repo")
         title.setStyleSheet(
-            f"background: transparent; font-size: 12px; font-weight: 700;"
+            f"background: transparent; font-size: 13px; font-weight: 700;"
             f" color: {COLORS.get('warning', '#f59e0b')};"
         )
         top.addWidget(title)
@@ -789,7 +790,7 @@ class CommitViewPage(_PRMixin, QWidget):
         close_btn.setCursor(Qt.PointingHandCursor)
         close_btn.setStyleSheet(f"""
             QPushButton {{ background: transparent; border: none;
-                color: {COLORS['text_muted']}; font-size: 11px; }}
+                color: {COLORS['text_muted']}; font-size: 12px; }}
             QPushButton:hover {{ color: {COLORS['text_primary']}; }}
         """)
         close_btn.clicked.connect(lambda: card.hide())
@@ -797,14 +798,14 @@ class CommitViewPage(_PRMixin, QWidget):
         vl.addLayout(top)
         body = QLabel("You can browse commits and diffs, but can't push changes.")
         body.setWordWrap(True)
-        body.setStyleSheet(f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};")
+        body.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};")
         vl.addWidget(body)
         fork_btn = QPushButton("Fork to your account")
         fork_btn.setCursor(Qt.PointingHandCursor)
         fork_btn.setFixedHeight(32)
         fork_btn.setStyleSheet(f"""
             QPushButton {{ background: {COLORS['accent']}; border: none; border-radius: 6px;
-                color: {COLORS['text_on_accent']}; font-size: 12px; font-weight: 600;
+                color: {COLORS['text_on_accent']}; font-size: 13px; font-weight: 600;
                 }}
             QPushButton:hover {{ background: {COLORS.get('accent_hover', COLORS['accent'])}; }}
         """)
@@ -1617,7 +1618,7 @@ class CommitViewPage(_PRMixin, QWidget):
                     err = "" if ok else "drop failed"
                 except Exception as exc:
                     ok, err = False, str(exc)
-                done(ok, "Stash cleared.", [], {})
+                done(ok, "Stash cleared." if ok else err, [], {})
         else:
             self._toast.show_message("Discarding changes…", kind="loading")
             def _run():
@@ -1648,7 +1649,15 @@ class CommitViewPage(_PRMixin, QWidget):
         else:
             self._panel_op_active = False
             self._panel.unlock_actions()
-            self._toast.show_message("Something went wrong — your changes are still safe. Try again.", kind="error", duration_ms=8000)
+            # The reassurance is the half that matters to a beginner, but on its
+            # own there is nothing to act on and nothing to report — so say what
+            # git said too, trimmed to one readable line.
+            text = "Something went wrong — your changes are still safe. Try again."
+            reason = (msg or "").strip().splitlines()
+            if reason and reason[0]:
+                detail = reason[0][:120]
+                text = f"{text}\n{detail}"
+            self._toast.show_message(text, kind="error", duration_ms=8000)
             self._start_load()
 
     def _on_connect_requested(self):
@@ -1656,12 +1665,10 @@ class CommitViewPage(_PRMixin, QWidget):
             self._github_connect_dialog.show_near(self._tracker._path)
 
     def _open_visualizer_help(self):
-        from ui.dialogs.visualizer_help_dialog import VisualizerHelpDialog
-        VisualizerHelpDialog(self).exec_()
+        self.simulation_requested.emit("the_picture")
 
     def _open_pr_help(self):
-        from ui.dialogs.pr_help_dialog import PRHelpDialog
-        PRHelpDialog(self).exec_()
+        self.simulation_requested.emit("teamwork")
 
     def _on_github_connect(self, name: str, is_private: bool):
         if not self._tracker:
@@ -2709,7 +2716,6 @@ class CommitViewPage(_PRMixin, QWidget):
         # Mutually exclusive: Upload / Pull / Sync
         if is_diverged:
             is_local_tip = commit.sha in self._local_tip_shas
-            is_current_head = commit.sha == self._last_head_sha
             self._panel.set_push_state(False, commit.branch)
             self._panel.set_pull_state(False, commit.branch)
             self._panel.set_sync_state(is_local_tip and self._can_push, commit.branch)

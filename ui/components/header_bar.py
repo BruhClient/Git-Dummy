@@ -36,13 +36,13 @@ class _Header(QWidget):
 
         self._name = QLabel("—")
         self._name.setStyleSheet(
-            f"background: transparent; font-size: 14px; font-weight: 600; color: {COLORS['text_primary']};"
+            f"background: transparent; font-size: 15px; font-weight: 600; color: {COLORS['text_primary']};"
         )
         name_block.addWidget(self._name)
 
         self._url = QLabel("")
         self._url.setStyleSheet(
-            f"background: transparent; font-size: 11px; color: {COLORS['accent']};"
+            f"background: transparent; font-size: 12px; color: {COLORS['accent']};"
         )
         self._url.setOpenExternalLinks(True)
         self._url.hide()
@@ -50,7 +50,7 @@ class _Header(QWidget):
 
         self._local_path = QLabel("")
         self._local_path.setStyleSheet(
-            f"background: transparent; font-size: 11px; color: {COLORS['text_muted']};"
+            f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};"
         )
         self._local_path.hide()
         name_block.addWidget(self._local_path)
@@ -77,14 +77,14 @@ class _Header(QWidget):
         self._op_badge.setStyleSheet(f"""
             background: {COLORS['warning_dim']}; border: 1px solid {COLORS['warning']};
             border-radius: 5px; color: {COLORS['warning']};
-            font-size: 11px; font-weight: 600; padding: 2px 10px;
+            font-size: 12px; font-weight: 600; padding: 2px 10px;
         """)
         self._op_badge.hide()
         layout.addWidget(self._op_badge)
 
         self._status_badge = QLabel("● Local")
         self._status_badge.setStyleSheet(
-            f"background: transparent; font-size: 11px; font-weight: 600;"
+            f"background: transparent; font-size: 12px; font-weight: 600;"
             f" color: {COLORS['text_muted']};"
         )
         self._status_badge.hide()
@@ -97,7 +97,7 @@ class _Header(QWidget):
             QPushButton {{
                 background: transparent; border: 1px solid {COLORS['border']};
                 border-radius: 5px; color: {COLORS['text_muted']};
-                font-size: 11px; font-weight: 600; padding: 0 10px;
+                font-size: 12px; font-weight: 600; padding: 0 10px;
             }}
             QPushButton:hover {{ border-color: {COLORS['accent']}; color: {COLORS['accent']}; }}
         """)
@@ -108,13 +108,13 @@ class _Header(QWidget):
         self._viewer_badge = QLabel("Viewing")
         self._viewer_badge.setStyleSheet(
             f"background: transparent; color: {COLORS['accent']};"
-            f" font-size: 11px; font-weight: 600;"
+            f" font-size: 12px; font-weight: 600;"
         )
         self._viewer_badge.hide()
         layout.addWidget(self._viewer_badge)
 
         self._count = QLabel("")
-        self._count.setStyleSheet(f"background: transparent; font-size: 12px; color: {COLORS['text_muted']};")
+        self._count.setStyleSheet(f"background: transparent; font-size: 13px; color: {COLORS['text_muted']};")
         layout.addWidget(self._count)
 
         self._help_btn = QPushButton()
@@ -165,16 +165,16 @@ class _Header(QWidget):
     def set_url(self, url: str, visibility: str = ""):
         if visibility == "not_found":
             self._url.setText(
-                f'<span style="color:{COLORS["danger"]}; font-size:11px;">Repository deleted on GitHub</span>'
+                f'<span style="color:{COLORS["danger"]}; font-size:12px;">Repository deleted on GitHub</span>'
             )
             self._url.setFixedHeight(16)
             self._url.show()
         elif url:
             badge = ""
             if visibility == "private":
-                badge = f' <span style="font-size:10px; color:{COLORS["text_muted"]};">· Private</span>'
+                badge = f' <span style="font-size:11px; color:{COLORS["text_muted"]};">· Private</span>'
             elif visibility == "public":
-                badge = f' <span style="font-size:10px; color:{COLORS["text_muted"]};">· Public</span>'
+                badge = f' <span style="font-size:11px; color:{COLORS["text_muted"]};">· Public</span>'
             self._url.setText(
                 f'<a href="{url}" style="color:{COLORS["accent"]}; text-decoration:none;">{url}</a>{badge}'
             )
@@ -197,7 +197,7 @@ class _Header(QWidget):
         if has_remote:
             self._status_badge.setText("● Remote")
             self._status_badge.setStyleSheet(
-                f"background: transparent; font-size: 11px; font-weight: 600;"
+                f"background: transparent; font-size: 12px; font-weight: 600;"
                 f" color: {COLORS['accent']};"
             )
             self._status_badge.show()
@@ -205,7 +205,7 @@ class _Header(QWidget):
         else:
             self._status_badge.setText("● Local")
             self._status_badge.setStyleSheet(
-                f"background: transparent; font-size: 11px; font-weight: 600;"
+                f"background: transparent; font-size: 12px; font-weight: 600;"
                 f" color: {COLORS['text_muted']};"
             )
             self._status_badge.show()
