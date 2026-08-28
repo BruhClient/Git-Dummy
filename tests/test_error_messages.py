@@ -197,3 +197,36 @@ def test_no_message_is_longer_than_a_toast_can_hold():
         assert len(msg) <= DETAIL_LIMIT + 100, f"too long for a toast: {msg!r}"
         assert msg[0].isupper() and msg.rstrip()[-1] in ".!?", (
             f"not a finished sentence: {msg!r}")
+
+
+# -- The diverged pull -------------------------------------------------------
+
+@pytest.mark.parametrize("err", [
+    # What `git pull --ff-only` actually prints on a diverged branch. The needle
+    # used to be "diverge", which is not a substring of "Diverging", so this
+    # exact text — the one failure the rule exists for — reached the user as a
+    # wall of git hints.
+    ("From https://github.com/o/r" + chr(10) +
+     " * branch            main       -> FETCH_HEAD" + chr(10) +
+     "hint: Diverging branches can't be fast-forwarded, you need to either:" + chr(10) +
+     "hint:	git merge --no-ff" + chr(10) +
+     "fatal: Not possible to fast-forward, aborting."),
+    # Older git, and any git with advice.diverging off: no hint block at all.
+    "fatal: Not possible to fast-forward, aborting.",
+    # The phrasing that did match before, which must keep matching.
+    "error: Your local changes would be lost; branches have diverged.",
+])
+def test_a_pull_onto_a_branch_that_moved_on_both_sides_names_sync(err):
+    """
+    Pull is offered when the app believes the branch is only behind. It can be
+    diverged by the time the click lands — someone pushed in between, or the
+    graph was drawn before the last fetch. The answer is the Sync button that is
+    already in the panel, so say so.
+    """
+    msg = friendly_error(err, "Couldn't pull the latest changes.")
+
+    assert "Sync with remote" in msg
+    assert DETAIL_PREFIX not in msg
+    for jargon in ("fast-forward", "hint:", "rebase", "FETCH_HEAD"):
+        assert jargon not in msg
+

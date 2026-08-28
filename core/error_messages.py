@@ -93,7 +93,13 @@ _PATTERNS: list[tuple[tuple[str, ...], str]] = [
      "user account. This usually happens on a shared or synced drive."),
 
     # ── Out of step with the remote ───────────────────────────────────────────
-    (("non-fast-forward", "rejected", "fetch first", "diverge"),
+    # "diverg", not "diverge": git says "Diverging branches can't be fast-forwarded"
+    # when a --ff-only pull hits a diverged branch, and "diverge" is not a substring
+    # of "diverging". The needle matched "have diverged" from status and nothing else,
+    # so the one failure this rule exists for — Pull on a branch that moved on both
+    # sides — fell through to the catch-all and handed the user git's hint block.
+    (("non-fast-forward", "rejected", "fetch first", "diverg",
+      "not possible to fast-forward"),
      "Your copy and GitHub's have both moved on since you last synced. "
      "Use Sync with remote to combine them, then try again."),
 
