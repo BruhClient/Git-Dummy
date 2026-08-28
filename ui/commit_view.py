@@ -2998,7 +2998,14 @@ class CommitViewPage(_PRMixin, QWidget):
                 you_shas=self._you_shas,
                 local_only_branches=self._last_local_only,
                 unpushed_shas=self._last_unpushed,
-                remote_tip_shas=self._remote_tip_shas,
+                # load_graph has no remote_tip_shas parameter and never has — this
+                # raised TypeError on every rotate, so the canvas kept the old layout
+                # while the new orientation was still written to settings and picked
+                # up on the next load. What the redraw actually needs from the last
+                # load is the stash markers and the local-tip rings; dropping those
+                # would have quietly un-drawn them on rotate.
+                stash_shas=self._last_stash_shas,
+                local_tip_shas=set(self._local_tip_branch.keys()),
                 orientation=orient,
                 head_sha=self._last_head_sha,
                 is_initial=True,
