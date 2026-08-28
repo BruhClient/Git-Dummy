@@ -1,5 +1,5 @@
 """
-The force-push guard in front of Hard Revert.
+The force-push guard in front of Delete Snapshot (internally, hard revert).
 
 This is the single most destructive button in the app: it resets a branch and
 force-pushes. The guard has to block exactly one thing — destroying commits that
@@ -135,7 +135,7 @@ def test_hard_revert_without_a_remote_still_works(tmp_repo):
 
 def test_soft_revert_keeps_history_and_adds_an_undo_commit(repo_with_remote):
     """
-    Soft revert is the safe sibling: it makes a new commit undoing the change rather
+    Restore Previous Snapshot is the safe sibling: it makes a new commit undoing the change rather
     than rewriting history, so nothing needs force-pushing and nothing is lost.
     """
     local, _bare = repo_with_remote

@@ -23,6 +23,68 @@ from .diff_renderer import (
 from .all_changes_popup import AllChangesPopup
 
 
+# --- Button help text --------------------------------------------------------
+# These buttons are where "for people who don't know git" is easiest to break:
+# the two that undo your last snapshot sit next to each other, look alike, and
+# only one of them destroys history.
+#
+# They were "Hard Revert" and "Soft Revert" — git vocabulary, and inverted:
+# in git, revert is the *safe* operation (it adds a commit), while what this panel
+# called Hard Revert is reset --hard plus a force-push. The one user who arrived
+# knowing a little git read the danger backwards.
+#
+# The pair now names its object rather than its intensity: one acts on your files
+# (Restore Previous Snapshot), the other on your history (Delete Snapshot). Both
+# land on the same parent commit, so destination could only ever name one of them.
+#
+# Every tip answers the two questions a beginner actually has — what does this
+# do to my files, and can I undo it — in that order, and none of them names the
+# git command underneath. "Snapshot" is the word this app already uses for a
+# commit (see the legend); keep it.
+_TIPS = {
+    "goto":
+        "Put your files back the way they were at this snapshot. Nothing is "
+        "lost — your later work is still in the history.",
+    "goto_here":
+        "Your files are already at this snapshot.",
+    "branch":
+        "Start a separate line of work from here, so you can try something "
+        "without affecting the main version.",
+    "push":
+        "Send the snapshots you have saved on this branch up to GitHub, so "
+        "they are backed up and your team can see them.",
+    "push_pr":
+        "This branch is protected, so your work goes up as a pull request for "
+        "review instead of straight onto the branch.",
+    "pull":
+        "Bring down the work your team has added on GitHub so your copy is up "
+        "to date.",
+    "sync":
+        "You and GitHub each have work the other does not have. This combines "
+        "both into one, keeping everything.",
+    "save":
+        "Save your current edits as a new snapshot, with a note about what "
+        "changed.",
+    "clear":
+        "Throw away every edit you have made since your last snapshot. This "
+        "cannot be undone.",
+    "delete_snapshot":
+        "Delete the newest snapshot from this branch's history, here and on "
+        "GitHub, as if it had never been taken. This cannot be undone.",
+    "delete_snapshot_locked":
+        "This branch is protected on GitHub, so its history cannot be "
+        "rewritten.",
+    "restore_previous":
+        "Put the files back as they were at the previous snapshot, and record "
+        "that as a new snapshot. Nothing is deleted, so you can change your "
+        "mind later.",
+    "merge":
+        "Copy the work done on this branch into another branch.",
+    "delete":
+        "Remove this branch. Any work that exists only here is lost.",
+}
+
+
 class _HeaderAvatar(QWidget):
     """Circular avatar in the detail panel header — initials first, photo on load."""
 
@@ -405,6 +467,7 @@ class DetailPanel(QWidget):
             }}
             QPushButton:hover {{ background: {COLORS['accent_dim']}; }}
         """)
+        self._goto_btn.setToolTip(_TIPS["goto"])
         self._goto_btn.clicked.connect(self._on_goto)
         content_layout.addWidget(self._goto_btn)
 
@@ -424,6 +487,7 @@ class DetailPanel(QWidget):
                 color: {COLORS['accent']};
             }}
         """)
+        self._branch_btn.setToolTip(_TIPS["branch"])
         self._branch_btn.clicked.connect(self._on_create_branch)
         content_layout.addWidget(self._branch_btn)
 
@@ -463,6 +527,7 @@ class DetailPanel(QWidget):
                 color: {COLORS['accent']};
             }}
         """)
+        self._pull_btn.setToolTip(_TIPS["pull"])
         self._pull_btn.clicked.connect(self._on_pull)
         self._pull_btn.hide()
         content_layout.addWidget(self._pull_btn)
@@ -483,7 +548,7 @@ class DetailPanel(QWidget):
                 color: {COLORS['accent']};
             }}
         """)
-        self._sync_btn.setToolTip("Your branch has diverged from remote — merge remote changes into local and create a merge commit")
+        self._sync_btn.setToolTip(_TIPS["sync"])
         self._sync_btn.clicked.connect(self._on_sync)
         self._sync_btn.hide()
         content_layout.addWidget(self._sync_btn)
@@ -500,6 +565,7 @@ class DetailPanel(QWidget):
         self._save_stash_btn = QPushButton("Save Changes")
         self._save_stash_btn.setCursor(Qt.PointingHandCursor)
         self._save_stash_btn.setStyleSheet(_action_style(COLORS["accent"]))
+        self._save_stash_btn.setToolTip(_TIPS["save"])
         self._save_stash_btn.clicked.connect(self._on_save_stash)
         self._save_stash_btn.hide()
         content_layout.addWidget(self._save_stash_btn)
@@ -507,20 +573,23 @@ class DetailPanel(QWidget):
         self._clear_stash_btn = QPushButton("Clear Changes")
         self._clear_stash_btn.setCursor(Qt.PointingHandCursor)
         self._clear_stash_btn.setStyleSheet(_action_style(COLORS["danger"]))
+        self._clear_stash_btn.setToolTip(_TIPS["clear"])
         self._clear_stash_btn.clicked.connect(self._on_clear_stash)
         self._clear_stash_btn.hide()
         content_layout.addWidget(self._clear_stash_btn)
 
-        self._hard_revert_btn = QPushButton("Hard Revert")
+        self._hard_revert_btn = QPushButton("Delete Snapshot")
         self._hard_revert_btn.setCursor(Qt.PointingHandCursor)
         self._hard_revert_btn.setStyleSheet(_action_style(COLORS["warning"]))
+        self._hard_revert_btn.setToolTip(_TIPS["delete_snapshot"])
         self._hard_revert_btn.clicked.connect(self._on_hard_revert)
         self._hard_revert_btn.hide()
         content_layout.addWidget(self._hard_revert_btn)
 
-        self._soft_revert_btn = QPushButton("Soft Revert")
+        self._soft_revert_btn = QPushButton("Restore Previous Snapshot")
         self._soft_revert_btn.setCursor(Qt.PointingHandCursor)
         self._soft_revert_btn.setStyleSheet(_action_style(COLORS["text_secondary"]))
+        self._soft_revert_btn.setToolTip(_TIPS["restore_previous"])
         self._soft_revert_btn.clicked.connect(self._on_soft_revert)
         self._soft_revert_btn.hide()
         content_layout.addWidget(self._soft_revert_btn)
@@ -536,6 +605,7 @@ class DetailPanel(QWidget):
             QPushButton:hover {{ border-color: {COLORS['accent']}; color: {COLORS['accent']}; }}
             QPushButton:disabled {{ color: {COLORS['text_muted']}; }}
         """)
+        self._merge_btn.setToolTip(_TIPS["merge"])
         self._merge_btn.clicked.connect(self._on_merge)
         self._merge_btn.hide()
         content_layout.addWidget(self._merge_btn)
@@ -543,6 +613,7 @@ class DetailPanel(QWidget):
         self._delete_branch_btn = QPushButton("Delete Branch")
         self._delete_branch_btn.setCursor(Qt.PointingHandCursor)
         self._delete_branch_btn.setStyleSheet(_action_style(COLORS["danger"]))
+        self._delete_branch_btn.setToolTip(_TIPS["delete"])
         self._delete_branch_btn.clicked.connect(self._on_delete_branch)
         self._delete_branch_btn.hide()
         content_layout.addWidget(self._delete_branch_btn)
@@ -921,6 +992,7 @@ class DetailPanel(QWidget):
         branch = getattr(self, "_push_branch", "")
         protected = bool(self._protected_branch_name) and branch == self._protected_branch_name
         self._push_btn.setText("Open Pull Request" if protected else "Upload")
+        self._push_btn.setToolTip(_TIPS["push_pr" if protected else "push"])
 
     def _apply_hard_revert_protection(self):
         protected = (
@@ -930,7 +1002,7 @@ class DetailPanel(QWidget):
         )
         self._hard_revert_btn.setEnabled(not protected)
         self._hard_revert_btn.setToolTip(
-            "This branch is protected on GitHub — hard revert is blocked" if protected else ""
+            _TIPS["delete_snapshot_locked" if protected else "delete_snapshot"]
         )
         self._protected_badge.setVisible(protected)
 
@@ -958,12 +1030,15 @@ class DetailPanel(QWidget):
         if is_merge:
             title = "Undo Merge"
             body  = (f"Undo the merge on '{branch}'?\n\n"
-                     f"This resets '{branch}' to its state before the merge. "
-                     f"The merge commit will be removed and this cannot be undone.")
+                     f"The files go back to how they were before the merge, and "
+                     f"the merge is deleted from the history here and on GitHub. "
+                     f"This cannot be undone.")
         else:
-            title = "Hard Revert"
-            body  = (f"Hard revert '{branch}'? "
-                     f"This permanently discards the latest commit and cannot be undone.")
+            title = "Delete Snapshot"
+            body  = (f"Delete the newest snapshot on '{branch}'?\n\n"
+                     f"The files go back to the previous snapshot, and the newest "
+                     f"one is deleted from the history here and on GitHub. "
+                     f"This cannot be undone.")
         if confirm(self, title, body, "Yes"):
             self.lock_actions()
             self.hard_revert_requested.emit(branch, sha)
@@ -1013,6 +1088,7 @@ class DetailPanel(QWidget):
         )
         self._goto_btn.setText("You are here" if is_current else "Go to this snapshot")
         self._goto_btn.setEnabled(not is_current)
+        self._goto_btn.setToolTip(_TIPS["goto_here" if is_current else "goto"])
         self._goto_btn.setStyleSheet(f"""
             QPushButton {{
                 background: {'transparent' if is_current else COLORS['accent']};

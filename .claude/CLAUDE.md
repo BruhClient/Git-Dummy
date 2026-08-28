@@ -151,7 +151,9 @@ Key state:
 
 Background polling & auto-pull:
 
-- `_poll_timer` (30 s) → `_poll_remote()` → `_FetchWorker` → `_on_fetch_done`. When remote refs changed, `_on_fetch_done` calls `_try_auto_pull()` which attempts to fast-forward the current branch if the working tree is clean. On success the graph reloads seamlessly. On failure (diverged, network error, dirty tree) an error toast is shown and the graph reloads with dimmed remote-only commits + Pull/Sync buttons available.
+- `_poll_timer` (30 s) → `_poll_remote()` → `_FetchWorker` → `_on_fetch_done` → `_try_auto_pull()`. Auto-pull runs on every tick, not only when the fetch reported changed refs — a repo can already be behind the first time the app opens it. It fast-forwards every local branch that is behind its remote; branches other than the checked-out one go through `git fetch origin b:b`, which never touches the working tree.
+- **A dirty working tree blocks the checked-out branch only**, and that skip is reported back through the signal's `blocked` field. Blocking is deliberate — a fast-forward can clobber unsaved work, and only the manual Pull's three-way dialog (hold / commit / discard) can decide what to do with it. `_on_auto_pull_done` warns once per branch, tracked in `_autopull_blocked_on` and reset in `load_repo`; the 30 s poll would otherwise repeat the toast for as long as the edit sits there. Reporting nothing at all is the bug `tests/test_auto_pull.py` exists for — a blocked pull and an up-to-date repo used to produce identical results.
+- On failure (diverged, network error) an error toast is shown and the graph reloads with dimmed remote-only commits + Pull/Sync buttons available.
 - `_uncommitted_timer` (2 s) → `_poll_uncommitted()` → `_UncommittedRefreshWorker` → `_on_uncommitted_done`.
 - `load_repo()` also calls `_poll_remote()` immediately on entry so a behind-remote branch syncs without waiting for the first 30 s tick.
 
@@ -190,10 +192,10 @@ When a branch's local and remote tips point to different commits and neither is 
 
 | Scenario                  | Commit               | Buttons                                                           |
 | ------------------------- | -------------------- | ----------------------------------------------------------------- |
-| In sync                   | HEAD                 | Create branch, Hard/Soft Revert, Merge into                       |
-| Ahead                     | HEAD (unpushed)      | **Upload**, Create branch, Hard/Soft Revert, Merge into           |
-| Behind (auto-pull failed) | HEAD (stale)         | **Pull latest**, Create branch, Hard/Soft Revert, Merge into      |
-| Diverged                  | Local tip            | **Sync with remote**, Create branch, Hard/Soft Revert, Merge into |
+| In sync                   | HEAD                 | Create branch, Restore Previous Snapshot / Delete Snapshot, Merge into                       |
+| Ahead                     | HEAD (unpushed)      | **Upload**, Create branch, Restore Previous Snapshot / Delete Snapshot, Merge into           |
+| Behind (auto-pull failed) | HEAD (stale)         | **Pull latest**, Create branch, Restore Previous Snapshot / Delete Snapshot, Merge into      |
+| Diverged                  | Local tip            | **Sync with remote**, Create branch, Restore Previous Snapshot / Delete Snapshot, Merge into |
 | Diverged                  | Remote tip           | _(read-only view, no special buttons)_                            |
 | Behind                    | Remote-only (dimmed) | **Pull latest** only                                              |
 | Any                       | Historical commit    | Go to snapshot, Create branch                                     |
