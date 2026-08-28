@@ -24,7 +24,8 @@ from core.ops import (current_branch, branch_for_commit,
                       pop_auto_stash, apply_stash, drop_stash,
                       checkout_commit, checkout_branch,
                       get_stash_files, get_stash_ref_for_commit,
-                      get_branch_unique_commits, REPO_MISSING)
+                      get_branch_unique_commits)
+from core.error_messages import friendly_error
 from core import settings_store
 from core.storage import collab_cache
 from ui.canvas import SpatialCanvas, MiniMap, ORIENT_LR
@@ -94,28 +95,20 @@ def _compute_branch_depths(commits: list, local_tip_branch: dict,
     return depths
 
 
-_REPO_MISSING_MSG = (
-    "This project's folder isn't where the app left it — it may have been moved, "
-    "renamed, or deleted, or a sync app like OneDrive may still be working on it. "
-    "Nothing was changed. Find the folder, then add the project again."
-)
-
-
 def _git_err_msg(err: str, fallback: str) -> str:
     """
-    Turn a `core/ops` error sentinel into something a beginner can act on.
+    Turn whatever `core/ops` returned into something a beginner can act on.
 
-    `REPO_MISSING` has to be intercepted everywhere `err` reaches a toast: it is a
-    sentinel, not prose, so without this the user is shown the literal string
-    "repo_missing". It also has to be checked *before* "timed_out", because the
-    generic "Timed out." would send someone looking at their internet connection for
-    a problem that is actually a folder that moved.
+    Every path that puts `err` in front of a user goes through here. The rules live in
+    `core/error_messages.py` — Qt-free, so they are unit-tested directly and shared
+    with the dialogs instead of being re-derived as an `if "denied" in err` chain per
+    handler, which is how the push and pull paths each ended up knowing about tokens
+    while checkout, merge and revert knew about nothing.
+
+    `fallback` should name the operation that failed ("Couldn't switch branch."), not
+    guess at a cause: when nothing matches, git's own words are appended after it.
     """
-    if err == REPO_MISSING:
-        return _REPO_MISSING_MSG
-    if err == "timed_out":
-        return "Timed out."
-    return fallback
+    return friendly_error(err, fallback)
 
 
 class CommitViewPage(_PRMixin, QWidget):
@@ -125,7 +118,7 @@ class CommitViewPage(_PRMixin, QWidget):
     _merge_done_sig         = pyqtSignal(bool, str, list, str, str, object)  # ok, err, files, source, target, content
     _merge_resolve_done_sig = pyqtSignal(bool, str, str)             # ok, err, success_msg
     _pull_done_sig      = pyqtSignal(bool, str, str, list, bool)  # ok, err, success_msg, conflict_files, stash_conflict
-    _auto_pull_done_sig = pyqtSignal(bool, str, str, str, str)    # ok, err, pulled, failed, stash_conflicts
+    _auto_pull_done_sig = pyqtSignal(bool, str, str, str, str, str)  # ok, err, pulled, failed, stash_conflicts, blocked
     _create_done_sig= pyqtSignal(bool, str, str)             # ok, err, branch_name
     _checkout_branch_done_sig = pyqtSignal(bool, str, str)   # ok, err, branch
     _stash_done_sig = pyqtSignal(bool, str, list, object)   # ok, msg, conflict_files, conflict_content
@@ -363,6 +356,10 @@ class CommitViewPage(_PRMixin, QWidget):
         # Bumped by _stop_all_threads(). The raw daemon threads below aren't tracked
         # there, so this is how their results learn they belong to a repo we've left.
         self._op_epoch:            int  = 0
+        # Branch the background auto-pull is currently holding off on because the
+        # working tree is dirty. Remembered so the 30-second poll reports it once
+        # rather than every tick; see _on_auto_pull_done.
+        self._autopull_blocked_on: str  = ""
 
         self._poll_timer = QTimer()
         self._poll_timer.setInterval(30_000)
@@ -650,6 +647,7 @@ class CommitViewPage(_PRMixin, QWidget):
             self._poll_remote()
         self._last_dirty    = False
         self._last_stash_id = ""
+        self._autopull_blocked_on = ""
         self._uncommitted_wanted = True
         self._uncommitted_timer.start()
         self._setup_fs_watcher(self._tracker._repo.git_dir)
@@ -949,7 +947,7 @@ class CommitViewPage(_PRMixin, QWidget):
                 from core.ops import has_uncommitted_changes, pull_ff, current_branch
                 cur = current_branch(path)
                 if cur == "HEAD":
-                    done(True, "", "", "", "")
+                    done(True, "", "", "", "", "")
                     return
                 dirty = has_uncommitted_changes(path)
                 # Collect local branches that are behind their remote
@@ -988,13 +986,24 @@ class CommitViewPage(_PRMixin, QWidget):
                         if cnt2.returncode != 0 or cnt2.stdout.strip() in ("", "0"):
                             behind_branches.append(branch)
                 if not behind_branches:
-                    done(True, "", "", "", "")
+                    done(True, "", "", "", "", "")
                     return
                 pulled = []
                 failed = []
                 stash_conflicts = []
+                blocked = []
                 for branch in behind_branches:
                     if branch == cur and dirty:
+                        # Skipping the checked-out branch while the working tree is
+                        # dirty is correct — a fast-forward can clobber unsaved work,
+                        # and the manual Pull offers three ways to handle that which
+                        # nothing here can choose on the user's behalf. Reporting the
+                        # skip is the part that was missing: this used to `continue`
+                        # into a (True, no-pulls, no-failures) result, which reads as
+                        # "nothing to do" all the way up to the toast, so the one
+                        # branch the user is actually looking at silently stayed
+                        # behind with no hint that anything had been held back.
+                        blocked.append(branch)
                         continue
                     ok, err, stash_conflict = pull_ff(path, branch)
                     if ok:
@@ -1007,14 +1016,15 @@ class CommitViewPage(_PRMixin, QWidget):
                 done(not failed, first_err,
                     ", ".join(pulled) if pulled else "",
                     ", ".join(b for b, _ in failed) if failed else "",
-                    ", ".join(stash_conflicts) if stash_conflicts else "")
+                    ", ".join(stash_conflicts) if stash_conflicts else "",
+                    ", ".join(blocked) if blocked else "")
             except Exception:
-                done(False, "", "", "", "")
+                done(False, "", "", "", "", "")
         import threading as _threading
         _threading.Thread(target=_run, daemon=True).start()
 
     def _on_auto_pull_done(self, ok: bool, err: str, pulled: str = "", failed: str = "",
-                           stash_conflicts: str = ""):
+                           stash_conflicts: str = "", blocked: str = ""):
         if pulled and stash_conflicts:
             self._toast.show_message(
                 f"Synced: {pulled} — your stash conflicts with the new commits and wasn't re-applied.",
@@ -1022,15 +1032,26 @@ class CommitViewPage(_PRMixin, QWidget):
         elif pulled:
             self._toast.show_message(f"Synced: {pulled}", kind="success", duration_ms=4000)
         if not ok and err:
-            if "non-fast-forward" in err or "rejected" in err or "diverge" in err.lower():
-                self._toast.show_message(
-                    "Branch has diverged from remote — use Sync to merge.", kind="error", duration_ms=6000)
-            elif failed:
-                self._toast.show_message(
-                    f"Couldn't sync: {failed}", kind="error", duration_ms=5000)
-            else:
-                self._toast.show_message(
-                    "Auto-pull failed — pull manually to update.", kind="error", duration_ms=5000)
+            # `detail=False`: this is the 30-second background sync, not something the
+            # user asked for. A classified cause is worth interrupting them with; a
+            # paragraph of git output they didn't invite is not.
+            fallback = (f"Couldn't sync: {failed}" if failed
+                        else "Auto-pull failed — pull manually to update.")
+            self._toast.show_message(friendly_error(err, fallback, detail=False),
+                                     kind="error", duration_ms=5000)
+        # Last, so that on the rare tick where one branch synced and another was held
+        # back, the held-back branch is the message left on screen — it is the one
+        # with something for the user to do.
+        #
+        # Fires on the transition into the blocked state, not on every tick: this
+        # runs behind a 30-second poll, and a branch stays blocked for as long as the
+        # working tree is dirty, which can be all afternoon.
+        if blocked and blocked != self._autopull_blocked_on:
+            self._toast.show_message(
+                f"Didn't sync '{blocked}' — you have unsaved changes. Open the "
+                f"newest snapshot and use Pull latest to choose what happens to them.",
+                kind="warning", duration_ms=8000)
+        self._autopull_blocked_on = blocked
         self._start_load()
 
     def _find_nearest_surviving_ancestor(self, deleted_sha: str, new_sha_set: set) -> str:
@@ -1791,8 +1812,9 @@ class CommitViewPage(_PRMixin, QWidget):
             self._panel.unlock_actions()
             self._start_load()
             return
-        msg = _git_err_msg(err, f"Couldn't switch to '{branch}' — {err}" if err
-                                else f"Couldn't switch to '{branch}'.")
+        # No `{err}` in the fallback: _git_err_msg appends git's own words itself when
+        # it can't classify the failure, and spelling them twice reads as a stutter.
+        msg = _git_err_msg(err, f"Couldn't switch to '{branch}'.")
         self._toast.show_message(msg, kind="error", duration_ms=6000)
         self._panel.unlock_actions()
 
@@ -1981,8 +2003,7 @@ class CommitViewPage(_PRMixin, QWidget):
                 ok, err = False, str(exc)
             if not ok:
                 self._toast.show_message(
-                    f"Couldn't update .gitignore — {err}" if err
-                    else "Couldn't update .gitignore.",
+                    _git_err_msg(err, "Couldn't update .gitignore."),
                     kind="error", duration_ms=6000)
                 return None
             self._toast.show_message(
@@ -2234,25 +2255,11 @@ class CommitViewPage(_PRMixin, QWidget):
             self._conflict_dialog.show_for_branch(
                 getattr(self, "_last_pull_branch", ""), "PULL CONFLICT", conflict_files, arrow="←", repo_path=self._tracker._path if self._tracker else "")
         else:
-            if err == REPO_MISSING:
-                msg = _REPO_MISSING_MSG
-            elif err == "timed_out":
-                msg = "Timed out."
-            elif "non-fast-forward" in err or "rejected" in err or "diverge" in err.lower():
-                msg = "Can't pull — your branch has diverged from remote. Merge or force-push to resolve."
-            elif ("could not read username" in err.lower()
-                  or "authentication failed" in err.lower()
-                  or "terminal prompts disabled" in err.lower()):
-                msg = ("GitHub didn't accept your sign-in. Your token may have "
-                       "expired — update it in Settings.")
-            else:
-                # Same reasoning as _on_push_done: an unrecognised failure reported
-                # as a connection problem sends people to check their wifi over an
-                # error git had already spelled out.
-                msg = "Couldn't pull — check your internet connection and try again."
-                detail = " ".join((err or "").split())[:200]
-                if detail:
-                    msg += "\n\nGit said: " + detail
+            # Classification lives in core/error_messages.py. An unrecognised failure
+            # keeps git's own words rather than being reported as a connection
+            # problem — that guess is what used to send people to check their wifi
+            # over an error git had already spelled out.
+            msg = _git_err_msg(err, "Couldn't pull the latest changes.")
             self._toast.show_message(msg, kind="error", duration_ms=6000)
             self._panel.unlock_actions()
 
@@ -2305,40 +2312,16 @@ class CommitViewPage(_PRMixin, QWidget):
                 prefetched_content=conflict_content or {})
             return
         else:
-            err_lower = err.lower()
-            if "workflow" in err_lower:
-                # GitHub refuses pushes that touch .github/workflows unless the
-                # token carries the 'workflow' scope. We deliberately don't request
-                # it at sign-in — most projects never need it, and asking for it
-                # up front would hand the app more access than it uses.
-                msg = ("This push changes a GitHub Actions file, which needs extra "
-                       "permission. Create a new token with the 'workflow' box ticked, "
-                       "then update it in Settings.")
-            elif "scope" in err_lower or "refusing to allow" in err_lower:
-                msg = ("Your token doesn't have permission for this. Create a new token "
-                       "with the 'repo' box ticked and update it in Settings.")
-            elif ("could not read username" in err_lower
-                  or "authentication failed" in err_lower
-                  or "terminal prompts disabled" in err_lower
-                  or "invalid username or password" in err_lower):
-                # git got as far as GitHub and was turned away — nothing to do with
-                # the network, which is what this used to be reported as.
-                msg = ("GitHub didn't accept your sign-in for this upload. "
-                       "Your token may have expired — update it in Settings.")
-            elif "permission" in err_lower or "denied" in err_lower or "403" in err_lower:
-                msg = "You don't have push access to this repo."
-            elif err == REPO_MISSING:
-                msg = _REPO_MISSING_MSG
-            elif err == "timed_out":
-                msg = "Timed out."
-            else:
-                # Never swallow an unrecognised failure. This branch used to report
-                # every one of them as a connection problem, which sent people to
-                # check their wifi over an auth or ref error git had spelled out.
-                msg = "Couldn't push — check your connection and try again."
-                detail = " ".join((err or "").split())[:200]
-                if detail:
-                    msg += "\n\nGit said: " + detail
+            # Classification lives in core/error_messages.py — including the
+            # workflow-scope case GitHub raises when a push touches
+            # .github/workflows and the token lacks the 'workflow' scope. We
+            # deliberately don't request that scope at sign-in: most projects never
+            # need it, and asking up front would hand the app more access than it uses.
+            #
+            # Never swallow an unrecognised failure — the catch-all keeps git's own
+            # words instead of calling everything a connection problem, which is how
+            # a dropped auth header once reached the user as "check your wifi".
+            msg = _git_err_msg(err, "Couldn't upload your work.")
             self._toast.show_message(msg, kind="error", duration_ms=6000)
         self._panel.unlock_actions()
 
@@ -2382,25 +2365,25 @@ class CommitViewPage(_PRMixin, QWidget):
         _fp = not getattr(self, "_last_detail_diverged", False)
         self._run_branch_op(
             lambda p: __import__("core.ops", fromlist=["hard_revert_to"]).hard_revert_to(p, branch, target_sha, force_push=_fp),
-            success_msg=f"Hard reverted and synced '{branch}' with GitHub.",
-            fail_prefix="Hard revert failed",
-            start_msg=f"Hard reverting '{branch}'…",
+            success_msg=f"Deleted the newest snapshot on '{branch}' and updated GitHub.",
+            fail_prefix="Couldn't delete the snapshot",
+            start_msg=f"Deleting the newest snapshot on '{branch}'…",
             close_panel=True,
         )
 
     def _on_soft_revert(self, branch: str, tip_sha: str, parent_sha: str):
         self._run_branch_op(
             lambda p: __import__("core.ops", fromlist=["soft_revert_to"]).soft_revert_to(p, branch, tip_sha, parent_sha),
-            success_msg=f"Soft reverted '{branch}'.",
-            fail_prefix="Soft revert failed",
-            start_msg=f"Soft reverting '{branch}'…",
+            success_msg=f"Restored '{branch}' to the previous snapshot.",
+            fail_prefix="Couldn't restore the previous snapshot",
+            start_msg=f"Restoring '{branch}' to the previous snapshot…",
         )
 
     def _on_delete_branch(self, branch: str, parent_sha: str):
         self._run_branch_op(
             lambda p: __import__("core.ops", fromlist=["delete_branch_full"]).delete_branch_full(p, branch, parent_sha),
             success_msg=f"Branch '{branch}' deleted.",
-            fail_prefix="Delete failed",
+            fail_prefix="Couldn't delete the branch",
             close_panel=True,
             start_msg=f"Deleting '{branch}'…",
         )
@@ -2439,15 +2422,13 @@ class CommitViewPage(_PRMixin, QWidget):
             self._jump_to_head = True   # always scroll to new HEAD after any successful op
             self._start_load()
         else:
-            if err == REPO_MISSING:
-                msg = _REPO_MISSING_MSG
-            elif err == "timed_out":
-                msg = "Timed out."
-            elif err:
-                msg = err
-            else:
-                msg = "Something went wrong — try again."
-            self._toast.show_message(msg, kind="error", duration_ms=6000)
+            # `fail_prefix` is what each caller wanted said when its op fails, and it
+            # was being dropped on the floor here: an unclassified failure went out as
+            # bare `err`, so the user got git's words with nothing naming the action
+            # they had just taken.
+            fallback = f"{fail_prefix}." if fail_prefix else "Something went wrong — try again."
+            self._toast.show_message(_git_err_msg(err, fallback),
+                                     kind="error", duration_ms=6000)
             if close_panel:
                 self._panel.hide_panel()
                 self._last_branch_tips = {}

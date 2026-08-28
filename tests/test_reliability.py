@@ -358,9 +358,15 @@ def test_the_user_never_sees_the_raw_sentinel(qapp):
     assert REPO_MISSING not in msg
     assert "_" not in msg, "a sentinel leaked into user-facing copy"
     assert "folder" in msg.lower(), "the message should say what actually went wrong"
-    # The fallback must still work for ordinary git errors.
-    assert _git_err_msg("fatal: bad object", "some fallback") == "some fallback"
     assert _git_err_msg("timed_out", "some fallback") == "Timed out."
+
+    # An error the table doesn't recognise still leads with the caller's fallback —
+    # that is what names the operation the user just attempted. It no longer *ends*
+    # there: git's own words follow, because dropping them is how an unclassified
+    # failure becomes indistinguishable from every other unclassified failure.
+    unknown = _git_err_msg("fatal: bad object", "some fallback")
+    assert unknown.startswith("some fallback")
+    assert "fatal: bad object" in unknown
 
 
 def _run_poll_worker(path: str, panel_sha: str = ""):
@@ -469,20 +475,28 @@ def test_every_toast_kind_the_app_uses_has_a_style(qapp):
     assert _Toast._STYLES["warning"] != _Toast._STYLES["info"]
 
 
-def test_an_unrecognised_git_error_is_shown_not_relabelled():
+def test_an_unrecognised_git_error_is_shown_not_relabelled(qapp):
     """
     Both handlers ended in a catch-all that called every unclassified failure a
     connection problem. That is how a dropped auth header reached the user as
     "check your connection" — a confident wrong answer, and the reason the real
     cause took a debugging session to find rather than a glance at the toast.
     """
-    import inspect
-
     from ui.commit_view import CommitViewPage
 
-    for name in ("_on_push_done", "_on_pull_done"):
-        src = inspect.getsource(getattr(CommitViewPage, name))
-        assert "Git said: " in src, name + " still swallows unclassified git errors"
+    # Asserted against the toast rather than the handler's source: the rules moved to
+    # core/error_messages.py, and a grep for "Git said: " in this function would now
+    # pass or fail on where the code lives instead of on what the user is told.
+    page = CommitViewPage()
+    page._start_load = lambda *a, **k: None
+
+    unrecognised = "fatal: bad object HEAD@{9}"
+    for call in (lambda: page._on_push_done(False, unrecognised, "main", []),
+                 lambda: page._on_pull_done(False, unrecognised, "", [])):
+        call()
+        shown = page._toast._msg.text()
+        assert unrecognised in shown, (
+            "an unclassified git error was relabelled instead of shown: " + repr(shown))
 
 
 def test_sync_stops_when_it_cannot_reach_github():

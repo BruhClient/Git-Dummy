@@ -19,7 +19,7 @@ def _would_discard_remote_commits(path: str, branch: str, local_tip_sha: str) ->
 
     `local_tip_sha` is the branch tip *before* the reset, not the revert target. The
     commits between the target and that tip are the user's own, and discarding them is
-    the entire point of Hard Revert — comparing against the target instead would block
+    the entire point of Delete Snapshot — comparing against the target instead would block
     every ordinary revert. What must never be silently destroyed is work that exists
     only on the remote, i.e. `local_tip_sha..origin/branch`.
 
@@ -164,7 +164,7 @@ def hard_revert_to(path: str, branch: str, target_sha: str, force_push: bool = T
             if "GH006" in combined or "protected branch" in combined.lower():
                 return False, (
                     f"'{branch}' is protected on GitHub — force-push rejected. "
-                    f"Remove branch protection in GitHub → Settings → Branches to hard revert."
+                    f"Remove branch protection in GitHub → Settings → Branches to delete a snapshot."
                 )
             return False, f"Remote push failed — local branch was rolled back: {combined}"
     return True, ""
@@ -215,9 +215,10 @@ def soft_revert_to(path: str, branch: str, tip_sha: str, parent_sha: str = "") -
                        timeout=10, creationflags=_POPEN_FLAGS)
         if "nothing to commit" in err.lower():
             return False, (
-                "Nothing to revert — the merged branch introduced no file changes, "
-                "so this commit's content is identical to its parent. "
-                "On a protected branch, Hard Revert (which removes commits from history) is blocked."
+                "Nothing to restore — the merged branch introduced no file changes, "
+                "so this snapshot's content is identical to the previous one. "
+                "On a protected branch, Delete Snapshot (which removes snapshots from "
+                "the history) is blocked."
             )
         return False, err
     return True, ""

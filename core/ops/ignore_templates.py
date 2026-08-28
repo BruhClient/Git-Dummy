@@ -2,7 +2,7 @@
 
 Without this, `init_repo`'s `git add .` sweeps `venv/`, `__pycache__/`, `node_modules/`
 and `.env` into a beginner's very first commit. Once that is pushed, the only removal
-tool in the app is Hard Revert, which force-pushes — so the cheapest possible fix
+tool in the app is Delete Snapshot, which force-pushes — so the cheapest possible fix
 (never commit them at all) is the only safe one.
 
 Detection is deliberately shallow: one pass over the top-level folder, first match
